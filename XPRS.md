@@ -579,7 +579,7 @@ a message may contain spaces, colons, URLs and any punctuation.
 | `only` | `call` | narrows a replay to one callsign or group (section 11.2) |
 | `opt` | `labels` | the choices in a poll, two to six (section 17) |
 | `root` | `hex6` | the packet a thread hangs from (section 7.4) |
-| `size` | `qty` | how large a file is (section 7.7.1) |
+| `size` | `qty` | how large a file is (section 7.7.1); on `t:service`, the free space an archiver still offers (section 13.0.5) |
 | `vote` | `label` | the option chosen in a poll (section 17.3) |
 | `via` | `path` | callsigns that relayed this packet, oldest first (section 9) |
 | `track` | `label` | name of a track this packet belongs to (section 21) |
@@ -588,7 +588,7 @@ a message may contain spaces, colons, URLs and any punctuation.
 | `onboard` | `int` | how many people are aboard |
 | `price` | `money` | what is being asked or offered (section 16.1) |
 | `freq` | `qty` | a frequency (section 14) |
-| `bw` | `qty` | bandwidth |
+| `bw` | `qty` | bandwidth: a radio channel's in `Hz`; on an observation, the measured internet speed in `B/s` (section 13.0.5) |
 | `shift` | `qty` | repeater input, as an offset from `freq` |
 | `input` | `qty` | repeater input frequency, stated outright |
 | `tone` | `qty` | access tone |
@@ -7321,14 +7321,16 @@ zone would need the first one's records, since two tables would defeat the lock.
 A map of stations, a search for one that will still be up after a storm and
 a station choosing its archivers (12.3) all ask the same thing about a
 station: what keeps it powered, and how it reaches the internet. Four keys
-say it, on `t:service` and on the station's own `t:observation` (15.6.3),
-next to `serve:`:
+say it, on the station's own `t:observation` (15.6.3). They ride the
+observation and not `t:service`, because an archiver's announcement already
+carries its directory reference (12.9) and the four would push it past 250
+bytes (13.0.5 has the whole picture):
 
 ```
-t:service f:X3ARC1 serve:archive source:solar backup:battery uplink:satellite plan:unlimited ts:2026-11-26_09:00:00 sig:<60 characters>
+t:observation f:X3ARC1 link:lan serve:archive source:solar backup:battery uplink:satellite plan:unlimited ts:2026-11-26_09:00:00 sig:<60 characters>
 ```
 
-180 bytes: an archiver on solar power with a battery bank, on a satellite
+193 bytes: an archiver on solar power with a battery bank, on a satellite
 link with no data cap. A phone in a pocket says the same in its own terms:
 
 ```
@@ -7381,6 +7383,84 @@ The order breaks ties between archivers that are otherwise equal; it never
 overrides `room:no` (13.0.2), the owner's own choice (12.3), or what was
 observed. The same keys let a map show which stations would still be up
 in a power cut, and let a search ask for exactly those.
+
+### 13.0.5 Advertising an archiver: what it offers, what keeps it going, and the cache
+
+A station choosing its archivers (12.3), and a person looking at the
+archivers on offer, compare them on what each offers and on what keeps each
+going. Both are said by the archiver itself, in two signed packets it
+already sends, and both are cached by every other archiver, so that nobody
+asks each archiver in turn.
+
+**What it offers: `t:service`.** `serve:`, `count:` (13.0.1), the directory
+`file:` (12.9), `dial:` and `room:` (13.0.2), and `size:`, the storage it
+still offers others:
+
+```
+t:service f:X3ARC1 serve:archive,files count:48211 file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.xdir room:yes size:50GB ts:2026-11-26_09:00:00 sig:<60 characters>
+```
+
+211 bytes. **`size:` on `t:service` is free space, not capacity**: how much
+more this archiver will take for others, its messages and files together,
+under the limits its operator set. It is rounded DOWN to a step of 1, 2 or 5
+times a power of ten (`500MB`, `1GB`, `2GB`, `5GB`, `10GB`, `20GB`,
+`50GB`...), so an archiver filling up does not re-announce on every
+megabyte, and a station never reads more room than there is. `size:0B` says
+full, which is not the same as `room:no`: a full archiver may still take a
+newcomer whose words displace a stranger's (12.11).
+
+**What keeps it going: `t:observation`.** The archiver's own observation, as
+every station sends it (15.6.3), with `serve:` and `room:` beside the keys of
+13.0.4, `uptime:` and `lifetime:` (15.6), and `bw:`, the speed of its way
+out to the internet as this station measured it:
+
+```
+t:observation f:X3ARC1 link:lan serve:archive,files room:yes source:solar backup:battery uplink:satellite plan:unlimited uptime:4day lifetime:210day bw:2MB/s ts:2026-11-26_09:00:00 sig:<60 characters>
+```
+
+245 bytes, the one an archiver sends when it hears nobody; `hears:` and
+`peers:` take room from the end and an observation is cut to fit (15.6.3).
+`bw:` is a data rate (15.9) and so never confused with a radio channel's
+`bw:125kHz`; it is MEASURED, the throughput this station last saw on its own
+uplink, rounded down to the same steps, and left out until something has
+been measured. Like 13.0.4's keys it is a claim, and a station's own
+experience of an archiver outweighs it.
+
+The two are separate packets because one would not fit: the offer and the
+conditions together are some 310 bytes. Neither repeats the other, and a
+reader puts the newest of each side by side, matched on `f:`.
+
+**Hourly, and at once on a change.** An archiver sends `t:service` when its
+directory changes (12.9), when `serve:`, `dial:`, `room:` or `size:` changes,
+and otherwise every hour, so a reader can tell an archiver that is quiet from
+one that is gone. Its observation goes out on its own cadence (15.6.3), which
+is shorter. **An announcement older than three hours is stale**: shown as
+such, and not chosen by 12.3's step zero until a fresh one is heard.
+
+**Cached by every station, served by every archiver.** Every station keeps
+the newest `t:service` of every station that announces one, and the newest
+`t:observation` of every station whose observation carries `serve:archive`:
+one or two of each per station, never a history. These are kept whatever the
+station's other settings, because they are how it finds archivers at all,
+and a thousand archivers cost under a megabyte. An answer to `cmd:history
+kind:service` carries, right after each announcement, the newest observation
+held of the same station, so one ask brings back both halves:
+
+```
+t:command f:X1QZ3N d:X3ARC1 ts:2026-11-26_10:00:00 cmd:history kind:service since:2026-11-26_09:00:00 sig:<60 characters>
+```
+
+166 bytes. A station asks its own archivers this on its ordinary catch-up
+(12.10.1), with its watermark, so after the first answer it hears only what
+changed. Archivers ask each other the same, so an announcement made anywhere
+reaches every cache within a few rounds. Every record is the archiver's own
+signed packet (12.2): a cache can withhold one or serve a stale one, and the
+`ts:` and the three-hour rule show that, but it can never forge or alter
+one.
+
+A station choosing an archiver ranks the fresh ones by 13.0.4's order, then
+by `size:`, then by `bw:`; it never overrides `room:no`, the owner's choice,
+or what it has observed.
 
 ### 13.1 What this is not
 
@@ -8585,6 +8665,8 @@ t:observation f:X3WX01 pos:38.7223,-9.1393 temp:57.6F hum:78% press:29.92inHg wi
 | magnetic flux density | `nT`, `uT`, `mT`, `mG` | `uT` |
 | electrical power | `W` | `W` |
 | energy | `Wh` | `Wh` |
+| data size | `B`, `kB`, `MB`, `GB`, `TB`, `PB` | `B` |
+| data rate | `B/s`, `kB/s`, `MB/s`, `GB/s` | `B/s` |
 
 `deg` is degrees true and `degm` is degrees magnetic. The difference is not
 cosmetic: magnetic declination exceeds 20 degrees in parts of the world and
@@ -10310,7 +10392,7 @@ packet **250 bytes**, on every transport.
 | `only` | `call` | narrows a replay to one callsign or group (section 11.2) |
 | `opt` | `labels` | the choices in a poll, two to six (section 17) |
 | `root` | `hex6` | the packet a thread hangs from (section 7.4) |
-| `size` | `qty` | how large a file is (section 7.7.1) |
+| `size` | `qty` | how large a file is (section 7.7.1); on `t:service`, the free space an archiver still offers (section 13.0.5) |
 | `vote` | `label` | the option chosen in a poll (section 17.3) |
 | `via` | `path` | callsigns that relayed this packet, oldest first (section 9) |
 | `track` | `label` | name of a track this packet belongs to (section 21) |
@@ -10319,7 +10401,7 @@ packet **250 bytes**, on every transport.
 | `onboard` | `int` | how many people are aboard |
 | `price` | `money` | what is being asked or offered (section 16.1) |
 | `freq` | `qty` | a frequency (section 14) |
-| `bw` | `qty` | bandwidth |
+| `bw` | `qty` | bandwidth: a radio channel's in `Hz`; on an observation, the measured internet speed in `B/s` (section 13.0.5) |
 | `shift` | `qty` | repeater input, as an offset from `freq` |
 | `input` | `qty` | repeater input frequency, stated outright |
 | `tone` | `qty` | access tone |
@@ -10487,6 +10569,8 @@ Every measurement carries its unit, immediately after the number, with no space.
 | magnetic flux density | `nT`, `uT`, `mT`, `mG` | `uT` |
 | electrical power | `W` | `W` |
 | energy | `Wh` | `Wh` |
+| data size | `B`, `kB`, `MB`, `GB`, `TB`, `PB` | `B` |
+| data rate | `B/s`, `kB/s`, `MB/s`, `GB/s` | `B/s` |
 
 `deg` is true and `degm` is magnetic. A receiver converts to the canonical unit
 before comparing, storing or plotting. `pos:` is the one measurement with no
@@ -11133,7 +11217,8 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | `near:`, regional delivery, `route:` in a receipt | not implemented |
 | `q:sign` and signed receipts | not implemented |
 | Recurring windows, `site:`, `source:`, `range:` on `t:channel` | not implemented |
-| `source:`, `backup:`, `uplink:`, `plan:` (13.0.4) | **implemented** in the shared core (app and server): stated in Settings > Hardware, defaulted where not, carried on the station's `t:observation` and an archiver's `t:service`. Choosing archivers by them is not implemented yet |
+| `source:`, `backup:`, `uplink:`, `plan:` (13.0.4) | **implemented** in the shared core (app and server): stated in Settings > Hardware, defaulted where not, carried on the station's `t:observation` |
+| Advertising an archiver (13.0.5): `size:`, `bw:`, the hourly `t:service`, the cache, `kind:service` answers carrying the observation | **implemented** in the shared core (app and server). The ESP32 firmware announces neither `size:` nor `bw:` |
 | Section 15.5.2 energy readings | partly; the app keeps the latest energy readings a station reports and shows them in its station panel. Nothing sends them yet |
 | `t:challenge` and `t:response` | not implemented; no challenge exists, and a spoofed authority-issued callsign is currently undetectable |
 | Periodic `t:identity` | implemented; self-signed, aired on every active bearer at start and every 30 minutes (29.1), and `q:identity` is answered directly |
