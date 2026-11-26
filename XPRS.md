@@ -598,6 +598,9 @@ a message may contain spaces, colons, URLs and any punctuation.
 | `range` | `qty` | expected usable range, an estimate |
 | `site` | `enum` | whether the station stays where it is |
 | `source` | `enum` | what powers the station, or where `produces:` comes from (sections 14.3, 15.5.2) |
+| `backup` | `enum` | what keeps the station running when `source:` stops (section 13.0.4) |
+| `uplink` | `enum` | how the station reaches the internet (section 13.0.4) |
+| `plan` | `enum` | whether that internet link is capped: `limited` or `unlimited` (section 13.0.4) |
 | `every` | `qty` | how long between recurring windows |
 | `for` | `qty` | how long each window lasts |
 | `at` | `clock` | time of day a cycle is anchored to, UTC |
@@ -7313,6 +7316,72 @@ own callsign label points at the same address. A keeper announces itself as a
 service like any other (`serve:other m:names`); a second keeper for the same
 zone would need the first one's records, since two tables would defeat the lock.
 
+### 13.0.4 `source:`, `backup:`, `uplink:`, `plan:`: what keeps a station going
+
+A map of stations, a search for one that will still be up after a storm and
+a station choosing its archivers (12.3) all ask the same thing about a
+station: what keeps it powered, and how it reaches the internet. Four keys
+say it, on `t:service` and on the station's own `t:observation` (15.6.3),
+next to `serve:`:
+
+```
+t:service f:X3ARC1 serve:archive source:solar backup:battery uplink:satellite plan:unlimited ts:2026-11-26_09:00:00 sig:<60 characters>
+```
+
+180 bytes: an archiver on solar power with a battery bank, on a satellite
+link with no data cap. A phone in a pocket says the same in its own terms:
+
+```
+t:observation f:X1QZ3N link:lan peers:0 source:grid backup:battery uplink:cellular plan:limited ts:2026-11-26_09:00:00 sig:<60 characters>
+```
+
+183 bytes: charged from the grid, running on its battery between charges, on
+a capped mobile data plan.
+
+| Key | Says | Words |
+|---|---|---|
+| `source:` | where its energy comes from | the list of section 14.3 |
+| `backup:` | what keeps it running when `source:` stops | `battery` (its own, built in), `ups` (an uninterruptible supply it is plugged into), any other word of the 14.3 list (a generator kept for outages is `generator`), or `none` |
+| `uplink:` | how it reaches the internet | `lan` (a wired line: fibre, cable, DSL), `wifi`, `cellular`, `satellite`, `other`, or `none` (no internet: radio only) |
+| `plan:` | whether that link is capped | `limited` (paid or capped per byte) or `unlimited` |
+
+`uplink:` reuses the bearer names of `link:` (15.6) where the two mean the
+same medium, and adds `cellular`, which is an uplink and never a mesh bearer.
+`link:` and `uplink:` are different questions on the same packet: `link:`
+is the radio a reading is about, `uplink:` is the way out to the internet.
+
+**They describe the station now.** A phone that walks out of the house off
+its Wi-Fi says `uplink:cellular plan:limited` in its next announcement, and
+`uplink:wifi plan:unlimited` again when it is back; the last announcement
+heard is the one that counts. An implementation follows the link it can see
+and keeps what its owner stated for each kind of link, so a person whose
+mobile plan has no cap says so once.
+
+**Absent means not stated, never `none`.** A station that says nothing about
+its backup has not said it has none. `plan:` means nothing beside
+`uplink:none` and is left out there.
+
+**They are claims, and a reader weighs them as claims.** The station states
+them; nothing proves them. What a reader has OBSERVED outweighs them:
+`uptime:` and `lifetime:` (15.6), whether the station answered the last
+asks, how long it has been heard. A station that says `source:solar
+backup:battery` and drops off the air every night is ranked on the nights.
+
+**Choosing an archiver with them.** Among archivers it can reach, a station
+choosing its own (12.3) should prefer, in this order:
+
+1. one that keeps running when the grid fails: `source:` other than `grid`,
+   or a `backup:` other than `none`;
+2. one whose way out survives a local outage: `uplink:satellite` above
+   `lan` and `wifi`, and those above `cellular`;
+3. `plan:unlimited` above `plan:limited`, because a capped archiver pays for
+   every replay it serves and will rightly refuse some (30.2).
+
+The order breaks ties between archivers that are otherwise equal; it never
+overrides `room:no` (13.0.2), the owner's own choice (12.3), or what was
+observed. The same keys let a map show which stations would still be up
+in a power cut, and let a search ask for exactly those.
+
 ### 13.1 What this is not
 
 **Physical goods and help are `t:offer`, not this.** Water, fuel, shelter, a
@@ -10260,6 +10329,9 @@ packet **250 bytes**, on every transport.
 | `range` | `qty` | expected usable range, an estimate |
 | `site` | `enum` | whether the station stays where it is |
 | `source` | `enum` | what powers the station, or where `produces:` comes from (sections 14.3, 15.5.2) |
+| `backup` | `enum` | what keeps the station running when `source:` stops (section 13.0.4) |
+| `uplink` | `enum` | how the station reaches the internet (section 13.0.4) |
+| `plan` | `enum` | whether that internet link is capped: `limited` or `unlimited` (section 13.0.4) |
 | `every` | `qty` | how long between recurring windows |
 | `for` | `qty` | how long each window lasts |
 | `at` | `clock` | time of day a cycle is anchored to, UTC |
@@ -10517,6 +10589,9 @@ mode:    fm am usb lsb cw ssb packet aprs lora ft8 psk31 rtty dmr dstar c4fm m17
 site:    fixed mobile portable temporary
 source:  grid battery solar wind hydro marine geothermal biomass diesel gasoline
          natgas lpg hydrogen nuclear fuel generator mixed other
+backup:  battery ups none, or a source: word
+uplink:  lan wifi cellular satellite other none
+plan:    limited unlimited
 ```
 
 Recurring windows: `every:` between them, `for:` how long each lasts, `at:` the
@@ -11057,7 +11132,8 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | `cmd:interpret` | not implemented; no station interprets natural language |
 | `near:`, regional delivery, `route:` in a receipt | not implemented |
 | `q:sign` and signed receipts | not implemented |
-| Recurring windows, `site:`, `source:`, `range:` | not implemented |
+| Recurring windows, `site:`, `source:`, `range:` on `t:channel` | not implemented |
+| `source:`, `backup:`, `uplink:`, `plan:` (13.0.4) | **implemented** in the shared core (app and server): stated in Settings > Hardware, defaulted where not, carried on the station's `t:observation` and an archiver's `t:service`. Choosing archivers by them is not implemented yet |
 | Section 15.5.2 energy readings | partly; the app keeps the latest energy readings a station reports and shows them in its station panel. Nothing sends them yet |
 | `t:challenge` and `t:response` | not implemented; no challenge exists, and a spoofed authority-issued callsign is currently undetectable |
 | Periodic `t:identity` | implemented; self-signed, aired on every active bearer at start and every 30 minutes (29.1), and `q:identity` is answered directly |
