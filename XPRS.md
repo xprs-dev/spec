@@ -488,40 +488,25 @@ nothing else changes. `X` stays XPRS's alone.
 
 ### 3.3 Bots, and the X2 callsign
 
-A bot is a program that acts by itself: it answers commands, posts, reacts
-and files things with nobody at a keyboard. It runs on a machine somebody
-keeps, an archiver, a station, a computer at home, and it speaks through that
-machine's bearers. It holds a keypair of its own, generated for it, **whose
-private half the machine that runs it holds**, and its callsign is `X2`
-followed by the characters of that key.
+A bot is a program that acts by itself, with nobody at a keyboard. It holds a
+keypair of its own, **whose private half the machine that runs it holds**,
+and its callsign is `X2` followed by the characters of that key. The prefix
+is the whole of what this section adds: a packet from an `X2` was written by
+a program, and a packet to an `X2` is read by one, and a client shows that
+wherever it shows the callsign.
 
-```
-t:message f:X2WX7K d:LISBOA ts:2026-11-28_14:00:00 m:rain from 16:00, wind NW 30 km/h sig:<60 characters>
-```
+Nothing else is new, because a bot is a station and everything a station
+does is already in this document. It is told what to do with `t:command` and
+says what happened with `t:result` (section 11), words agreed with whoever
+runs it; a sentence for it to read is `cmd:interpret` (sections 11.5 and
+11.6). It is asked with `q:` and answers with `s:` (section 8). It writes and
+is written to with `t:message`, directly or in a group (section 7). It says
+who it is with `t:identity` (section 6.3), belongs to whoever claimed it and
+obeys the allow-list they set (sections 11.4 and 11.9), and answers strangers
+within a budget (section 30.2).
 
-Three rules:
-
-- **A program that speaks unattended signs as an `X2`, never as an `X1`.**
-  The prefix is how a reader knows, before reading a word, that no person
-  wrote this. A client shows it as a bot wherever it shows the sender.
-- **A bot is not the machine it runs on.** The host keeps its own `X3` and
-  its own key; relaying, carrying and archiving are the host's. A host may
-  run several bots, each with its own key, for the reason section 11.7.1
-  gives for devices: one can then be allowed, muted or retired without
-  touching the others.
-- **Everything else is unchanged.** A bot is addressed in `d:`, commanded as
-  section 11 says and signs as section 6 says. Like every prefix it is a
-  statement made at key generation and not something the network checks, and
-  being self-generated it never originates on licensed spectrum (section
-  6.4.1).
-
-**`X2` used to mean a movable station.** An earlier revision of this document
-gave `X2` to stations that move and `X3` to those that do not. A station
-generated under it keeps its key and changes only the prefix it wears,
-`X2CARD` becomes `X3CARD`, and airs a `t:identity` under the new callsign:
-the key is the same, so everything it signed still verifies. Until it has, a
-reader that already knows an `X2` as a station it owns or has heard serving
-(`t:service`, section 13) keeps treating it as one.
+`X2` named a movable station in an earlier revision. Such a station keeps its
+key and wears `X3` instead.
 
 ---
 
