@@ -340,8 +340,8 @@ inline.<ref name="spec-packet" />
 A self-generated XPRS callsign is <code>X1</code> to <code>X5</code> followed
 by two to five characters (four by default) taken from the [[Bech32]] encoding
 of the holder's public key. The digit states what the callsign belongs to: a
-person (X1), a moving station such as a vehicle or vessel (X2), a fixed
-station or relay (X3), an automated device (X4) or a group (X5). No authority
+person (X1), a bot, a program acting by itself (X2), a station or relay,
+fixed or moving (X3), an automated device (X4) or a group (X5). No authority
 issues or revokes these callsigns.<ref name="spec-callsigns" /> Because short
 callsigns can collide, or be forged by generating keys until one matches, the
 specification treats a callsign as a label and relies on signatures to

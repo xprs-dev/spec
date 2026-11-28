@@ -191,29 +191,24 @@ characters derived from the holder's public key:
 
 ```
 X1 = person or operator
-X2 = movable station: a ship, an aircraft, a bus, a car
-X3 = fixed station, relay or unattended equipment
+X2 = bot: a program that acts by itself (section 3.3)
+X3 = station: a relay, a gateway, an archiver, fixed or moving
 X4 = automated device, operated by a controller (section 11.7.1)
 X5 = group (section 10)
 ```
 
 A group holds a keypair like anything else, so it gets a callsign like anything
-else. What differs is only who holds the private half: a person for `X1`, a
-machine for `X2` and `X3`, the controller that operates the device for `X4`,
-and whoever administers the group for `X5`.
+else. What differs is only who holds the private half: a person for `X1`, the
+machine a bot runs on for `X2`, the station itself for `X3`, the controller
+that operates the device for `X4`, and whoever administers the group for `X5`.
 
-`X2` and `X3` split on one question: is the station going anywhere. An `X2`
-moves, a ship, an aircraft, a bus, a car, so its position is a reading
-that expires and is worth asking for again. An `X3` is where it was: a relay
-on a roof, a buoy on a mooring, a repeater on a hill. A reader may cache an
-`X3`'s whereabouts and plan around them; an `X2`'s whereabouts are traffic.
-The choice is made at key generation and is a statement of intent, not a
-promise the network checks, a fixed station trucked to a new site keeps its
-callsign and announces from where it now stands, and `site:` (section 14)
-still says per announcement whether a station stays put. Everything a station
-does in this document, relaying, carrying, archiving, being owned and
-commanded (section 11.9), an `X2` does as an `X3` does; the prefix states
-what its position means, not what it may do.
+**Every station is an `X3`, whether or not it is going anywhere.** A relay on
+a roof, a buoy on a mooring, a ship, an aircraft, a bus, a car: one prefix.
+Whether a station stays where it is, is said per announcement by `site:`
+(section 14.3), `fixed`, `mobile`, `portable` or `temporary`, and a reader
+caches a station's whereabouts or asks for them again on that word, not on the
+callsign. A fixed station trucked to a new site keeps its callsign and
+announces from where it now stands.
 
 Those characters are taken from the bech32 encoding of the key, so the letters
 `b`, `i` and `o` and the digit `1` never appear in them.
@@ -490,6 +485,43 @@ any gateway in range carries back. Four rules:
 
 The letters are the network's, so a further one takes two more letters and
 nothing else changes. `X` stays XPRS's alone.
+
+### 3.3 Bots, and the X2 callsign
+
+A bot is a program that acts by itself: it answers commands, posts, reacts
+and files things with nobody at a keyboard. It runs on a machine somebody
+keeps, an archiver, a station, a computer at home, and it speaks through that
+machine's bearers. It holds a keypair of its own, generated for it, **whose
+private half the machine that runs it holds**, and its callsign is `X2`
+followed by the characters of that key.
+
+```
+t:message f:X2WX7K d:LISBOA ts:2026-11-28_14:00:00 m:rain from 16:00, wind NW 30 km/h sig:<60 characters>
+```
+
+Three rules:
+
+- **A program that speaks unattended signs as an `X2`, never as an `X1`.**
+  The prefix is how a reader knows, before reading a word, that no person
+  wrote this. A client shows it as a bot wherever it shows the sender.
+- **A bot is not the machine it runs on.** The host keeps its own `X3` and
+  its own key; relaying, carrying and archiving are the host's. A host may
+  run several bots, each with its own key, for the reason section 11.7.1
+  gives for devices: one can then be allowed, muted or retired without
+  touching the others.
+- **Everything else is unchanged.** A bot is addressed in `d:`, commanded as
+  section 11 says and signs as section 6 says. Like every prefix it is a
+  statement made at key generation and not something the network checks, and
+  being self-generated it never originates on licensed spectrum (section
+  6.4.1).
+
+**`X2` used to mean a movable station.** An earlier revision of this document
+gave `X2` to stations that move and `X3` to those that do not. A station
+generated under it keeps its key and changes only the prefix it wears,
+`X2CARD` becomes `X3CARD`, and airs a `t:identity` under the new callsign:
+the key is the same, so everything it signed still verifies. Until it has, a
+reader that already knows an `X2` as a station it owns or has heard serving
+(`t:service`, section 13) keeps treating it as one.
 
 ---
 
