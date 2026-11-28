@@ -5329,6 +5329,7 @@ already has:
 | `use` | `enum` | who may originate traffic through it: `all`, `listed`, `owners`, `none` |
 | `first` | `path` | senders whose packets leave the queue ahead of everyone else's |
 | `serve` | `words` | what it does for others (section 13); `none` for nothing |
+| `room` | `enum` | whether it takes new people as an archiver (13.0.2): `yes` or `no` |
 
 ```
 174  t:command f:X1QZ3N d:X3RLY7 ts:2026-08-08_14:30:00 cmd:set use:listed first:X1ABCD,X1EFGH serve:relay,archive sig:<60 characters>
@@ -5339,7 +5340,15 @@ A key that is absent is unchanged, so an owner adjusts one thing without
 restating the rest, and a `cmd:set` carrying only these keys and no `state:`
 is a complete command. The result carries all four back whatever the command
 carried, because a result states what IS (section 11.7), and the four together
-are what is. A signer who is not an owner gets `code:403` for any of them, and
+are what is; `room:` rides with them on a station that archives for others.
+
+`room:` is the archiver's own word (13.0.2) made settable. Left alone, an
+archiver sets it by its own disk and its own count of the people it keeps for;
+an owner's `room:no` closes the door whatever the disk says, until the owner's
+`room:yes` hands the decision back to the station. Closing it never drops
+anybody: the declarations that already name the station are honoured until
+they lapse, and only newcomers are sent elsewhere. It is the answer to "this
+box is filling up" that does not need a visit. A signer who is not an owner gets `code:403` for any of them, and
 `state:`, `level:` and `target:` are untouched by this section: a lamp's
 owner and the people allowed to switch it are not the same list, and section
 11.4 still leaves that one to the device.
@@ -5406,6 +5415,58 @@ station that says `use:all` still meters strangers under section 30.2 and may
 answer `code:429`. And it does not tell a station what to do with a packet it
 was handed and will not air, beyond the answer it already owes, `code:403`,
 out loud, because refusing quietly is what section 30.2 forbids.
+
+### 11.9.1 A check-in point is a station setting
+
+A check-in (an operator command, section 11: `cmd:checkin`, answered with a
+signed `t:result` that carries the station's position and the reference of the
+badge it hands out) used to be given by an application running beside the
+station, so only a phone or a computer could be a check-in point, and only by
+somebody holding it. It is now a station setting, set by the station's owners
+with the `cmd:set` of section 11.9, and given by the station itself: an ESP32
+on a roof, a server in a cupboard and a phone left at home answer it the same
+way, and an owner sets any of them up from wherever they are.
+
+No key is new. A check-in point is described on the air by its standing
+`t:event` (section 26) under the title `check-ins-open`, and the owner sets
+exactly what that announcement says, with the announcement's own words:
+
+| Key | Meaning on `cmd:set` |
+|---|---|
+| `tag` | the point's labels: `checkin` opens it, followed by the kind of place (`checkin,coffee`) and `in-person` when only somebody on a local bearer may check in; `none` closes it |
+| `file` | the badge it hands out, `<digest>.<ext>` (section 7.7); `none` for no badge |
+| `m` | its welcome: the announcement's text, and the message sent to each visitor after a check-in |
+| `title`, `until` | an event running at the station (section 26): its label and when it ends. While it runs its title rides on every certificate, and a `file:` in the same command is the event's badge rather than the station's. `until:` in the past ends it |
+
+```
+231  t:command f:X1QZ3N d:X3RLY7 ts:2026-11-28_18:00:00 cmd:set tag:checkin,park,in-person file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.png m:Welcome to the north gate sig:<60 characters>
+212  t:result f:X3RLY7 d:X1QZ3N ts:2026-11-28_18:00:01 r:4c1e0a code:200 tag:checkin,park,in-person file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.png sig:<60 characters>
+```
+
+These are policy keys in every sense of 11.9: only an owner may send them
+(`code:403` for anybody else), they survive a restart, and the replay rule
+holds (`code:408` for a `ts:` not later than the last accepted). The result
+states the point as it is (`tag:`, `file:`, and `title:` `until:` while an
+event runs), leaving out `m:` when it would not fit.
+
+**The station needs only the reference, never the picture.** The owner's
+device publishes the badge (a `t:file`, section 7.7.1) and places it with its
+archivers; the station puts the reference in its certificates and its
+announcement, and a visitor fetches the bytes by hash from whoever holds them.
+A board with no storage hands out a badge as well as a server does.
+
+**Anybody may read the point**, as they may read the policy. The `s:policy`
+observation that answers `q:policy` carries `room:` and the point's `tag:`
+when one is open, and the point announcement itself carries the rest. A
+station with no position gives no check-ins (a check-in is a meeting at a
+place) and says so with `code:500`.
+
+**What the station decides** is the rule the application always applied: an
+ask must be signed and verify, be fresh (section 11.4's window), be addressed
+to this station, arrive uncarried on a local bearer when the point says
+`in-person` (and heard directly over a radio otherwise), and come from
+somebody who has not checked in here today (`code:429`). The same ask
+repeated gets the same certificate again, byte for byte.
 
 ### 11.10 Setting up a station
 
