@@ -2039,7 +2039,8 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes
 ```
 
 78 bytes, identifier `399227`. Anyone may post to `LISBOA` and nobody may be
-removed from it, which is the whole of what an open group is.
+removed from it, which is the whole of what an open group is. (A message can
+be taken out of one by its moderators, section 10.10.4; a person cannot.)
 
 A group that needs a member list holds a keypair and is addressed by the `X5`
 callsign derived from it (section 10). Everything in this section applies to it
@@ -3766,7 +3767,7 @@ served only to its two parties.
 
 An open group (section 7.3) has no door. Anyone may post to `LISBOA`, nobody may
 be removed from it, and a single determined spammer or a persistently abusive
-participant cannot be dealt with at all. That is fine for a calling channel and
+participant cannot be kept out (their messages can be removed, section 10.10.4). That is fine for a calling channel and
 useless for a community.
 
 A **closed group** has a member list, one admin, and moderators. It changes
@@ -4484,6 +4485,72 @@ answer. A station keeps the copy it last read and uses it while the site is
 out of reach; one that has never read it honours nobody.
 
 ---
+
+### 10.10.4 Moderators of an open group
+
+An open group (section 7.3) is made by using it: somebody posts to `d:LISBOA`
+and it exists. It has no key, so no admin, and section 10 gives nobody
+authority in it. The reference implementations give it three rules, and no
+more:
+
+1. **The moderators of the public rooms (section 10.10.3) are moderators of
+   every open group.** No group is beyond them, and nothing has to be set up
+   for a new group to have them.
+2. **A moderator of a group may remove a message from it, and may make
+   somebody else a moderator of that group.** So a group is given its first
+   moderator once and looks after itself from then on.
+3. **A moderator who is dismissed takes their line with them:** everybody
+   they appointed, and everybody those appointed. A published moderator may
+   dismiss anybody; a group's moderator only somebody of their own line.
+
+The acts are the ones a closed group has (sections 10.3 and 10.4.1), addressed
+to the group's name and signed by whoever makes them. No new words:
+
+```
+t:moderate f:X1WATT d:LISBOA ts:2026-11-28_10:01:00 grant:X1ANNA role:mod sig:<60 characters>
+t:moderate f:X1ANNA d:LISBOA ts:2026-11-28_10:02:00 r:89a9c8 remove:message sig:<60 characters>
+t:moderate f:X1WATT d:LISBOA ts:2026-11-28_10:09:00 revoke:X1ANNA sig:<60 characters>
+```
+
+**What is left out, on purpose.** There is no acceptance (section 10.3.1 is
+consent to belong; here nobody belongs, and a person named moderator who does
+not want it does nothing). Nobody is sent away and nothing is corrected:
+removal of a message is the whole power. One person an act.
+
+**Whose act it is.** An act signed by a published key is that moderator's,
+whatever callsign it wears, as in section 10.10.3. Any other act is its
+`f:`'s, and must verify under the key bound to that callsign.
+
+**Judged by replay, at the act's own date.** A station keeps a group's acts
+and replays them in order of `ts:` (the identifier breaks a tie). An act counts
+when its signer was a moderator at that point of the replay: a published
+moderator always, anybody else from the grant that named them until the revoke
+that removed them or somebody above them. So two stations holding the same
+acts agree whatever order the acts reached them in, and a removal that
+arrives before the appointment that makes it stand takes effect when the
+appointment arrives. An act with no authority behind it is kept and changes
+nothing. A grant naming somebody who is already a moderator changes nothing
+either: nobody is moved into another line.
+
+**What a dismissal does not undo.** A message removed stays removed: its text
+was destroyed (section 10.4.1), and a moderator who turns out to have been a
+bad choice was a moderator when they acted. Whoever lost the role because
+their appointer was dismissed may be appointed again, by anybody who may
+appoint. The reference client of the moderator who dismissed tells each of
+them so, in an ordinary private message from that moderator: the role ended
+because the person who appointed them was dismissed, and to have it again
+they should talk to the sender.
+
+**How it travels.** The acts are the group's record and move with it: a
+station following the group asks for them with its messages (`kind:` naming
+`moderate`, `only:` the group), an archiver keeps them as it keeps the group's
+talk, and a removal is kept after its target is gone so that a late copy of
+the message is refused.
+
+**It is the same understanding as section 10.10.3,** and has the same limits:
+it holds among stations that follow the published list, an operator may turn
+it off, and another implementation may ignore the acts, which are ordinary
+signed packets either way.
 
 ## 11. Commands
 
