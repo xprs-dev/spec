@@ -438,7 +438,13 @@ signed by another key is not the administrator.
 ```json
 { "ok": true, "admin": "X1ALIC", "you": true, "local": true,
   "claimable": false,
-  "settings": { "local_private": true, "who_may_post": "everyone" } }
+  "rooms": { "regional": { "read": "everyone", "write": "asked",
+                           "may_read": true, "may_write": true, "asked": false },
+             "local": { ... }, "global": { ... } },
+  "settings": { "room_local_read": "local", "room_regional_write": "asked", ... },
+  "asks": [ { "call": "X1BOBB", "room": "global", "at": "2026-11-29T10:58:00Z",
+              "local": true } ],
+  "writers": { "local": [], "regional": ["X1BOBB"], "global": [] } }
 ```
 
 - `admin` is null when the station has none. `you` says whether the session is
@@ -447,6 +453,13 @@ signed by another key is not the administrator.
   address (RFC 1918, loopback, link-local, IPv6 unique-local), or an address in
   one of the IPv6 prefixes the station itself holds.
 - `claimable` is true when there is no administrator and the asker is local.
+- `rooms` (with or without a session) says, for each chat room, its rules
+  (`read`, `write`, as in the settings below) and what this asker may do
+  there (`may_read`, `may_write`; with a session, `asked`: they asked to
+  write and wait). A page shows a room it may not write in read-only, with
+  an Ask to write where the room takes asks.
+- `asks` and `writers` (the administrator only): who asked to write in which
+  room, and who was let in, per room.
 - `public_moderators` (with or without a session) lists the `npub`s whose
   removals this station honours in the Regional and Global rooms (XPRS.md
   10.10.3); empty when its operator turned that off. A visitor whose own key
@@ -467,6 +480,13 @@ signed by another key is not the administrator.
 - `set` with `"settings": {...}`: the administrator changes settings. Unknown
   names or values are refused (400) and nothing changes.
 - `release`: the administrator gives the station up; it is claimable again.
+- `ask` with `"room": "local" | "regional" | "global"`: a visitor with a
+  session asks to write in a room whose `write` is `asked` (409 otherwise).
+  Asking twice lists them once; paced like a post. The administrator sees it
+  in `asks`.
+- `allow`, `refuse`, `revoke` with `"room"` and `"call"`: the administrator
+  lets somebody in to write in a room (their ask goes), declines an ask, or
+  takes a permission back.
 - `locate`: the station asks its owners' phones in reach where they are
   (XPRS.md 8, `t:request d:<owner> q:pos`, signed); a phone answers a station
   its owner owns with its own fix. The answer, taken only from a phone asked,
@@ -508,8 +528,9 @@ Each answers with the state, as GET does. The settings:
 
 | Setting | Values | Default | What it does |
 |---|---|---|---|
-| `local_private` | true, false | true | visitors who are not local do not get `scope:local` rows from `/api/xprs/history`; asked for `room=local` they get no rows and `"private": true` |
-| `who_may_post` | `everyone`, `local`, `nobody` | `everyone` | who `/api/xprs/send` accepts a wire from |
+| `room_local_read`, `room_regional_read`, `room_global_read` | `everyone`, `local`, `nobody` | `local`, `everyone`, `everyone` | who reads the chat room (an undirected `t:message` by its `scope:`; none is Global) through this page. A room the asker may not read: its rows are left out of `/api/xprs/history` (for Local, every `scope:local` row), and asked for `room=<r>` the answer has no rows and `"private": true`. The administrator and the moderators always read |
+| `room_local_write`, `room_regional_write`, `room_global_write` | `everyone`, `asked`, `local`, `nobody` | `asked` | who `/api/xprs/send` takes a message in that room from (403 otherwise, naming why): anybody, people the administrator let in (their signature verified against the key they asked with), the station's network, nobody. What a visitor writes goes out on the station's radios, so by default nobody does until let in. The administrator and the moderators always write, and nobody writes in a room they may not read |
+| `local_private`, `who_may_post` | as before | | accepted from older pages and stored as the rooms' own: `local_private` sets `room_local_read` (`local` or `everyone`), `who_may_post` sets the three `room_<r>_write`; a station whose administrator had chosen `local`/`nobody` (or a public Local) keeps that choice |
 | `who_may_alert` | `moderators`, `everyone` | `moderators` | who may post a `t:warning` or `t:info` through `/api/xprs/send` (XPRS.md 10.10.2); the administrator and the moderators always may, and an author always withdraws their own |
 | `reach_alerts`, `reach_posts`, `reach_chat` | `local`, `regional`, `global` | `regional`, `regional`, `global` | how far away a kind may come from and still be kept, shown, relayed and served (the bearer classes of XPRS.md 9.11): a `t:warning`/`t:info`, an undirected `t:blog`, an undirected `t:message`/`t:status`/`t:reaction` heard on a wider bearer is delivered if addressed and otherwise goes no further; never a `sos`, a followed author's, or an answer to the station's own ask |
 | `follow` | callsigns or `npub1…` keys, space-separated, at most 64 | empty | whose words are kept from anywhere and fetched from their own station across the internet |
