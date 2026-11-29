@@ -793,6 +793,13 @@ A station may add endpoints beyond this document. They stay out of the
 shared names above and are listed in `/api/services` under `api` only when
 they follow this document. Current extras:
 
+- The web page's own files: `GET /` is the page. A station that serves the
+  full page (with the map: the server, the application) also serves the
+  map's libraries it loads, `GET /lib/<name>` (`leaflet.min.css`,
+  `leaflet.min.js`, `pmtiles.js`, `protomaps-leaflet.js`, pinned in the
+  portal's `page/lib/lib.json`), so the page needs no internet. A board
+  serves the board page, which has no map and loads nothing beside itself.
+  These are files, not JSON.
 - T-Dongle: `GET /api/xprs/dir` (the XDIR1 directory of XPRS.md 36.9),
   `GET /api/xprs/key`.
 - ESP32 config share: `GET /` (editor page), `GET/POST /config.ini`,
