@@ -113,8 +113,15 @@ the `t:service serve:` announcement (XPRS.md sections 24 and 36).
   on its disk: `[{"ref": "<b64u>.pmtiles", "name": "world-z10-20261125.pmtiles",
   "size": 3818549299}]`, each read by range from `/api/xprs/file/<ref>`. The
   page draws its base map from the most detailed `world-z<N>-<day>` one at
-  once. A station without it (a board) leaves it out or empty; the page then
-  looks for the station's `t:file` announcements of such a file.
+  once. A station that shares none of its own but reaches, over a Reticulum
+  visit, an archiver it hears that does, lists that archiver's `world-z` maps
+  with `"from": "<callsign>"`, and answers `GET /api/xprs/file/<ref>` for
+  them by reading the range asked (256 KB at most a call, `206`; the page
+  reads on from a short answer) from that archiver: its visitors see the same
+  map. The first `/api/services` after a start waits up to 8 s for that
+  answer; the list is kept an hour, and asked again a minute after finding
+  none. A station without either (a board) leaves `maps` out or empty; the
+  page then looks for the station's `t:file` announcements of such a file.
 - `page.storage: true` says the station has the storage for collections (a
   computer, a board with a memory card) and hosts `gallery`, `music` and
   `library` rooms (below). `page.gallery: true` is the same, its first name.
