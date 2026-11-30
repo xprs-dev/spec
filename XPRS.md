@@ -3596,11 +3596,24 @@ that honest and keep two gateways from saying the same thing twice.
   directly. Every other gateway leaves it: sending it, or asking the other
   network for that node's key, would spend a shared channel where the node
   is not.
-- **Content only.** Messages, replies, likes and names cross; telemetry,
-  positions and the other network's machinery do not.
+- **Words, names, and what a node says about itself.** Messages, replies,
+  likes and names cross. So does what a node broadcasts about itself, its
+  position and its readings (battery, voltage, how busy the channel is,
+  weather): the gateway writes it as an unsigned `t:observation` from the
+  node's callsign, in the vocabulary of section 15, `scope:regional` like
+  everything else from the channel. A position keeps the precision its
+  sender chose: only the decimals it supports, and the rest in `acc:`
+  (section 15.1), never sharper. At most one observation per node every
+  fifteen minutes, sooner only when it moved further than its accuracy, so
+  a tracker reporting every half minute does not fill the archives. A
+  packet the other network itself brought in from the internet is not
+  translated: it says nothing about who is within reach of this air. The
+  other network's machinery (routing, acknowledgements, keys, its own
+  administration) does not cross.
 
 ```
 135  t:message f:MTA1B2C3D4 d:X1QZ3N ts:2026-09-19_12:06:00 scope:regional r:7108b6 zmid:a1b2c3d4bc4c2495 via:X3DCK0 m:thanks, see you there
+163  t:observation f:MTA1B2C3D4 ts:2026-09-19_12:15:00 scope:regional pos:38.72,-9.14 acc:1100m batt:87% volt:4.1V busy:12% uptime:3day zmid:a1b2c3d45e01f2aa via:X3DCK0
 ```
 
 A reply keeps its thread: the gateway remembers which of the other network's
