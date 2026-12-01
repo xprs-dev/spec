@@ -4582,13 +4582,16 @@ in this section applies to it unchanged:
   checks every version of the archive against `k:` and never trusts the
   callsign's characters alone.
 - **Moderators** are granted and revoked with `t:moderate` (10.3) and accept
-  with `accept:mod` (10.3.1). Each signs the versions they make with their
-  own key; the admin names them in the archive as its maintainers.
+  with `accept:mod` (10.3.1). They decide; they do not write the archive. The
+  archive grows only at its end and has one writer, the holder of the key,
+  which applies a moderator's decision after checking it against the key the
+  moderator was granted with.
 - **Anybody submits a file** by sending a `t:file` to the `X6` (section 7.7):
   the file's `file:` ref, `size:`, and in `m:` where it should go. It is the
   same act as asking to join (10.3), kept and metered the same way, and shown
-  only to the admin and the moderators. A moderator accepts it by adding the
-  file to the archive in a new signed version, and refuses it with
+  only to the admin and the moderators. A moderator accepts it with
+  `t:moderate r:<the submission> add:file`, and the holder of the key adds
+  the file in a new signed version; a moderator refuses it with
   `hide:message` (10.3). `state:closed` (10.4.2) means only moderators add
   files.
 - **The moderators talk in the collection's room**, `t:message d:X6…` with
@@ -10188,7 +10191,8 @@ Proving a callsign, spending airtime well, extending the format, and living alon
 `batt`, `identity`, `pong`, `have`, `state`, `no`, `owner`, `policy`, `mail`,
 `energy`.
 Command words assigned: `history`, `file`, `put`, `set`, `interpret`, `update`.
-Reactions assigned for `add:` and `remove:`: `like`, `repost`. All other words
+Reactions assigned for `add:` and `remove:`: `like`, `repost`; in `t:moderate`,
+`add:file` accepts a file submitted to a collection (10.11). All other words
 are reserved. A word beginning with `z` is private, as a key beginning with `z`
 is.
 
