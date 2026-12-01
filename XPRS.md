@@ -5790,8 +5790,12 @@ stations heard nearby, or anyone, under a quota. Silence is not consent: a
 station holds nothing for strangers until its operator says so (section 30.2),
 and may decline anything offered. Holding is what that sentence governs:
 keeping the three room conversations a station shows its own operator
-(section 9.11.1), under a quota, makes it nobody's archiver and obliges it to
-serve nothing.
+(section 9.11.1), under a quota, makes it nobody's archiver. What it kept of
+them it serves to whoever asks, like its own publications: a room is
+undirected talk said to everybody in range, its reactions and its moderation,
+and a neighbour who was out of range has nobody else nearby to read it from.
+Two devices that meet, on any bearer, so end up with the same rooms. Mail and
+a closed group's talk are not a room and are never served this way.
 
 Three settings say it, and one implementation (the XPRS app) names them the way
 a person would: what is **mine** is kept unconditionally; **the people I follow**
@@ -5800,9 +5804,10 @@ expiry; and a **public archiver** additionally keeps strangers' packets within a
 byte cap and a maximum age, and is the only one of the three that puts
 `serve:archive` on the air. A station with the third setting off announces no
 archiver role at all and answers a stranger's `cmd:history` only from its own
-publications — which is the zero-archiver configuration two paragraphs down,
-arrived at from the other side. The follow list itself never leaves the device
-(section 16.2): a peer sees what the station keeps, never for whom.
+publications and the rooms it keeps — which is the zero-archiver configuration
+two paragraphs down, arrived at from the other side. The follow list itself
+never leaves the device (section 16.2): a peer sees what the station keeps,
+never for whom.
 
 **The depositor chooses too.** Unlike APRS-IS there is no centre: a station
 keeps its own publications and hands a COPY to the archivers its operator chose
@@ -5810,8 +5815,8 @@ keeps its own publications and hands a COPY to the archivers its operator chose
 station that did not pick it. A station naming none MAY let one be
 auto-selected, a volunteer advertising `serve:archive` that accepts it; naming
 one explicitly overrides that. Zero archivers is a valid, private configuration:
-such a station serves its own publications to whoever asks over the radio, and
-is simply not findable by someone who was not listening.
+such a station serves its own publications and the rooms it keeps to whoever
+asks over the radio, and is simply not findable by someone who was not listening.
 
 **How the section is laid out.** What one archiver does for the stations that
 chose it: sections 12.0 to 12.8. What archivers do among themselves, the
@@ -7022,9 +7027,11 @@ archiver the device chose, or to an always-on one, is written WITHOUT
 The cycle:
 
 1. Every poll period (default TEN MINUTES), the device looks at the stations it
-   heard DIRECTLY (no `via:`) within the beacon-staleness window and picks those
-   announcing `serve:archive`; to them it adds the archivers it CHOSE and the
-   always-on archivers it knows, wherever they are, asked without `scope:local`
+   heard DIRECTLY (no `via:`) within the beacon-staleness window, all of them:
+   one announcing `serve:archive` holds more, but every device serves the rooms
+   it keeps (section 12), so a phone beside it is worth the ask; to them it
+   adds the archivers it CHOSE and the always-on archivers it knows, wherever
+   they are, asked without `scope:local`
    (12.12.2). The heard ones are the neighbourhood; the chosen ones are the
    network, and a device with no radio neighbour at all needs them most.
 2. To each, at most one ask per period: `cmd:history since:` the watermark. A
@@ -7054,6 +7061,11 @@ The cycle:
 
    A person opening one station's history, one group's or one callsign's
    (12.6) is a deliberate fetch too, with no bound but the archiver's budget.
+
+   The poll comes first: where a device keeps one ask outstanding at a time,
+   a due poll ask is sent before a deliberate fetch, or a long fetch of names
+   from many archivers holds the slot on every period and the conversation is
+   asked of nobody.
 
 Ten minutes is not arbitrary: section 30's reference budget answers a known
 caller six times an hour. A faster device steals its own budget; a slower one
@@ -11566,7 +11578,7 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | Inline files in `b:` | 7.7.6 implemented: chunks by offset as datagrams, the receiver's `have:` map, the holder's re-send of the gaps; the 7.7.4 nine-part `n:X/Y` split of `b:` is **specified, not implemented** |
 | A file in a conversation (7.7.7) | **implemented**: the reference is lifted out of the caption into `file:` with `size:` and `name:`, a picture too large for the packet lane travels as a preview plus a `t:file r:` describing the original, and automatic fetching is by bearer -- packet-lane sized on sight, larger only where a link that is not a shared radio can carry it |
 | Deterministic torrents, `ih:` derivable | **implemented** (`lib/services/torrent_service.dart` builds byte-identical torrents from content, so every holder derives one infohash) |
-| `serve:archive` | **implemented, and announced only by a public archiver**: every device spools its own traffic and that of the callsigns it follows, which needs no claim and makes none. The claim goes on the air when the operator opts into keeping strangers' packets — the default on a powered machine, off in a pocket (12: silence is not consent) — and dropping it drops the answers to strangers with it, leaving the station's own publications still served |
+| `serve:archive` | **implemented, and announced only by a public archiver**: every device spools its own traffic and that of the callsigns it follows, which needs no claim and makes none. The claim goes on the air when the operator opts into keeping strangers' packets — the default on a powered machine, off in a pocket (12: silence is not consent) — and dropping it drops the answers to strangers with it, leaving the station's own publications and the rooms it keeps still served |
 | Section 13.4, one port for Reticulum and XPRS | **implemented** on the TCP hub listener: port 4242 answers HDLC-framed Reticulum and line-oriented XPRS on one socket, told apart by the first byte |
 | Retention policy, and keeping by worth rather than by age | deliberately unspecified (section 30.3); the shipping custody store bounds itself at 100 MB or 7 days and evicts `ORDER BY urg, ts`, which is exactly the kind of local decision this format leaves alone |
 | Paged replies, `code:206` | **implemented** by the history responder: twelve packets a page over the air, the probe row deciding 206 against 200, and the requester continuing by moving `until:` |
