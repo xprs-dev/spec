@@ -4594,8 +4594,6 @@ in this section applies to it unchanged:
   the file in a new signed version; a moderator refuses it with
   `hide:message` (10.3). `state:closed` (10.4.2) means only moderators add
   files.
-- **The moderators talk in the collection's room**, `t:message d:X6…` with
-  replies, as in any group (10.4); a reply to a submission discusses it.
 - **Following one is asking for its traffic**: `cmd:history only:X6…`
   (11.2). A holder answers with the collection's own `t:identity` first, then
   the archive as a `t:file` with `tag:collection`, then a `t:file` for each
