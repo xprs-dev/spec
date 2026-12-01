@@ -7095,7 +7095,12 @@ The cycle:
    they are, asked without `scope:local`
    (12.12.2). The heard ones are the neighbourhood; the chosen ones are the
    network, and a device with no radio neighbour at all needs them most.
-2. To each, at most one ask per period: `cmd:history since:` the watermark. A
+2. To each, at most one ask per period: `cmd:history since:` the watermark.
+   Each STATION, not each name: a device answers as its person's `X1` and as
+   its own `X3`, and both names carry the install's one `lx:`, so two names
+   heard with the same `lx:` are one station, asked under its `X3`. Asked under
+   both, with its service and identity besides, a neighbour's hourly budget
+   (section 30.2) is gone before the first page of a window. A
    fresh install has no watermark, asks for nothing, sets it to now and starts
    keeping, so far as the POLL is concerned; what it arrives with comes from
    the deliberate fetches of step 4.
