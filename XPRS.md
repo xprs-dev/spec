@@ -3609,9 +3609,14 @@ that honest and keep two gateways from saying the same thing twice.
   fifteen minutes, sooner only when it moved further than its accuracy, so
   a tracker reporting every half minute does not fill the archives. A
   packet the other network itself brought in from the internet is not
-  translated: it says nothing about who is within reach of this air. The
-  other network's machinery (routing, acknowledgements, keys, its own
-  administration) does not cross.
+  translated: it says nothing about who is within reach of this air. A
+  callsign's own position crosses the other way as that network's position
+  report from its node: only what the callsign itself published, signed and
+  verified, undirected and not `local`, never sharper than its public digits
+  (or its `acc:`), for the gateway itself and for callsigns whose words it
+  carried within the hour, at most hourly unless it changed; `pos:-`
+  withdraws it. The other network's machinery (routing, acknowledgements,
+  keys, its own administration) does not cross.
 
 ```
 135  t:message f:MTA1B2C3D4 d:X1QZ3N ts:2026-09-19_12:06:00 scope:regional r:7108b6 zmid:a1b2c3d4bc4c2495 via:X3DCK0 m:thanks, see you there
