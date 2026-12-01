@@ -4805,7 +4805,9 @@ The answer is the ordinary sequence of section 11.1, accepted, then done:
 
 Between them the station re-airs the packets themselves. `code:404` says nothing
 was held for that window, `code:403` that the station will not serve this
-requester, and `code:429` that it is over budget, with, by section 30, the
+requester (or not this way: it holds records in the window, none of which
+section 9.11 lets travel the path its answer can take, and the requester keeps
+the window open for a path that can), and `code:429` that it is over budget, with, by section 30, the
 names of stations that might serve instead. A station that replays to one
 requester at a time answers a second one `code:429 m:busy` while the first
 replay is in flight: a moment, not a budget, so a standing ask (12.9.3,
