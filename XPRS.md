@@ -10413,7 +10413,10 @@ answer is not that they must be refused, and not that they must be honoured.
   all**. It is a reference, not a requirement: an always-on archiver raises it
   as far as its machine allows (section 12.9.4), and a station on a battery
   may lower it. A `cmd:history` and a `cmd:file` are counted against the same
-  budget.
+  budget. It is the budget of the shared bearers, LoRa and the internet: an
+  ask that arrived on a short-range bearer (9.11's local reach: Bluetooth,
+  LAN, Wi-Fi) spends no shared airtime, and its asker gets sixty answers an
+  hour, outside the station-wide twelve.
 - **Refuse out loud.** Over budget, a station answers `code:429` rather than
 going quiet, and names in `m:` any station it knows that serves the same thing:
 
