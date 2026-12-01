@@ -4837,7 +4837,16 @@ place means that was all of it.
 
 **A replay runs newest first**, so the requester always knows where the page
 stopped: it moves `until:` to the `ts:` of the oldest packet it received and
-asks again. Newest first is also the right order for a person, somebody back
+asks again. The station SHOULD say it too, as `until:` on the `code:206`, the
+`ts:` of the oldest record the page covered, counted before anything the
+bearer may not carry was left out; a requester that has it continues from
+it. Other stations' replays look exactly like this one's (originals, old,
+inside the window), and a requester that took one of those for the oldest of
+its page asks next for a window that skips what it was owed.
+
+```
+158  t:result f:X3RLY7 d:X1BOA3 ts:2026-08-08_14:31:02 r:747ae8 code:206 until:2026-08-06_11:02:44 sig:<60 characters>
+``` Newest first is also the right order for a person, somebody back
 from four days at sea wants last night before last Tuesday, and a page that
 never arrives costs them the least.
 
