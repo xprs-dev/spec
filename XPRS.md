@@ -4859,6 +4859,13 @@ never arrives costs them the least.
   it is not new traffic and is not counted as any (section 12.10.2), and the
   asker abandons the window rather than asking a third time.
 
+**The pages of one answer are one request.** A station SHOULD meter the next page
+of an answer it left at `code:206` (the same question, `until:` where that page
+stopped) as part of the request it continues, not as a new one against section
+30.2's hourly budget: a week back is several pages, and metered per page a
+stranger's allowance is spent on the first and the rest is refused for as long
+as anybody asks.
+
 Nothing here is stateful. The station keeps no cursor, remembers no session and
 owes the requester nothing between exchanges, so a request that is never
 continued costs it nothing, and a station that reboots mid-backfill has broken
