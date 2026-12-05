@@ -4974,7 +4974,11 @@ useful hours later.
 **A command that changes something is never carried.** Section 9.4 exists to
 deliver somewhere else later, and later is precisely what an action must not
 be: a door opened, a setting changed, a file accepted. A carrier drops such a
-command rather than parking it.
+command rather than parking it. A station its owner has told to deliver a
+command to a station it reaches (section 11.8) is not carrying it in this
+sense: it transmits the owner's signed packet unchanged, now, inside its
+window, or not at all, and the station acting on it checks signature, window
+and allow-list exactly as for a command from the owner's own hand.
 
 **An ask is the exception, because it changes nothing.** `cmd:history` and
 `cmd:file` read what a station holds; answered late or twice they open no door,
@@ -5324,6 +5328,30 @@ mistake, can therefore waste a station's airtime and cannot change what
 it runs. It also means the transport needs no trust of its own: plain
 HTTP, a phone on the station's own access point, or a peer handing over
 bytes it already holds are all equally acceptable carriers.
+
+**Who brings the bytes.** A station that fetches nothing for itself, one
+with only a radio, on a pole, still has to be reached, and its owner's
+other stations are what reach it. So the owner may give `cmd:update` to one
+of them to deliver: that station airs the owner's signed command to the
+target as its own transmission, without `via:`, inside the command's
+window, then sends the image the command names on the bearer that reaches
+the target, within that bearer's airtime budget (section 30), and resends
+whatever the target says it is still missing. It checks the image against
+the same approval before it sends a byte, because a station never passes on
+an image it would not install itself. The owner's phone does the same over a
+direct Bluetooth link, and a cable does the same on a desk. None of them is
+trusted: what is installed is still decided by the target's own check of the
+approval, and the target's own answers, 202 and then 200 or 500, are what
+the owner reads. How the owner instructs the delivering station, and the
+transfer between the two, are each implementation's; XPRS fixes only the
+command, the approval and the answers.
+
+**Direct reach, for now.** The reference stations act on no command that
+arrived with `via:`, so the delivering station must reach the target itself.
+Whether a `cmd:update`, bound as it is to one image by `sha:` and to five
+minutes by `ts:`, may be acted on when it arrives relayed, so that a
+station only somebody else's repeater hears can be updated, is an open
+decision.
 
 **What is signed is not the image alone.** A bare digest is a hazard: the
 same key signs this station's packets, and a signature over 32 bytes says
