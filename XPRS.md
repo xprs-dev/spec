@@ -5485,9 +5485,13 @@ cannot verify at all is `code:403`.
 
 **An unowned station belongs to the first signer who claims it.** It accepts
 the first `cmd:set owner:` that verifies, that names the signer in `owner:`,
-and that arrived uncarried, no `via:`, on a local bearer, which section 11.4
-already requires of a command and which here is what keeps a claim from being
-made from across the country. Every later claim from anyone else is `code:403`. There is no
+and that arrived uncarried, no `via:`, on a local bearer. This is the one
+command that asks for presence that way: any other command may arrive relayed
+(section 11.4), because the allow-list it is checked against already exists,
+and a first claim is what makes that list. No `via:` is what keeps a claim
+from being made from across the country. Every later claim from anyone else
+is `code:403`; an owner's own later `cmd:set owner:` is a command like any
+other and may come relayed. There is no
 pairing code and no button to press, and the window in which a stranger could
 claim a station is the one between flashing it and answering it, which the
 person flashing it controls.
