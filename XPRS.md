@@ -4980,6 +4980,27 @@ sense: it transmits the owner's signed packet unchanged, now, inside its
 window, or not at all, and the station acting on it checks signature, window
 and allow-list exactly as for a command from the owner's own hand.
 
+**Relaying is not carrying either.** A command repeated live by the stations
+its author named in `relay:` (section 9.2.2), or by the relays of section 9,
+reaches its station inside the same window and is checked by the same rules:
+signature, allow-list, window, and the section 5 identifier that makes a
+second copy answer without acting twice. So **a station acts on a command
+whether it was heard directly or arrived with `via:`**. A relay can delay a
+command or drop it; it cannot forge one, stretch its window or make it act
+twice. What a relayed command proves is who sent it, never who is in range,
+and a door that needs presence asks for presence (section 29), not for a
+missing `via:`.
+
+**The answer goes back the way the command came.** A station answering a
+command that arrived with `via:` puts the reverse of that `via:` in its
+result's `relay:`, nearest relay first, so the result retraces the path to
+the author instead of trusting a flood to find it:
+
+```
+t:command f:X1QZ3N d:X3POLE ts:2026-08-08_14:26:40 relay:X32DVA,X3RLY7 via:X32DVA,X3RLY7 cmd:zdiag sig:<60>
+t:result f:X3POLE d:X1QZ3N r:747ae8 code:200 relay:X3RLY7,X32DVA sig:<60>
+```
+
 **An ask is the exception, because it changes nothing.** `cmd:history` and
 `cmd:file` read what a station holds; answered late or twice they open no door,
 and the worst a recorded copy can do is cost one metered answer (section 30.2).
@@ -5346,12 +5367,15 @@ the owner reads. How the owner instructs the delivering station, and the
 transfer between the two, are each implementation's; XPRS fixes only the
 command, the approval and the answers.
 
-**Direct reach, for now.** The reference stations act on no command that
-arrived with `via:`, so the delivering station must reach the target itself.
-Whether a `cmd:update`, bound as it is to one image by `sha:` and to five
-minutes by `ts:`, may be acted on when it arrives relayed, so that a
-station only somebody else's repeater hears can be updated, is an open
-decision.
+**Through other stations.** A `cmd:update` is bound to one image by `sha:`
+and to five minutes by `ts:`, and a station acts on it relayed as on any
+command (section 11.4). So the owner may send it to a station that only
+other stations reach, naming them in `relay:`, and the station's answers
+come back along the reverse path. The image's own packets, unsigned and
+acted on only inside the session that command opened, may take the same
+road; where one hop is a slow radio, the station before it is better made
+the deliverer, so that only the commands travel the whole path and the
+image crosses the slow hop once.
 
 **What is signed is not the image alone.** A bare digest is a hazard: the
 same key signs this station's packets, and a signature over 32 bytes says
