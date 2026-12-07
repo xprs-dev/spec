@@ -6409,6 +6409,18 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    that a delivery in progress is not duplicated, short enough to happen before
    the radio is put away.
 
+   **Every archiver A chose gets its copy, and more copies are welcome.** A
+   chosen archiver out of reach is not dropped: its copy waits until A reaches
+   it again. Meanwhile A may leave one more copy with a station it can reach,
+   the recipient's declared mailbox (9.12) first, then another archiver; on
+   the road that is the copy that keeps the message. And every station A meets
+   over a short-range bearer (Bluetooth) may be handed a copy to carry: that
+   is how people in a street carry each other's messages, and a repeat costs
+   the recipient nothing (it shows a message once, by its identifier). What
+   bounds all of it is the bearer, not the count: no station is handed the
+   same packet twice, a station reached on a LAN is not handed it again over
+   Bluetooth, and only what 2. below says is worth holding is handed out.
+
 2. **Any packet, not only a message.** The archiver holds what it is given, and
    what a station gives it is everything addressed to one station that is worth
    having later: the message, the `t:file` that describes a picture, the
