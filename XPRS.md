@@ -4644,6 +4644,19 @@ in this section applies to it unchanged:
   file added or changed since `since:`. The archive itself is fetched by its
   `file:` ref like any file (11.2), and only versions signed by `k:` or a
   maintainer it named are taken.
+- **Holders say so once; archivers index it.** A station holding the
+  collection (its owner, or a person who keeps a whole copy) announces it
+  with its own signed `t:file f:<holder> file:<the archive> tag:collection`,
+  and an archiver reads the archive's list of files from it and notes the
+  holder against each file (12.9.2). An archiver keeps the collection's
+  identity and that index, never its files (10.9's hosting is the group's
+  traffic, not the files).
+- **What a file carries as text** (a film's subtitles, a song's tags, a
+  document's title) may be read out by the holder into the archive's
+  description of that file, bounded, so it can be searched; the index row
+  says it is there (12.9.2). An archiver with room may fetch those
+  descriptions, never the files, and offer to search them for others; how it
+  is asked is that station's interface (13.0.5), not a packet.
 - **Archivers host it** as they host a group (10.9).
 
 No field and no packet type is added for collections: `X6` is the only new
@@ -6610,58 +6623,73 @@ crosses at all: a held message leaves an archiver toward its recipient, a
 declared holder, or a `hears:` gateway (sections 12.7, 12.8), never toward a peer
 archiver.
 
-### 12.9.2 The archiver is the seeder
+### 12.9.2 The archiver is the index, people are the holders
 
-Publications carry `file:` references (section 7.7); the bytes behind a reference
-live wherever somebody kept them. For those bytes the archiver plays a torrent
-seeder's part: it holds a full verified copy, says so when asked, and serves it
-without involving the author.
+Publications carry `file:` references (section 7.7); the bytes behind a
+reference live with the people who share them. **An archiver knows where the
+bytes are and points there; it does not hold them for others.** It is the
+tracker of a swarm, not its seeder: it never becomes storage for other
+people's files, and a person who shares a folder hosts it from their own
+device. Whoever fetches a file may keep it and serve it in turn, and every
+copy makes the file easier to find.
 
-The mechanics exist and this adds none: `q:have` (section 8.1) asks whether the
-bytes are held; `cmd:file` fetches them, `off:` resumes a dead transfer;
-`cmd:put` deposits them under a stated `size:` and `until:`; an `ih:` reference
-(section 7.7.5) lets the same copy seed a BitTorrent swarm. A station doing this
-announces `serve:files` beside `serve:archive`, since a pure file host with no
-spool is a real station, but on an archiver the two halves reinforce: the spool
-holds the announcement that names the file, the file store holds the bytes it
-points to. Admission still follows section 12.3, not the swarm. The directory
-file of section 12.9 is itself served this way, the arrangement eating its own
-cooking.
+The words exist and this section adds none: `q:have` (section 8.1) asks who
+holds the bytes; `cmd:file` fetches them, `off:` resumes a dead transfer;
+`cmd:put` deposits them under a stated `size:` and `until:`, which is how
+mail's attachments are held for an absent recipient (section 12.7), not how
+anything is published. A station that serves files announces `serve:files`.
 
-**Finding the bytes across the network.** `q:have` is answered by whoever
-hears it, which is a neighbourhood. The wider question, where a file can be
-found when no holder is in earshot, is answered by the same federation that
-routes callsigns (section 12.9). A holder advertises each file it keeps as a
-signed provider record, the hash then the holder, verifiable against the
-holder's key like every other claim; large archivers exchange those records
-among themselves the way they exchange the callsign directory, so a hash
-learned anywhere resolves to a holder somewhere. The record is the packet a
-shared folder already uses to state a file (section 7.7.7), from the holder
-and addressed to nobody:
+**What the index keeps.** For each file it learns of, one row per holder:
+the file's hash, its exact size in bytes, its type (the reference's
+extension), whether the holder has it whole or in part, whether the file
+carries text worth searching (subtitles, tags, a title; section 10.11), the
+holder, and when the holder last confirmed it. The size is in every row so
+that a reader knows what a file costs, what a station offers in all and what
+a collection weighs before fetching anything. A row is soft state: it ages
+out when the holder stops confirming it, and an asker drops a holder that
+refuses bytes it was said to hold. An archiver bounds the rows it takes per
+holder and per hour, as it bounds everything a stranger sends (section 30).
+
+**How it learns.** A holder says what it holds, signed as itself, addressed
+to nobody:
 
 ```
 t:file f:X3ARC1 ts:2026-11-27_21:40:02 file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.png size:40960 sig:<60 characters>
 ```
 
-One per file, made when the bytes land in the holder's store, at a bounded
-rate (reference: 20 a minute; what was not said is still found by asking).
-It carries a reference and no bytes, so it is told from a piece of a file
-(section 7.7.6) by having neither `off:` nor `b:`. It crosses between
-archivers as section 12.9.8 describes and is asked for with `kind:file`. An
-archiver that takes one notes the holder against the hash (reference: at most
-8 holders a file, the oldest notes dropped past a cap). The record says where
-bytes are, never that they are public: the holder still refuses a `cmd:file`
-its own rules do not allow. A `q:have` addressed to an
-archiver (section 8.1: a broadcast one it cannot answer it leaves alone) that
-it cannot answer from its own store it answers from that index, `code:404`
-naming holders in `m:try` the way a `cmd:history` miss names them. Small archivers do not carry
-the whole index: they report the hashes they hold UPWARD to the large
-archivers they chose, on the same push that carries their publications
-(section 12.3), and pull a resolution back when a duty needs one. No archiver
-holds every file and none holds the whole index; each vouches only for the
-bytes it kept and the records it signed, which is the seeder-and-tracker split
-a BitTorrent swarm makes, done with signed claims instead of a central
-tracker.
+One per file for loose files, at a bounded rate (reference: 20 a minute;
+what was not said is still found by asking). A collection (section 10.11) is
+said ONCE, however many files it lists: the holder's `t:file` naming the
+collection's archive with `tag:collection`, and the archiver reads the
+archive's list of files (hashes, sizes, types, the text flag) from the holder
+and notes the holder against each. A card of millions of files is one
+announcement and one read, and each new version adds only what changed. The
+record carries a reference and no bytes, so it is told from a piece of a file
+(section 7.7.6) by having neither `off:` nor `b:`.
+
+**Between archivers.** These records cross between archivers as section
+12.9.8 describes and are asked for with `kind:file`; an archiver that takes
+one of a collection reads its list from the holder itself. Never on another
+archiver's authority: every claim is the holder's, signed by the holder. A
+record says where bytes are, never that they are public: the holder still
+refuses a `cmd:file` its own rules do not allow.
+
+**The answer.** A `q:have` addressed to an archiver (section 8.1: a
+broadcast one it cannot answer it leaves alone) that it cannot answer from
+bytes of its own it answers from the index, `code:404` with `size:` and
+`m:try` naming holders, nearest and best connected first as far as it knows,
+the way a `cmd:history` miss names keepers.
+
+**Fetching from many.** Where a link exists (Reticulum, the LAN) the bytes
+of a large file do not travel as packets: the asker takes pieces (section
+7.7.2) from every holder at once on the bearer's own byte lane, each piece
+verified on arrival, more of them from the holders that are nearer or
+faster, and serves the pieces it verified while it fetches the rest. The
+radio and the packet lane keep their own ways (sections 7.7.4, 7.7.6, 11.2.2).
+
+No archiver holds every file and none holds the whole index; each vouches
+only for the claims it checked, which is the tracker-and-seeders split of a
+BitTorrent swarm, done with signed claims instead of a central tracker.
 
 ### 12.9.3 Neighbours: redundancy for an area
 
@@ -6903,7 +6931,9 @@ the key to everything else, through the same federation:
 - **what files they offer**: provider records, 12.9.2.
 
 **Not done.** There is no query by name on the wire: an archiver is asked for
-records, never asked to search, so the query surface stays the fields packets
+records, never asked to search on the wire (an archiver that offers to search
+the descriptions of files it indexes does so on its own interface over a
+link, 10.11, never in a packet), so the query surface stays the fields packets
 already carry (12.6) and a station's interests are not disclosed keystroke by
 keystroke. And a station never builds Search on what it heard alone: that is
 the failure this section exists to prevent.
@@ -7346,7 +7376,9 @@ An archiver that hosts content-addressed files (section 12.9.2, `serve:files`,
 own budget and its own eviction. A quota policy that mentions only the packet
 spool has skipped the store where the bytes actually are: a picture is
 kilobytes to megabytes, a packet is at most 250. The order mirrors section
-12.11's classes, read off how the bytes came to be held:
+12.11's classes, read off how the bytes came to be held. None of them is
+"a collection somebody shares": its files stay with the people who hold
+them (12.9.2), and an archiver indexes them without keeping them.
 
 1. **Cached bytes** a station fetched for its own reading and re-seeds as a
    convenience: the cheapest to lose, because the reference that names them is
