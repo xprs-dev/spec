@@ -1042,6 +1042,7 @@ its line. LF, CR and the other control characters never appear in `m:`.
 | `![words](<ref>)` | an image, by reference (below) |
 | `[words](<ref>)` | a file, by reference |
 | `@CALLSIGN` | a mention, as section 7.5.2 already says |
+| `#GROUP` | an open group, as section 7.5.3 says |
 
 **No HTML.** A reader escapes everything it did not read as one of the forms
 above. Text that looks like a tag is text. A link to any other scheme is text.
@@ -2221,6 +2222,44 @@ a client must let its operator mute a callsign whose mentions it does not want.
 A mention is also the strongest signal a station has for deciding what to keep
 (section 30.3). Being named is what makes a packet worth more than the traffic
 around it, and until now nothing in this format said so.
+
+A closed group is addressed by its `X5` callsign (section 10), so `@X5A3F2` is
+written and read like any other mention: it names the group, and a reader that
+shows it as a link opens the group rather than a private conversation.
+
+**Mentions always reach.** Being named raises the notification even where the
+station has silenced the room it was said in, because a room is silenced for its
+traffic and a mention is not traffic. The one thing that stops it is the
+operator muting the callsign that named them.
+
+### 7.5.3 Naming a group
+
+An open group (section 7.3) is named in text by `#` and its name, where a person
+would write it:
+
+```
+t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:the net moved to #REPEATERS for tonight
+```
+
+92 bytes. **There is no key for this either**, for the reasons 7.5.2 gives: a
+reader that does not know the convention shows `#REPEATERS`, and a person still
+understands it. A reader that does may show it as a link that opens the group.
+
+**The parse rule.** `#` at the start of the text or after a character that is
+not a letter, a digit, `_`, `#` or `&`, then a group name as section 7.3 writes
+it: uppercase letters, digits, `-` and `_`, 1 to 16 of them, starting with a
+letter or digit, ending at the first character that is not one of those. A
+trailing `-` or `_` is punctuation. The name holds at least one letter, so
+`#1` in a ranking is a number, and a name shaped like a callsign (section 3,
+section 3.2) is no group (section 7.3) and stays text.
+
+**Uppercase is again what makes it safe.** `#hashtag` and a URL's `#fragment`
+are text, and a heading (section 4.11) is `#` *followed by a space*, so neither
+can be mistaken for a group. A client that lets a person type `#lisboa` writes
+`#LISBOA` on the wire, as it would write the group's name in `d:`.
+
+The rooms by range (section 9.11) have names too, `#LOCAL`, `#REGIONAL` and
+`#GLOBAL`; a reader may link them to those rooms.
 
 ### 7.6 Long messages
 
@@ -11324,8 +11363,13 @@ and type with no `file:` before it, fetched only by whoever can and wants.
 A mention is `@CALLSIGN` **inside `m:`**, no key. `@` then uppercase letters,
 digits, `-` and `/`, ending at the first character that is not one; uppercase is
 why `me@example.com` is not a mention. No limit but the packet limit. Being
-named raises a notification and is the strongest signal for what to keep.
-Anyone may mention anyone, so a client must offer to mute.
+named raises a notification, in a silenced room too, and is the strongest
+signal for what to keep. Anyone may mention anyone, so a client must offer to
+mute. `@X5...` names a closed group.
+
+An open group is named as `#NAME` in `m:` (7.5.3), no key: uppercase letters,
+digits, `-` and `_`, up to 16, at least one letter, never shaped like a
+callsign. `#lower`, a URL's `#fragment` and a `# heading` are not groups.
 
 `root:` names the packet a thread hangs from. A first-level reply carries `r:`
 alone; deeper replies carry both, so a lost middle packet no longer orphans
@@ -11711,7 +11755,7 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | Retention policy, and keeping by worth rather than by age | deliberately unspecified (section 30.3); the shipping custody store bounds itself at 100 MB or 7 days and evicts `ORDER BY urg, ts`, which is exactly the kind of local decision this format leaves alone |
 | Paged replies, `code:206` | **implemented** by the history responder: twelve packets a page over the air, the probe row deciding 206 against 200, and the requester continuing by moving `until:` |
 | `t:poll` and `vote:` | not implemented; nothing puts a question or counts an answer |
-| `@CALLSIGN` mentions | not implemented; no wapp scans `m:` for them and nothing notifies on being named |
+| `@CALLSIGN` mentions, `#GROUP` names | **implemented** in the chat wapp and the web chat page: both are links (a person, a closed group, an open group), the composer suggests and writes them uppercase, and being named notifies in any room unless the operator muted the callsign |
 | `root:` on a reply | not implemented; the chat wapp threads by parent pointer only (`docs/aprs-xt.md`), so a lost middle orphans the rest |
 | `t:file` and `size:` (now also `name:`, `ph:`, `kind:folder`, `count:`) | **implemented as a packet** on the publishing side (2026-10-25): the app composes signed member and folder descriptions with `size:`, `name:`, `tag:` and `kind:folder`/`count:` (`xprsDescribeMember`, `xprsDescribeFolder`), and the ESP32 station reads them (`xfolder_desc_member`, `xfolder_desc_folder`); `ph:` is not yet written. The NOSTR kind-1063 metadata remains the app's own index |
 | `link:`, `busy:` and `txtime:` | not implemented; the Reticulum side tracks announce cadence and the LoRa drivers know the duty cycle, but nothing measures or publishes channel occupancy |
