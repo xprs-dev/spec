@@ -4870,6 +4870,15 @@ exactly as first transmitted, so authorship survives having been held for days
 by a station nobody trusts. It cannot alter what it replays without breaking a
 signature, and it cannot invent traffic that was never sent.
 
+**Except `via:`: the replaying station appends itself to it** (section 9), on
+every packet it replays that it did not write. `via:` is outside the signature
+and the identifier (sections 5 and 6.1), so this changes neither, and it is what
+tells a listener that the author is not in front of it. A replay goes out on the
+station's bearers, a broadcast on a LAN among them, and an unmarked one made
+everyone in the building read a person on the other side of the world as
+standing in the room: their identity, a few minutes old, arrived on the LAN
+with nothing saying it came from an archive (measured 2026-12-07).
+
 **A station answers with as much as it can afford, and says there is more.**
 A week of a busy group will not fit in one exchange on a bearer that owes
 several seconds of silence per packet, and a station must not have to choose
@@ -7132,16 +7141,29 @@ reference implementation's own mistake, found by the same test.) Three rules
 keep the two apart:
 
 - **What a station passes on for somebody else says so.** A station that
-  hands on, deposits or forwards a packet it did not write adds its own
-  callsign to `via:`, on every lane: a hand-on, a deposit made for a visitor
-  of its page (section 12.8.3), held mail moved toward its holder (section
-  12.8.1). Its own packets leave as they are. Marking only some lanes is not
+  hands on, deposits, forwards or replays a packet it did not write adds its
+  own callsign to `via:`, on every lane: a hand-on, a deposit made for a
+  visitor of its page (section 12.8.3), a visitor's packet re-aired on the
+  station's radios and LAN, held mail moved toward its holder (section
+  12.8.1), a `cmd:history` replay (section 11.2.1), a copy kept and aired
+  again later. Its own packets leave as they are. Marking only some lanes is not
   enough: measured, a visitor's words deposited unmarked put her in reach of
   the archiver they were left with, and mail failed in every direction while
   everything else crossed.
 - **A packet carrying `via:`, or one whose `ts:` is more than ten minutes
   old, puts nobody in reach.** What its author says it does (`serve:`,
-  `dial:`) is still learned from it.
+  `dial:`) is still learned from it. Both tests are needed: `via:` is not
+  signed, and a station on an older build passes packets on unmarked, so the
+  age is what still catches its replays. Nor does it place its author on the
+  bearer it arrived on: a person is listed as heard on a LAN, a Bluetooth
+  radio or a LoRa channel only from a packet that passes both tests. A copy
+  whose `via:` names only the receiver itself (its own transmission, echoed
+  back) is a copy too.
+- **On a LAN, an address speaks for the stations whose own beacons it sends.**
+  A packet from an address is first-hand for its author only when that
+  address has aired the author's own unrelayed beacon. An address heard airing
+  the beacons of many callsigns is an archiver replaying them, and speaks
+  first-hand only for its own station (`X3`).
 - **On a text connection (section 13.0.2), a relayed line registers nobody.**
   A signed line puts its author on the socket only when it carries no
   `via:`. An archiver's socket carries that archiver; the people whose
