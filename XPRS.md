@@ -6703,8 +6703,19 @@ record carries a reference and no bytes, so it is told from a piece of a file
 
 **Between archivers.** These records cross between archivers as section
 12.9.8 describes and are asked for with `kind:file`; an archiver that takes
-one of a collection reads its list from the holder itself. Never on another
-archiver's authority: every claim is the holder's, signed by the holder. A
+one of a collection reads its list from the holder, or, when the holder is
+out of its reach, from any station that keeps that list: first the archivers
+whose names the record's `via:` carries, nearest first, then the always-on
+ones it knows. The list is the collection's archive, addressed by its hash and
+signed by the collection's key, so the reader checks it against its reference
+and takes it from whoever has it; an archiver that keeps one serves it by that
+reference as its holder does. The list says which files there are and who
+holds them, never their bytes. A device whose stations sit behind another hub
+is reached by the Reticulum identity it states (section 6.3.3,
+`idtype:reticulum`): every destination of a node follows from that hash, and
+a path request for it is answered by the transport node it hangs from. Never
+on another archiver's authority: every claim is the holder's, signed by the
+holder. A
 record says where bytes are, never that they are public: the holder still
 refuses a `cmd:file` its own rules do not allow.
 
@@ -6712,7 +6723,11 @@ refuses a `cmd:file` its own rules do not allow.
 broadcast one it cannot answer it leaves alone) that it cannot answer from
 bytes of its own it answers from the index, `code:404` with `size:` and
 `m:try` naming holders, nearest and best connected first as far as it knows,
-the way a `cmd:history` miss names keepers.
+the way a `cmd:history` miss names keepers. When it knows no holder at all,
+`m:try` names up to three other archivers instead (those that hand it records,
+then the always-on ones), never the asker; the asker asks each once, and the
+archiver never fetches on the asker's behalf. A `cmd:file` miss names the
+same.
 
 **Fetching from many.** Where a link exists (Reticulum, the LAN) the bytes
 of a large file do not travel as packets: the asker takes pieces (section
