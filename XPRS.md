@@ -464,7 +464,7 @@ MC + the first four bytes of its public key, the same way      a MeshCore node
 ```
 
 ```
-120  t:message f:MTA1B2C3D4 ts:2026-09-19_12:04:00 scope:regional zmid:a1b2c3d44683c668 via:X3DCK0 m:anyone on the XPRS side?
+120  t:message f:MTA1B2C3D4 ts:2026-09-19_12:04:00 scope:regional zmid:a1b2c3d44683c668 m:anyone on the XPRS side? via:X3DCK0
 73  t:message f:X1QZ3N d:MTA1B2C3D4 ts:2026-09-19_12:05:10 m:yes, on the quay
 ```
 
@@ -522,7 +522,8 @@ key:value key:value key:value ...
   letter, followed by `:`.
 - A value contains no space, and is never empty.
 - Fields are separated by exactly one space.
-- Order is free, except that `t:` is first and `m:`, when present, is last.
+- Order is free, except at the two ends: `t:` is first, and a packet ends with
+  `m:` (when present), then `sig:`, then `via:`, in that order.
 - An unknown key is skipped along with its value.
 
 Sixteen characters lets a key be a word a reader already knows, `produces:`,
@@ -543,9 +544,29 @@ leave 233 bytes, so a packet of 234 to 250 bytes goes as two frames and is
 joined again before anybody reads it. The limit above is unchanged; the
 framing is LoRa's business and no other bearer sees it.
 
-`m:` is the one field whose value may contain spaces, which is why it is last:
-everything after `m:` is the message. It needs no delimiter and no escaping, so
-a message may contain spaces, colons, URLs and any punctuation.
+`m:` is the one field whose value may contain spaces. It needs no delimiter and
+no escaping, so a message may contain spaces, colons, URLs and any punctuation.
+After it come only the signature and `via:`:
+
+```
+t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes sig:<60 characters> via:X3DCK0
+```
+
+- **The message comes before the signature**, so a person reading the packet
+  reads the words first, and the signed part of the packet is everything that
+  precedes `sig:` (section 6.1).
+- **`via:` comes last** because it is the one field nobody signs: every relay
+  appends itself to it (section 9), and it sits after everything the author
+  vouched for.
+- **A reader takes them off the end:** a final ` via:` followed by callsigns
+  separated by commas, then a final ` sig:` followed by a value without spaces.
+  What precedes them is the message. A message that only mentions `via:` or
+  `sig:` in its text is not mistaken for them, because neither is followed by
+  the end of the packet in that shape.
+- **A packet written in the earlier order**, with `sig:` and `via:` ahead of
+  `m:` and the message running to the end, is still read: its signature and
+  identifier are the same (sections 5 and 6.1 remove both fields wherever they
+  stand). A station that writes or relays it writes the new order.
 
 ### 4.1 Envelope keys
 
@@ -979,8 +1000,8 @@ t:message f:X1QZ3N d:X1RD89 ts:2026-08-18_09:15:00 m:arrived at the marina
 
 **Wire to JSON.** Read fields left to right. Each is a key, a `:`, and a value.
 Split on the FIRST colon only, a value may contain colons, and `m:` usually
-does. Fields are separated by exactly one space, except that everything after
-` m:` is the message, spaces included. A key is 1 to 16 lowercase letters and
+does. Fields are separated by exactly one space, except that the message runs
+from ` m:` to the closing ` sig:` and ` via:` (section 4), spaces included. A key is 1 to 16 lowercase letters and
 digits and appears once (section 14.4), so it is a valid and unique JSON member
 name with nothing to escape.
 
@@ -990,7 +1011,8 @@ has silently thrown away what the number meant. `peers:2` is `"2"`. There are
 no JSON numbers, no booleans and no nulls anywhere in a packet, a value is
 never empty (section 4), so a key that carries no information is simply absent.
 
-**JSON to wire.** Write `t:` first, `m:` last where present, one space between
+**JSON to wire.** Write `t:` first; then the other fields; then `m:` where
+present, `sig:` and `via:` last in that order (section 4); one space between
 fields, no space after a colon. The result is a packet, subject to the 250-byte
 limit like any other.
 
@@ -1054,7 +1076,7 @@ The paragraph breaks are shown as `<U+2029>`; on the wire each is one
 character:
 
 ```
-t:blog f:X1QZ3N ts:2026-08-08_14:26:40 title:antenna-notes sig:<60 characters> m:## The dipole<U+2029>Rebuilt and **measured** at last.<U+2029>![the feed point](nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg)
+t:blog f:X1QZ3N ts:2026-08-08_14:26:40 title:antenna-notes m:## The dipole<U+2029>Rebuilt and **measured** at last.<U+2029>![the feed point](nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg) sig:<60 characters>
 ```
 
 The words travel; the picture does not. A station on LoRa or BLE forwards
@@ -1082,10 +1104,11 @@ compute it from the packet itself, byte for byte:
 1. Take the packet as transmitted: the UTF-8 bytes on the wire.
 2. Remove the `sig:` field and the `via:` field where present. Removal means
    deleting the key, its value, and the ONE space before the key, leaving
-   every other byte untouched. Both fields sit before `m:` (which is last and
-   swallows everything after it), fields are separated by single spaces, and
-   `t:` is always first, so the removal is a plain byte deletion and the
-   result reads as if neither field had been written.
+   every other byte untouched. Both fields come at the end, after `m:`
+   (section 4; in a packet of the earlier order, before it), fields are
+   separated by single spaces, and `t:` is always first, so the removal is a
+   plain byte deletion and the result reads as if neither field had been
+   written.
 3. Compute SHA-256 over the remaining bytes.
 4. The identifier is the first 6 characters of the digest in lowercase hex.
 
@@ -1149,7 +1172,7 @@ text is therefore exactly the text the identifier is derived from (section 5),
 which leaves one canonical form to implement rather than two.
 
 ```
-t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 sig:<60 characters> m:net starts in ten minutes
+t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes sig:<60 characters>
 ```
 
 143 bytes. The identifier is `399227`, the same as the unsigned packet in
@@ -1253,7 +1276,8 @@ value is.
 5. `e = first 16 bytes of H_XPRS/challenge(rx || px || m)`.
 6. `s = (k + e*d) mod n`, with `e` read as a big-endian integer.
 7. The signature is `e || s`, 48 bytes; base85-encode it and place it in
-   `sig:`, which `with`-inserts before `m:` so the message stays last.
+   `sig:`, which goes right after the message and before any `via:`
+   (section 4).
 
 **To verify**, split the 60 characters back into `e` (16 bytes) and `s` (32):
 reject `s >= n`; lift `px` to the even-y point `P`; compute
@@ -1282,7 +1306,7 @@ Which yields the signed packet, note `m` above is the digest whose first six
 characters are the identifier `399227` of section 7.3:
 
 ```
-143  t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 sig:V<-(s&U-xL(hjs8hbML0<8nw[A)a<YeW+5_1BYlWzX.)fQYP&LeI[ZC<n4Yl m:net starts in ten minutes
+143  t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes sig:V<-(s&U-xL(hjs8hbML0<8nw[A)a<YeW+5_1BYlWzX.)fQYP&LeI[ZC<n4Yl
 ```
 
 The signing function in C++, with the curve and hash primitives taken from
@@ -1484,7 +1508,8 @@ The hidden parts travel in `xr:`, built like this:
 1. The plaintext is `->` followed by the hidden pieces, one line per bar
    run, IN PACKET ORDER: field runs first, in the order the fields appear
    and the runs appear within each value, and the `m:` runs last, which
-   is the packet's own order, since `m:` is last by grammar. Nothing else
+   is the packet's own order, since `m:` follows every other field it
+   could carry runs in. Nothing else
    is carried: no field names, no offsets, no lengths. The wire's bars
    already say where and how big.
 2. The key is derived slowly and salted:
@@ -1660,7 +1685,7 @@ A townhall of callsigns is a spreadsheet. `file:` gives an identity a picture
 and `m:` a line of description, both optional and both signed with the rest:
 
 ```
-t:identity f:X1QZ3N ts:2026-08-08_14:26:40 nick:joao file:nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg sig:<60 characters> m:sailing the Algarve coast
+t:identity f:X1QZ3N ts:2026-08-08_14:26:40 nick:joao file:nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg m:sailing the Algarve coast sig:<60 characters>
 ```
 
 198 bytes. The picture is a **reference and not bytes**, a content hash like
@@ -1675,7 +1700,7 @@ binding and the decoration together come to 262 bytes, which does not fit.
 
 ```
 181  t:identity f:X1QZ3N ts:2026-08-08_14:26:40 k:npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f nick:joao sig:<60 characters>
-198  t:identity f:X1QZ3N ts:2026-08-08_14:26:40 nick:joao file:nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg sig:<60 characters> m:sailing the Algarve coast
+198  t:identity f:X1QZ3N ts:2026-08-08_14:26:40 nick:joao file:nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg m:sailing the Algarve coast sig:<60 characters>
 ```
 
 The decoration itself may be split the same way, for the same reason: a
@@ -1692,7 +1717,7 @@ removal travels like any other change and loses to a newer value like any other
 value.
 
 ```
-t:identity f:X1QZ3N ts:2026-08-09_09:00:00 nick:joao file:- sig:<60 characters> m:-
+t:identity f:X1QZ3N ts:2026-08-09_09:00:00 nick:joao file:- m:- sig:<60 characters>
 ```
 
 **`url:` says where the station serves its web chat** (the visitor page of
@@ -1709,7 +1734,7 @@ one packet, `url:` goes with `nick:` and `file:` if they still fit the 250
 bytes, else in a packet of its own.
 
 ```
-t:identity f:X3PTZM ts:2026-11-05_17:00:00 nick:XPRS-server file:- url:https://178-202-105-29.nip.io/ sig:<60 characters> m:-
+t:identity f:X3PTZM ts:2026-11-05_17:00:00 nick:XPRS-server file:- url:https://178-202-105-29.nip.io/ m:- sig:<60 characters>
 ```
 
 **`pos:` with `acc:` says where the station is**, as section 15.1 has them: the
@@ -1984,7 +2009,7 @@ about authorship. Anyone monitoring reads the traffic exactly as they would
 unsigned.
 
 ```
-t:message f:CT1ABC d:G0XYZ ts:2026-08-08_14:26:40 sig:<60 characters> m:net starts at eight on the repeater
+t:message f:CT1ABC d:G0XYZ ts:2026-08-08_14:26:40 m:net starts at eight on the repeater sig:<60 characters>
 ```
 
 152 bytes, lawful on an amateur band, and verifiable.
@@ -2381,7 +2406,7 @@ Two optional fields complete the description:
   name costs bytes the packet may not have.
 
 ```
-t:file f:X1QZ3N ts:2026-08-08_14:26:40 file:nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg size:240kB ph:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.xpl tag:radio sig:<60 characters> m:the finished dipole
+t:file f:X1QZ3N ts:2026-08-08_14:26:40 file:nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg size:240kB ph:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.xpl tag:radio m:the finished dipole sig:<60 characters>
 ```
 
 250 bytes, a fully described, signed, piece-verifiable file sits exactly at
@@ -2413,7 +2438,7 @@ nYxKzGm4vT2pQ8dW5jR7cL0aFbNs9hUe3oXiC6EkM1w.jpg 240kB dipole finished.jpg
 The first line is the magic. Every other line reuses the grammar the packets
 already have: a reference (or a bare 43-character hash), a `qty` size, and,
 because names contain spaces, the name last, running to the end of the line,
-exactly the rule that puts `m:` last in a packet.
+as the message runs to the signature in a packet.
 
 - **A folder listing**: `ref size name` per line, lines sorted bytewise by
   name. Sorting makes the listing deterministic: the same folder content always
@@ -2470,7 +2495,7 @@ A folder is published by describing its listing, the existing `t:file` with
 the reused `kind:` field, and nothing new:
 
 ```
-t:file f:X1QZ3N ts:2026-08-08_14:26:40 file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.xfl kind:folder count:34 size:210MB sig:<60 characters> m:Trip photos 2026
+t:file f:X1QZ3N ts:2026-08-08_14:26:40 file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ6vXaB1M.xfl kind:folder count:34 size:210MB m:Trip photos 2026 sig:<60 characters>
 ```
 
 207 bytes. `count:` says how many files, and `size:` is the folder's TOTAL
@@ -2507,7 +2532,7 @@ spaces, and a space would corrupt it. A 240-byte icon, signed, in three parts:
 ```
 t:file f:X1QZ3N ts:2026-08-17_10:00:00 n:1/3 file:Uc3nRw8kFa5xPd1qGz7mYb0tJe6vHs2iLoA9XfCqK4E.png size:240B b:PtYgjmUhBel31iEl2hpChYgCfrL1spNxnyVmihA_2O76UMFxFkM_R5Kjp1vRt-1fjORS_6ilI8ihN5KXSc7Tvo_hBKqFYY_kv5ZJr3J1TWDtkwtDDb-xHKas1VOqg6YYZYn9ZhyiA4uo
 t:file f:X1QZ3N ts:2026-08-17_10:00:00 n:2/3 file:Uc3nRw8kFa5xPd1qGz7mYb0tJe6vHs2iLoA9XfCqK4E.png size:240B b:RgnatmUdjAWtGSU8po-799NksnRH9ucAUsdMlHUvTCQCyEZDz_TddJ8HyS5SUkCnD8zRA9a9SkpXz9w3QlY7Zkuvqdt7s8Stqcbnr3yBdGBLEPH1qhT61qtc4xatws8phP9nhFyJfm5d
-t:file f:X1QZ3N ts:2026-08-17_10:00:00 n:3/3 file:Uc3nRw8kFa5xPd1qGz7mYb0tJe6vHs2iLoA9XfCqK4E.png size:240B sig:<60 characters> b:i4PzJ59FHz5r1pY4OjE2jBMptUsGr7CmY-uCu3ZR
+t:file f:X1QZ3N ts:2026-08-17_10:00:00 n:3/3 file:Uc3nRw8kFa5xPd1qGz7mYb0tJe6vHs2iLoA9XfCqK4E.png size:240B b:i4PzJ59FHz5r1pY4OjE2jBMptUsGr7CmY-uCu3ZR sig:<60 characters>
 ```
 
 250, 250 and 215 bytes. Every field except `b:` and `n:` repeats on every
@@ -2707,7 +2732,7 @@ the original's author, and both name the original by its identifier (section 5).
 `edit:` names the original and `m:` carries the new words:
 
 ```
-165  t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:31:02 edit:766d3e sig:<60 characters> m:are you still in Athens in October?
+165  t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:31:02 edit:766d3e m:are you still in Athens in October? sig:<60 characters>
 ```
 
 - **`edit:` always names the ORIGINAL**, never an earlier correction, so the
@@ -2885,9 +2910,9 @@ the author alone.
 
 ```
 t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 q:ack m:meet at the bridge at six
-t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 via:X32DVA q:ack m:meet at the bridge at six
-t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 via:X32DVA,CT1ABC-9 q:ack m:meet at the bridge at six
-t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 via:X32DVA,CT1ABC-9,X3RLY7 q:ack m:meet at the bridge at six
+t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 q:ack m:meet at the bridge at six via:X32DVA
+t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 q:ack m:meet at the bridge at six via:X32DVA,CT1ABC-9
+t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 q:ack m:meet at the bridge at six via:X32DVA,CT1ABC-9,X3RLY7
 ```
 
 84, 95, 104 and 111 bytes: as sent, then after each of three relays. The
@@ -2960,8 +2985,8 @@ the sender say it instead:
 
 ```
 t:message f:X1VCVM d:X16JK8 ts:2026-08-28_09:40:00 relay:X3ARK,X3GSLC m:two hops
-t:message f:X1VCVM d:X16JK8 ts:2026-08-28_09:40:00 relay:X3ARK,X3GSLC via:X3ARK m:two hops
-t:message f:X1VCVM d:X16JK8 ts:2026-08-28_09:40:00 relay:X3ARK,X3GSLC via:X3ARK,X3GSLC m:two hops
+t:message f:X1VCVM d:X16JK8 ts:2026-08-28_09:40:00 relay:X3ARK,X3GSLC m:two hops via:X3ARK
+t:message f:X1VCVM d:X16JK8 ts:2026-08-28_09:40:00 relay:X3ARK,X3GSLC m:two hops via:X3ARK,X3GSLC
 ```
 
 80, 90 and 97 bytes: as sent, after the first named station, after the second.
@@ -3333,8 +3358,8 @@ have made this packet unsayable.
 Two copies that travelled differently are still one message:
 
 ```
-t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 dest:37.98,23.73 near:50km until:2026-09-08_00:00:00 q:sign via:X32DVA,CT1ABC-9,SV1XYZ m:are you still in Athens in September?
-t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 dest:37.98,23.73 near:50km until:2026-09-08_00:00:00 q:sign via:X3RLY7,IT9ABC,SV2QRP m:are you still in Athens in September?
+t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 dest:37.98,23.73 near:50km until:2026-09-08_00:00:00 q:sign m:are you still in Athens in September? via:X32DVA,CT1ABC-9,SV1XYZ
+t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 dest:37.98,23.73 near:50km until:2026-09-08_00:00:00 q:sign m:are you still in Athens in September? via:X3RLY7,IT9ABC,SV2QRP
 ```
 
 177 and 175 bytes. Both are identifier `766d3e`, because an identifier is
@@ -3489,10 +3514,10 @@ page and a microcontroller's LCD all read and write exactly these, with no
 translation layer anywhere:
 
 ```
-t:message f:X16JK8 ts:2026-08-19_14:37:08 scope:local sig:<60 characters> m:hello from the Chat wapp, locally
+t:message f:X16JK8 ts:2026-08-19_14:37:08 scope:local m:hello from the Chat wapp, locally sig:<60 characters>
 t:message f:X1QZ3N ts:2026-08-19_14:51:30 scope:regional m:anyone on the valley mesh tonight?
 t:message f:X9WEB ts:2026-08-19_14:58:01 m:round two global
-t:message f:X1QZ3N ts:2026-08-19_15:02:10 scope:local root:399227 r:8536fb sig:<60 characters> m:replying inside the local room
+t:message f:X1QZ3N ts:2026-08-19_15:02:10 scope:local root:399227 r:8536fb m:replying inside the local room sig:<60 characters>
 ```
 
 The first is the local room: twelve bytes of `scope:` buy the whole privacy
@@ -3658,7 +3683,7 @@ that honest and keep two gateways from saying the same thing twice.
   keys, its own administration) does not cross.
 
 ```
-135  t:message f:MTA1B2C3D4 d:X1QZ3N ts:2026-09-19_12:06:00 scope:regional r:7108b6 zmid:a1b2c3d4bc4c2495 via:X3DCK0 m:thanks, see you there
+135  t:message f:MTA1B2C3D4 d:X1QZ3N ts:2026-09-19_12:06:00 scope:regional r:7108b6 zmid:a1b2c3d4bc4c2495 m:thanks, see you there via:X3DCK0
 163  t:observation f:MTA1B2C3D4 ts:2026-09-19_12:15:00 scope:regional pos:38.72,-9.14 acc:1100m batt:87% volt:4.1V busy:12% uptime:3day zmid:a1b2c3d45e01f2aa via:X3DCK0
 ```
 
@@ -4078,7 +4103,7 @@ the group. The words are those of section 7.8, under `t:moderate`, so the act
 can never be taken for the author's own:
 
 ```
-163  t:moderate f:X32DVA d:X5A3F2 ts:2026-08-08_15:02:11 edit:89a9c8 sig:<60 characters> m:[address removed by a moderator]
+163  t:moderate f:X32DVA d:X5A3F2 ts:2026-08-08_15:02:11 edit:89a9c8 m:[address removed by a moderator] sig:<60 characters>
 140  t:moderate f:X32DVA d:X5A3F2 ts:2026-08-08_15:02:40 r:89a9c8 remove:message sig:<60 characters>
 ```
 
@@ -4478,7 +4503,7 @@ may open it to every visitor. Either way the alert is the poster's own signed
 packet, and the author may withdraw it:
 
 ```
-177  t:warning f:X1RD89 kind:outage sev:watch ts:2026-11-06_18:00:00 until:2026-11-06_22:00:00 sig:<60 characters> m:power cut in block C
+177  t:warning f:X1RD89 kind:outage sev:watch ts:2026-11-06_18:00:00 until:2026-11-06_22:00:00 m:power cut in block C sig:<60 characters>
 130  t:warning f:X1RD89 ts:2026-11-06_19:10:00 r:3c7e21 remove:warning sig:<60 characters>
 ```
 
@@ -4711,7 +4736,7 @@ the same however many minutes pass.
 | `500` | tried and failed |
 
 ```
-t:result f:X3RLY7 d:X1QZ3N ts:2026-08-08_14:26:40 r:747ae8 code:403 sig:<60 characters> m:not on the allow list
+t:result f:X3RLY7 d:X1QZ3N ts:2026-08-08_14:26:40 r:747ae8 code:403 m:not on the allow list sig:<60 characters>
 ```
 
 156 bytes. `m:` is detail for a person reading a log.
@@ -5058,7 +5083,7 @@ result's `relay:`, nearest relay first, so the result retraces the path to
 the author instead of trusting a flood to find it:
 
 ```
-t:command f:X1QZ3N d:X3POLE ts:2026-08-08_14:26:40 relay:X32DVA,X3RLY7 via:X32DVA,X3RLY7 cmd:zdiag sig:<60>
+t:command f:X1QZ3N d:X3POLE ts:2026-08-08_14:26:40 relay:X32DVA,X3RLY7 cmd:zdiag sig:<60> via:X32DVA,X3RLY7
 t:result f:X3POLE d:X1QZ3N r:747ae8 code:200 relay:X3RLY7,X32DVA sig:<60>
 ```
 
@@ -5113,7 +5138,7 @@ rather than matched:
 ```
 t:command f:X1QZ3N d:X3RLY7 ts:2026-08-08_14:26:40 cmd:interpret n:1/3 m:open the north door for thirty seconds then switch the yard light on
 t:command f:X1QZ3N d:X3RLY7 ts:2026-08-08_14:26:40 cmd:interpret n:2/3 m:and leave it until sunrise, and if the water tank is below a quarter
-t:command f:X1QZ3N d:X3RLY7 ts:2026-08-08_14:26:40 cmd:interpret n:3/3 sig:<60 characters> m:start the pump for ten minutes and tell me what the level was
+t:command f:X1QZ3N d:X3RLY7 ts:2026-08-08_14:26:40 cmd:interpret n:3/3 m:start the pump for ten minutes and tell me what the level was sig:<60 characters>
 ```
 
 141, 141 and 199 bytes. Reassembled it is 266 bytes, which is why it split.
@@ -5250,7 +5275,7 @@ owner holds, or the answer is `code:403`:
 
 ```
 138  t:command f:X1RD89 d:X1DOOR ts:2026-08-19_18:30:00 cmd:set state:unlocked sig:<60 characters>
-156  t:result f:X1DOOR d:X1RD89 ts:2026-08-19_18:30:05 r:498c72 code:403 sig:<60 characters> m:not on the allow list
+156  t:result f:X1DOOR d:X1RD89 ts:2026-08-19_18:30:05 r:498c72 code:403 m:not on the allow list sig:<60 characters>
 ```
 
 The 300-second window and the derived-identifier idempotency of section 11.4
@@ -5460,7 +5485,7 @@ the same `r:` naming the original command:
 ```
 132  t:result f:X3P7QK d:X1RD89 ts:2026-08-20_14:26:41 r:9f2c41 code:202 sig:<60 characters>
 141  t:result f:X3P7QK d:X1RD89 ts:2026-08-20_14:33:12 r:9f2c41 code:200 fw:1.4.2 sig:<60 characters>
-155  t:result f:X3P7QK d:X1RD89 ts:2026-08-20_14:33:12 r:9f2c41 code:500 fw:1.4.1 sig:<60 characters> m:rolled back
+155  t:result f:X3P7QK d:X1RD89 ts:2026-08-20_14:33:12 r:9f2c41 code:500 fw:1.4.1 m:rolled back sig:<60 characters>
 ```
 
 `code:200` is aired by the NEW firmware after it has proved it works,
@@ -5782,7 +5807,7 @@ reason in `m:`, `wrong password`, `no network by that name` or `could not
 join`, which is the one sentence the person holding the phone needs:
 
 ```
-t:result f:X3RLY7 d:X1QZ3N ts:2026-08-08_14:31:31 r:b4a13e code:500 wifi:failed ap:on zone:auto sig:<60 characters> m:wrong password
+t:result f:X3RLY7 d:X1QZ3N ts:2026-08-08_14:31:31 r:b4a13e code:500 wifi:failed ap:on zone:auto m:wrong password sig:<60 characters>
 ```
 
 177 bytes.
@@ -5835,7 +5860,7 @@ mesh has the vocabulary and not the code, and 501 is how it says so:
 ```
 133  t:command f:X1QZ3N d:X3RLY7 ts:2026-09-19_20:00:00 cmd:set lora:xprs sig:<60 characters>
 201  t:result f:X3RLY7 d:X1QZ3N ts:2026-09-19_20:00:01 r:5c19e2 code:200 wifi:up ip:192.168.1.40 ap:off lora:xprs nick:roof-north zone:+01:00 sig:<60 characters>
-242  t:result f:X3RLY7 d:X1QZ3N ts:2026-09-19_20:00:01 r:5c19e2 code:501 wifi:up ip:192.168.1.40 ap:off lora:meshtastic nick:roof-north zone:+01:00 sig:<60 characters> m:meshcore is not in this firmware
+242  t:result f:X3RLY7 d:X1QZ3N ts:2026-09-19_20:00:01 r:5c19e2 code:501 wifi:up ip:192.168.1.40 ap:off lora:meshtastic nick:roof-north zone:+01:00 m:meshcore is not in this firmware sig:<60 characters>
 ```
 
 From that moment the station is on another channel: a station in another
@@ -6590,7 +6615,7 @@ against any known archiver, which replays every `t:service` it holds; and the
 redirect that answers a miss:
 
 ```
-152  t:result f:X3ARC1 d:X1QZ3N ts:2026-08-17_15:04:10 r:5fd021 code:404 sig:<60 characters> m:try X3ARC2,X3ARC7
+152  t:result f:X3ARC1 d:X1QZ3N ts:2026-08-17_15:04:10 r:5fd021 code:404 m:try X3ARC2,X3ARC7 sig:<60 characters>
 ```
 
 An archiver asked about a callsign it does not archive says so plainly and
@@ -8449,7 +8474,7 @@ The invitee answers the ordinary way, `s:ack` is "moving now", `s:no` is
 
 ```
 107  t:receipt f:X1RD89 d:X1QZ3N r:72fe2f s:ack sig:<60 characters>
-127  t:receipt f:X1RD89 d:X1QZ3N r:d8b7be s:no sig:<60 characters> m:no espnow hardware
+127  t:receipt f:X1RD89 d:X1QZ3N r:d8b7be s:no m:no espnow hardware sig:<60 characters>
 ```
 
 **The choreography, step by step, because a device listens ONE frequency at a
@@ -9403,7 +9428,7 @@ family and refine later, rather than needing thirty palettes on the first day.
 
 ```
 t:status f:X1QZ3N ts:2026-08-08_14:26:40 mood:summited pos:42.6390,0.6560 m:top of Aneto, clear all the way to France
-t:status f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 mood:stormbound sig:<60 characters> m:staying put another day
+t:status f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 mood:stormbound m:staying put another day sig:<60 characters>
 ```
 
 117 and 156 bytes.
@@ -9663,8 +9688,8 @@ whole thread hangs from, so a comment whose parent was lost still files under
 its post:
 
 ```
-155  t:blog f:X1RD89 ts:2026-08-08_16:02:10 r:5f2c1a sig:<60 characters> m:Three centimetres is a lot. Which balun?
-179  t:blog f:X1QZ3N ts:2026-08-08_16:40:00 root:5f2c1a r:9b7e44 sig:<60 characters> m:A 1:1 current balun. It was the wire, not the balun.
+155  t:blog f:X1RD89 ts:2026-08-08_16:02:10 r:5f2c1a m:Three centimetres is a lot. Which balun? sig:<60 characters>
+179  t:blog f:X1QZ3N ts:2026-08-08_16:40:00 root:5f2c1a r:9b7e44 m:A 1:1 current balun. It was the wire, not the balun. sig:<60 characters>
 ```
 
 A comment is a post in every other respect. It goes where its post went,
@@ -9687,7 +9712,7 @@ its comments are the thread, and a `t:message` to the same group is the
 group's conversation beside them.
 
 ```
-196  t:blog f:X1RD89 d:X5F0RM ts:2026-08-08_16:02:10 title:balun-question tag:radio sig:<60 characters> m:Which balun did the dipole get, and did it matter?
+196  t:blog f:X1RD89 d:X5F0RM ts:2026-08-08_16:02:10 title:balun-question tag:radio m:Which balun did the dipole get, and did it matter? sig:<60 characters>
 ```
 
 ---
@@ -9744,7 +9769,7 @@ anything.
 
 ```
 133  t:report f:X32DVA d:X5A3F2 ts:2026-08-08_14:26:40 r:399227 kind:spam sig:<60 characters>
-164  t:report f:X32DVA ts:2026-08-08_14:26:40 r:399227 kind:abuse sig:<60 characters> m:same text to every group all morning
+164  t:report f:X32DVA ts:2026-08-08_14:26:40 r:399227 kind:abuse m:same text to every group all morning sig:<60 characters>
 ```
 
 `r:` names the packet being reported and `kind:` says why. `d:` aims the report
@@ -9917,7 +9942,7 @@ winter-only shelter. `file:` attaches a photograph, which for a landing beach
 is worth more than any description. `remove:place` withdraws one:
 
 ```
-t:place f:X1BOA3 ts:2026-08-08_14:26:40 kind:water pos:37.0194,-7.9304 title:sagres-tap sig:<60 characters> m:tap by the harbour office, potable
+t:place f:X1BOA3 ts:2026-08-08_14:26:40 kind:water pos:37.0194,-7.9304 title:sagres-tap m:tap by the harbour office, potable sig:<60 characters>
 t:place f:X1BOA3 ts:2026-09-01_09:00:00 r:9f52f6 remove:place sig:<60 characters>
 ```
 
@@ -10584,7 +10609,7 @@ answer is not that they must be refused, and not that they must be honoured.
 going quiet, and names in `m:` any station it knows that serves the same thing:
 
 ```
-t:result f:X3RLY7 d:X1BOA3 ts:2026-08-08_14:26:40 r:747ae8 code:429 sig:<60 characters> m:try X32DVA,CT1ABC-9
+t:result f:X3RLY7 d:X1BOA3 ts:2026-08-08_14:26:40 r:747ae8 code:429 m:try X32DVA,CT1ABC-9 sig:<60 characters>
 ```
 
 154 bytes. **The list after `try` is callsigns separated by commas**, the same
@@ -10923,8 +10948,8 @@ section it belongs to; nothing here is new.
 key:value key:value key:value ...
 ```
 
-Fields separated by one space. `t:` first, `m:` last, and only `m:` may contain
-spaces. Keys are 1 to 6 characters, lowercase letters and digits, beginning with
+Fields separated by one space. `t:` first; a packet ends `m:`, `sig:`, `via:`;
+only `m:` may contain spaces. Keys are 1 to 6 characters, lowercase letters and digits, beginning with
 a letter. An unknown key or an unknown type is skipped, never an error. Maximum
 packet **250 bytes**, on every transport.
 
