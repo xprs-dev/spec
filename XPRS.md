@@ -7080,7 +7080,7 @@ of these types:
 | `message`, `reaction` | the Global room's talk |
 | `moderate` with no `d:` | a removal in the public rooms (section 10.10.3) |
 | `mailbox` | who chose which archiver (section 12.9.5), so mail is routed right the first time |
-| `identity` | the key that lets the next archiver check everything else its author says; at most one per author an hour |
+| `identity` | the key that lets the next archiver check everything else its author says; at most one per author and kind an hour: the key binding is one kind, each `idtype:` of section 6.3.3 another (a device's `idtype:reticulum` is how a station behind another hub is reached) |
 | `file` with no `off:` and no `b:` | which archiver holds which file (section 12.9.2) |
 
 **What is never handed on.** Anything said with `scope:regional` or
