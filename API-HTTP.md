@@ -150,7 +150,18 @@ Query parameters, all optional:
   undirected records heard in range, by the scope their author wrote before
   `m:` (no scope, `scope:global` or a country is `global`). A page asks a room
   at a time so one busy room cannot fill the window; an unknown room matches
-  nothing. A hosted room's callsign (below) reads that room.
+  nothing. A hosted room's callsign (below) reads that room. A torrent's
+  X6 callsign (XPRS.md 10.11) reads the torrent this station holds: the
+  lines `cmd:history only:<X6>` is answered with (its identity, its archive,
+  a `t:file` per file with its path in `m:`), or 404 when it does not hold
+  it. A private torrent is read with `session=` by a callsign it is shared
+  with, and only the folder it was shared with when it was one; anybody
+  else gets the 404. `invite=<secret>` (from an invitation link, which
+  carries it after `#` so no server is sent it on the way) first lets the
+  session's callsign in, the part the link was made for, until the holder
+  cancels the link. The station keeps only the secret's SHA-256. The files
+  of such a torrent are read at `/api/xprs/file/<ref>?session=<token>`,
+  with `Cache-Control: private`.
 - `root` -- a thread (XPRS.md 7.4, 18.5): the packet with this identifier
   and every row carrying `root:<id>` or `r:<id>`, oldest first within the
   window. With `room=`, inside that room.
