@@ -156,8 +156,9 @@ Query parameters, all optional:
   a `t:file` per file with its path in `m:`), or 404 when it does not hold
   it. A private torrent is read with `session=` by a callsign it is shared
   with, and only the folder it was shared with when it was one; anybody
-  else gets the 404. `invite=<secret>` (from an invitation link, which
-  carries it after `#` so no server is sent it on the way) first lets the
+  else gets the 404. `invite=<secret>` (from an invitation link,
+  `https://xprs.dev/in/<x6>#invite=<secret>`, which carries it after `#` so
+  no server is sent it on the way) first lets the
   session's callsign in, the part the link was made for, until the holder
   cancels the link. The station keeps only the secret's SHA-256. The files
   of such a torrent are read at `/api/xprs/file/<ref>?session=<token>`,
@@ -236,7 +237,9 @@ went into it. Fifty rows at most.
 callsign: which archivers list it in their index, this station first when it
 does itself, and its row of the ranking when it has one. It is how a link to a
 group is resolved: somebody who never heard the group is sent to a station
-that keeps it.
+that keeps it. A torrent's `X6` (XPRS.md 10.11) answers the devices its own
+key declared as holding it (`t:mailbox hold:`): a torrent link
+`https://xprs.dev/in/<x6>` names nothing else.
 
 ```json
 { "ok": true, "g": "X5A3F2", "holders": ["X3PTZM", "X3ARC2"],

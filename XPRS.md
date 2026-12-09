@@ -4683,6 +4683,20 @@ in this section applies to it unchanged:
   descriptions, never the files, and offer to search them for others; how it
   is asked is that station's interface (13.0.5), not a packet.
 - **Archivers host it** as they host a group (10.9).
+- **Where it is held is the archivers' answer.** Its key says which device
+  holds it with `t:mailbox f:X6… hold:<device>` (9.12), deposited with the
+  archivers after its `t:identity` (which a private collection sends without
+  `nick:`), and again now and then. An archiver asked
+  `cmd:history only:X6…` for a collection it does not hold answers 404 with
+  `m:try <device>` (12.9), so a link to a collection names the `X6` alone
+  (`https://xprs.dev/in/x6…`): short, the same whoever holds it, and naming
+  nobody. Whether the asker may read a private one is the holder's question,
+  asked at its door. A collection that moves says so with a new `t:mailbox`.
+- **Versions of a file.** A file packed in the archive keeps every content
+  it had (the archive's own history), so a kept copy holds them all, and a
+  reference pinned to an earlier content (`@X6…-<hash>`) still opens it. A
+  file the holder lists where it lies on its disk has only its present
+  content.
 
 No field and no packet type is added for collections: `X6` is the only new
 thing, and it is a class of callsign.
