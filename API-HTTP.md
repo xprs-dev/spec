@@ -208,6 +208,14 @@ those minutes comes back at every ask. Both are sent together: `since`
 bounds what the station reads, `after` what it sends. A station that keeps
 no such mark leaves `cursor` out. Also in `/api/xprs/mail`.
 
+`try` (asked with one callsign in `call`): the archivers that keep that
+callsign's words, best first, never this station. It is the redirect a
+`cmd:history` miss names in `m:try` (XPRS.md 12.9): the callsign's own
+declared holders (`t:mailbox hold:`), then the archivers whose directories
+list it, then where gossip last saw it. It is how a page finds a person
+whose own devices are off. A station that keeps no directory leaves it out;
+an empty list means it knows of none.
+
 Mail (a record carrying `d:`) in the general listing follows the radio rule
 (XPRS.md 12.7): it belongs to its two parties. A request with no `session`
 gets the public rows only. A `session` (`/api/session`, a proven key) adds
