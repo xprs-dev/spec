@@ -472,7 +472,7 @@ signed by another key is not the administrator.
 `GET /api/admin?session=<token>`:
 
 ```json
-{ "ok": true, "admin": "X1ALIC", "you": true, "local": true,
+{ "ok": true, "admin": "X1ALIC", "owners": ["X1ALIC"], "you": true, "local": true,
   "claimable": false,
   "rooms": { "regional": { "read": "everyone", "write": "asked",
                            "may_read": true, "may_write": true, "asked": false },
@@ -485,6 +485,12 @@ signed by another key is not the administrator.
 
 - `admin` is null when the station has none. `you` says whether the session is
   the administrator's; only then are the `settings` included.
+- `owners` (with or without a session) lists the people the station belongs
+  to, as its `s:policy` answer names them on the air (XPRS.md 11.9): on a phone
+  or a desktop, the profiles on the device. Empty on a station that is its own
+  identity. A person's page opened through one of their devices checks it is
+  theirs here, since a phone has owners from its first start and an
+  administrator only once somebody claimed it.
 - `local` says whether the asker is on the station's own network: a private
   address (RFC 1918, loopback, link-local, IPv6 unique-local), or an address in
   one of the IPv6 prefixes the station itself holds.
