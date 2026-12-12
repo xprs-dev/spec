@@ -415,6 +415,13 @@ when the station does not hold them, 403 `not a public file` when the
 visitor may not have them, 413 when it is larger than `file.max`, and 400 for
 a value that is not a reference.
 
+A 404 may say who does hold them: `try`, the callsigns a `q:have` miss names
+in `m:try` (XPRS.md 8.1, 12.9.2: the holders this station's index knows, else
+a few other archivers), and `size`, the exact size the holders said. The
+asker reads the same reference there, on this API, and checks the bytes
+against the hash; the station fetches nothing on its behalf. Left out when
+the station knows nobody.
+
 Who may have the bytes is the reach of the words that carried them (XPRS.md
 11.2: the hash is public, the bytes are not). A file posted in a hosted room
 (a chat room's picture, a Gallery photo, a Music track, a Library file: the
