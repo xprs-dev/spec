@@ -156,7 +156,9 @@ Query parameters, all optional:
   a `t:file` per file with its path in `m:`), or 404 when it does not hold
   it. The row of a file its owner described also has `about`: that file's
   description as XPRS.md 7.7.1 writes it, a `t:file` with the same `file:`,
-  its title and description in `m:` and its topics in `tag:`. A private
+  its title and description in `m:` and its topics in `tag:`. The row of a
+  picture its catalog has a thumbnail for has `"thumb": 1` (read it with
+  `GET /api/xprs/file/{ref}?thumb=1`). A private
   torrent is read with `session=` by a callsign it is shared
   with, and only the folder it was shared with when it was one; anybody
   else gets the 404. `invite=<secret>` (from an invitation link,
@@ -417,6 +419,14 @@ reference never change). It answers 404 `{"ok": false, "error": "not held"}`
 when the station does not hold them, 403 `not a public file` when the
 visitor may not have them, 413 when it is larger than `file.max`, and 400 for
 a value that is not a reference.
+
+`?thumb=1` answers a picture's thumbnail instead (`image/jpeg`, at most
+320 pixels on its longer side), taken from the catalog of a torrent this
+station holds that lists the picture (the catalog's `zx_media` row of kind
+`thumbnail`, keyed by the picture's SHA-256). A public torrent's thumbnail
+goes to anybody; a private torrent's only with the `session=` of a callsign
+the picture is shared with. 404 `no thumbnail here` otherwise: the page
+shows the picture itself or an icon.
 
 A 404 may say who does hold them: `try`, the callsigns a `q:have` miss names
 in `m:try` (XPRS.md 8.1, 12.9.2: the holders this station's index knows, else
