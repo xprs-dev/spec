@@ -154,7 +154,10 @@ Query parameters, all optional:
   X6 callsign (XPRS.md 10.11) reads the torrent this station holds: the
   lines `cmd:history only:<X6>` is answered with (its identity, its archive,
   a `t:file` per file with its path in `m:`), or 404 when it does not hold
-  it. A private torrent is read with `session=` by a callsign it is shared
+  it. The row of a file its owner described also has `about`: that file's
+  description as XPRS.md 7.7.1 writes it, a `t:file` with the same `file:`,
+  its title and description in `m:` and its topics in `tag:`. A private
+  torrent is read with `session=` by a callsign it is shared
   with, and only the folder it was shared with when it was one; anybody
   else gets the 404. `invite=<secret>` (from an invitation link,
   `https://xprs.dev/in/<x6>#invite=<secret>`, which carries it after `#` so
