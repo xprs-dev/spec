@@ -645,7 +645,7 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes s
 | `for` | `qty` | how long each window lasts |
 | `at` | `clock` | time of day a cycle is anchored to, UTC |
 | `seq` | `int` | position of this point within that track |
-| `kind` | `enum` | nature of an event, values per packet type (sections 15, 16); in `cmd:history` the packet type asked for, or a comma-separated list of them (section 11.2) |
+| `kind` | `enum` | nature of an event, values per packet type (sections 15, 16); on a station's own `t:observation`, what machine it is (section 15.5); in `cmd:history` the packet type asked for, or a comma-separated list of them (section 11.2) |
 | `sev` | `enum` | severity of a warning (section 24) |
 | `rad` | `qty` | radius of the area affected or asked about (sections 16, 17, 28) |
 | `since` | `time` | when the condition started, or will start |
@@ -8896,6 +8896,31 @@ station's own account, a receiver weighs it, not verifies it.
 
 An observation carries a note in `m:`, the same key a message uses.
 
+**What machine a station is.** A station's own observation may say it in
+`kind:`, the key that already says what kind of thing a warning, a channel
+or a place is (section 22); on `t:observation` this is its vocabulary.
+A list of stations that shows only callsigns cannot tell a board on a roof
+from a phone in a pocket, and the person looking at it has no other way to
+know.
+
+```
+t:observation f:X3SQS6 link:lora kind:heltec-v3 peers:2 hears:X1QZ3N,X3RLY7
+```
+
+| `kind:` | The machine |
+|---|---|
+| a board's catalogue name (`heltec-v3`, `tdeck`, `sensecap-p1-pro`) | the board, by the name its firmware is published under (section 11.8), so a receiver can show its name and picture from the same catalogue it installs firmware from |
+| `android`, `ios` | a phone or a tablet running the XPRS program |
+| `linux`, `windows`, `macos` | a computer running the XPRS program |
+| `server` | a computer running the XPRS server, with no screen |
+
+Lowercase letters, digits and `-`, at most 24 characters. Like `fw:` it is
+the station's own account, stated by the device and not by the person
+using it: a phone's `X3` says `android`, the person's `X1` says nothing. A
+receiver keeps the newest value until another arrives (a packet without it
+erases nothing) and shows a value it does not know as written. A lean
+beacon may leave it out; it costs about fifteen bytes and does not change.
+
 ### 15.5.1 Radiation
 
 Radiation a station can measure and a person would want to know about:
@@ -11093,7 +11118,7 @@ packet **250 bytes**, on every transport.
 | `for` | `qty` | how long each window lasts |
 | `at` | `clock` | time of day a cycle is anchored to, UTC |
 | `seq` | `int` | position of this point within that track |
-| `kind` | `enum` | nature of an event, values per packet type (sections 15, 16); in `cmd:history` the packet type asked for, or a comma-separated list of them (section 11.2) |
+| `kind` | `enum` | nature of an event, values per packet type (sections 15, 16); on a station's own `t:observation`, what machine it is (section 15.5); in `cmd:history` the packet type asked for, or a comma-separated list of them (section 11.2) |
 | `sev` | `enum` | severity of a warning (section 24) |
 | `rad` | `qty` | radius of the area affected or asked about (sections 16, 17, 28) |
 | `since` | `time` | when the condition started, or will start |
