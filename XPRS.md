@@ -198,11 +198,11 @@ X5 = group (section 10)
 X6 = collection: a shared archive of files (section 10.11)
 ```
 
-A group holds a keypair like anything else, so it gets a callsign like anything
-else. What differs is only who holds the private half: a person for `X1`, the
+What differs is only who holds the private half: a person for `X1`, the
 machine a bot runs on for `X2`, the station itself for `X3`, the controller
-that operates the device for `X4`, whoever administers the group for `X5`, and whoever
-administers the collection for `X6`.
+that operates the device for `X4`, and whoever administers the collection for
+`X6`. A group, `X5`, has no key at all: its characters are derived the same
+way from its founding (section 10.1), and its admin signs with their own key.
 
 **Every station is an `X3`, whether or not it is going anywhere.** A relay on
 a roof, a buoy on a mooring, a ship, an aircraft, a bus, a car: one prefix.
@@ -613,7 +613,7 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes s
 | `edit` | `hex6` | the publication this one corrects: the identifier of the ORIGINAL (sections 7.8.1 and 10.4.1) |
 | `grant` | `path` | callsigns admitted to a group (section 10) |
 | `revoke` | `path` | callsigns removed or suspended (section 10) |
-| `role` | `enum` | what a grant confers: `mod`, `sub`, or absent for a member |
+| `role` | `enum` | what a grant confers: `admin` (a handover, 10.6), `mod`, `sub`, or absent for a member |
 | `hide` | `enum` | what a moderator withdraws from view: `message` |
 | `mood` | `enum` | how the sender feels (section 16.1) |
 | `only` | `call` | narrows a replay to one callsign or group (section 11.2) |
@@ -1980,8 +1980,8 @@ This does not make a liar impossible, only expensive: to plant a holder it
 takes most of the archivers a station relies on, where one transmitter was
 enough before.
 
-None of this applies to `X1` to `X5`: those have exactly one key, by
-arithmetic.
+None of this applies to `X1` to `X5`: those have exactly one key, or for `X5`
+one founding (section 10.1), by arithmetic.
 
 | Question | Answered by |
 |---|---|
@@ -2070,8 +2070,8 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes
 removed from it, which is the whole of what an open group is. (A message can
 be taken out of one by its moderators, section 10.10.4; a person cannot.)
 
-A group that needs a member list holds a keypair and is addressed by the `X5`
-callsign derived from it (section 10). Everything in this section applies to it
+A group that needs a member list is founded by a person and addressed by the
+`X5` callsign derived from its founding (section 10). Everything in this section applies to it
 unchanged:
 
 ```
@@ -3858,77 +3858,97 @@ A **closed group** has a member list, one admin, and moderators. It changes
 nothing about how packets travel and adds no enforcement anywhere: it lets a
 group say who belongs, so a client can choose to show only those people.
 
-### 10.1 A group is a station
+### 10.1 A group is an identity
 
-A closed group holds a keypair, so it gets a callsign like anything else
-(section 3):
+A closed group is an identity, not a key. **No group has a private key**,
+and nobody holds, stores or hands one on. A person founds the group with
+their own key, and from then on whoever is its admin signs every act of
+authority with their own key too. The group is the record of those acts.
 
-```
-X5A3F2
-```
-
-The admin is whoever holds the matching private key. **That key belongs to the
-group, not to the person**, which is the property everything else in this
-section rests on: an admin hands the group on by handing over the group's key,
-and never has to share the private key of their own callsign to do it.
-
-A group announces itself with the packet that already exists for announcing a
-callsign and a key (section 7.3):
+**The founding.** The founder signs one identity packet for the group with
+their own key, as `k:`:
 
 ```
-t:identity f:X5A3F2 ts:2026-08-08_14:26:40 k:npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f nick:lisboa-net sig:<60 characters>
+206  t:identity f:X5A3F2 ts:2026-08-08_14:26:40 k:npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f nick:lisboa-net hold:X3RLY7,X3DCK0 sig:<60 characters>
 ```
 
-187 bytes. It is self-signed, which proves possession of the group's private key
-(section 7.3), and `nick:` gives the group a readable name that is shown only
-when the signature verifies (section 6.3.1). A group's name is usually words,
-so in a group's `nick:` an `_` stands for a space: `nick:Book_club` is shown as
-"Book club", while `-` stays a dash. A person's `nick:` is shown as sent. A group needs no announcement
-packet of its own, no registry and no creation ceremony. It exists once somebody
-generates a key and says so.
+The `X5` callsign is derived from the founding itself: its characters are
+taken, exactly as section 3 takes them from a public key, from the SHA-256 of
+the founding packet's `k:` value, one space, and its `ts:` value. Anyone
+holding the founding packet recomputes the callsign and checks the signature
+against `k:`, and needs nothing else. The founder is the first admin. A group
+needs no registry and no creation ceremony: it exists once somebody signs a
+founding and says so.
+
+`nick:` gives the group a readable name. A group's name is usually words, so
+in a group's `nick:` an `_` stands for a space: `nick:Book_club` is shown as
+"Book club", while `-` stays a dash. A person's `nick:` is shown as sent.
+
+`hold:` names the group's **chosen archivers**, in order, the field
+`t:mailbox` uses for the same choice (section 9.12). They are the group's
+witnesses: what they recorded, in the order they recorded it, is the group's
+record of who is admin and of every act the admin signed (section 10.6.1).
+A founding without `hold:` founds a group whose admin nobody can confirm
+(section 10.6.2).
+
+**Every later identity packet of the group is the admin's.** A new name, a
+new list of archivers, the device a request reaches (`lx:`, section 10.3) or
+another network's identity of the group (`idtype:`, section 6.3.3) is an
+identity packet with `f:` the group and `k:` the key of the admin at that
+moment, signed by that key:
+
+```
+244  t:identity f:X5A3F2 ts:2026-11-23_14:00:00 k:npub1rd89m3xk2v0q8yh4w6zv9cut2l5gsn7e0fpj3dqa8r6hk4yxt9ws2mz7qv nick:lisboa-net hold:X3RLY7,X3N5K5 lx:5463d9bc93aebda57d1f704a3cfbee80 sig:<60 characters>
+```
+
+On a group's identity, `k:` names who signed it, never a key the group has.
+Only the founding derives the callsign; a later packet counts only when its
+`k:` belongs to the admin at its moment, as the chosen archivers recorded
+the admins (section 10.6). Fields are kept per field, the newest that counts
+winning, as section 6.3.2 keeps them for anybody.
 
 **An `X5` callsign is a label, exactly as every other callsign is.** An
-attacker who wants a callsign that looks like `X5A3F2` can grind keys until one
-produces those characters, about a million tries at four characters, and about
-a thousand at two, as the table in section 3 sets out. Section 3 already says
-this and the answer is the same here: the group is its **full public key**, and
-a receiver that has not verified a signature against that key has identified
-nothing. Two groups wearing the same characters are two groups, and a client
-that holds the key of one is not fooled by the other.
+attacker who wants a callsign that looks like `X5A3F2` can date foundings
+until one produces those characters, about a million tries at four
+characters, as the table in section 3 sets out. The group is its **founding
+packet**: a receiver that has not checked a founding against its callsign
+has identified nothing. Two groups wearing the same characters are two
+groups, and a client that holds the founding of one is not fooled by the
+other.
 
 ### 10.2 Subgroups
 
 A large group wants smaller rooms inside it: a club with a VHF section and a
 contest section, a marina with one channel per pontoon. **A subgroup is not a
-new kind of thing.** It is an ordinary closed group, with its own keypair, its
+new kind of thing.** It is an ordinary closed group, with its own founding, its
 own `X5` callsign, its own admin and its own roster, that some other group has
 listed as part of itself.
 
 Listing one is a grant like any other, and `role:sub` is what it grants:
 
 ```
-138  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 grant:X5K2M9 role:sub sig:<60 characters>
-145  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 grant:X5K2M9,X5T4WD role:sub sig:<60 characters>
-130  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X5K2M9 sig:<60 characters>
+138  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 grant:X5K2M9 role:sub sig:<60 characters>
+145  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 grant:X5K2M9,X5T4WD role:sub sig:<60 characters>
+130  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X5K2M9 sig:<60 characters>
 ```
 
-Delisting is `revoke:`, the same packet that removes a person. A client that
-follows `X5A3F2` reads its listings and shows the tree; each subgroup announces
-its own name with its own `t:identity`, exactly as its parent does.
+Delisting is `revoke:`, the same packet that removes a person, signed like
+the listing by the parent's admin. A client that follows `X5A3F2` reads its
+listings and shows the tree; each subgroup announces its own name with its
+own `t:identity`, exactly as its parent does.
 
 **Listing confers no authority.** This is the rule that keeps subgroups simple,
-and it follows from the group being its key: `X5A3F2` saying that `X5K2M9` is
-part of it does not let `X5A3F2` grant, revoke or hide anything inside
-`X5K2M9`, because those acts are signed by `X5K2M9`'s key and nothing else will
-verify. Nor does membership travel down: belonging to a parent is not belonging
+and it follows from each group having its own chain of admins: `X5A3F2` saying
+that `X5K2M9` is part of it does not let the admin of `X5A3F2` grant, revoke or
+hide anything inside `X5K2M9`, because those acts count only when signed by the
+admin of `X5K2M9`'s own chain (section 10.6). Nor does membership travel down: belonging to a parent is not belonging
 to a subgroup, and each roster is read on its own.
 
 That is a deliberate difference from moderation systems that walk a tree to
 decide who may act, and it costs the parent admin nothing in practice: an admin
-who wants authority over a subgroup creates it and keeps its key, which is the
-ordinary case. Handing that key to somebody else is how a section gets its own
-administration, and section 15.6 already describes what handing a group key over
-means.
+who wants authority over a subgroup founds it and stays its admin, which is
+the ordinary case. Handing it on to somebody else (section 10.6) is how a
+section gets its own administration.
 
 **Five levels, counting the root.** A client ignores a listing that would place
 a group deeper than that, so a root has at most four generations beneath it. It
@@ -3945,19 +3965,21 @@ group that made the claim.
 
 ### 10.3 Membership
 
-One packet type carries every act of authority. The admin signs as the group:
+One packet type carries every act of authority. The admin signs with their
+own key, here the founder `X1QZ3N`, and `d:` names the group:
 
 ```
-136  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 grant:X1RD89,X32DVA sig:<60 characters>
-164  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 grant:X32DVA role:mod until:2027-02-08_00:00:00 sig:<60 characters>
-130  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X1PZ4Q sig:<60 characters>
+136  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 grant:X1RD89,X32DVA sig:<60 characters>
+164  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 grant:X32DVA role:mod until:2027-02-08_00:00:00 sig:<60 characters>
+130  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X1PZ4Q sig:<60 characters>
 ```
 
 `grant:` and `revoke:` take one or more callsigns, so admitting a dozen people
 is one packet rather than a dozen. `role:mod` makes a moderator; without it the
 grant makes an ordinary member. `f:` is always the signer and `d:` is always the
-group the act concerns, so a moderator's act looks the same but is signed by
-them:
+group the act concerns, so a moderator's act looks the same; what makes an act
+the admin's is that its signer is the admin of the group's chain (section
+10.6):
 
 ```
 156  t:moderate f:X32DVA d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X1PZ4Q until:2026-08-15_00:00:00 sig:<60 characters>
@@ -3993,17 +4015,17 @@ accepting it is a `grant:`, which the person then accepts (10.3.1).
 
 **A request must be able to find the admin.** The station that receives it
 may hold no roster for the group, and then has nobody to address. So the
-group's `t:identity`, which the admin signs as the group, carries `lx:` (the
+group's `t:identity`, which the admin signs (section 10.1), carries `lx:` (the
 field a beacon uses for the same thing, 3.1): the delivery address of the
-device that holds the group's key. A station that holds that record
-addresses the group's callsign there, beside the moderators it knows from
-the roster and its own archivers, which keep the request for an admin who is
-away. Nobody without the group's key can name that address. A station
+admin's device. A station that holds that record addresses the group's
+callsign there, beside the moderators it knows from the roster and the
+group's chosen archivers, which keep the request for an admin who is away.
+Nobody but the admin can name that address. A station
 passes on a non-member's message to a group at most three times a day per
 person and group; it may keep more, it does not forward them.
 
 ```
-t:identity f:X5A3F2 ts:2026-11-23_14:00:00 k:npub1... nick:Gulf lx:5463d9bc93aebda57d1f704a3cfbee80 sig:<60 characters>
+t:identity f:X5A3F2 ts:2026-11-23_14:00:00 k:npub1<the admin's key> nick:Gulf lx:5463d9bc93aebda57d1f704a3cfbee80 sig:<60 characters>
 ```
 
 ### 10.3.1 Nobody is a member without saying so
@@ -4039,9 +4061,10 @@ it leaves behind is the point: a signed record that the person went, rather
 than a silence an admin could explain any way they liked.
 
 **A `role:sub` listing needs no acceptance.** A subgroup is a group, not a
-person; section 15.2 already says a listing "is a claim by the parent and
-nothing more" and confers nothing. Asking a keypair to consent would be
-ceremony without meaning.
+person; section 10.2 already says a listing "is a claim by the parent and
+nothing more" and confers nothing. Asking a group to consent would be
+ceremony without meaning. A `role:admin` grant does need one, `accept:admin`
+(section 10.6): it puts a person in charge, which nobody is without saying so.
 
 **A `revoke:` needs no acceptance either.** Removal is the group's to decide.
 Only joining requires agreement from both sides, because only joining puts a
@@ -4055,6 +4078,9 @@ implementations reach the same answer from the same packets.
 
 **Authority is judged at the moment of the act.** A moderator's `revoke:` counts
 if that callsign held `role:mod` at the act's `ts:`, whatever their status now.
+Who was admin is read from the chain (section 10.6), and an act signed as admin
+counts only as the group's chosen archivers recorded it (section 10.6.1), so a
+former admin's act counts for nothing however it is dated.
 Otherwise removing a moderator would either silently undo a year of legitimate
 moderation, or leave an abusive one's suspensions standing for ever.
 
@@ -4069,7 +4095,7 @@ past its own `ts:` is discarded for the same reason.
 the moderator and everything they did from that moment:
 
 ```
-156  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X32DVA since:2026-08-01_00:00:00 sig:<60 characters>
+156  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_14:26:40 revoke:X32DVA since:2026-08-01_00:00:00 sig:<60 characters>
 ```
 
 Without it, a compromised moderator key that suspends fifty people costs fifty
@@ -4131,13 +4157,13 @@ is now only announcements. Its admin or a moderator **closes** it, and opens it
 again, with one more act of authority:
 
 ```
-129  t:moderate f:X5A3F2 d:X5A3F2 ts:2026-08-08_16:00:00 state:closed sig:<60 characters>
+129  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-08-08_16:00:00 state:closed sig:<60 characters>
 127  t:moderate f:X32DVA d:X5A3F2 ts:2026-08-09_09:00:00 state:open sig:<60 characters>
 ```
 
 `state:` is the word of section 11.7 and takes two of its values here,
-`closed` and `open`. Nothing new travels: a group is a station (section 10.1),
-and this is the station stating its condition, signed like every other act.
+`closed` and `open`. Nothing new travels: this is the group's admin or a
+moderator stating its condition, signed like every other act.
 
 **While a group is closed, only its admin and its moderators post.** A member's
 `t:message` or `t:reaction` to it whose `ts:` falls in a closed stretch is not
@@ -4178,34 +4204,105 @@ and lets grants stand.
 offers, and it is enough. A moderator who stops operating falls off when their
 grant expires, with no vote, no timer and no act by anybody.
 
-### 10.6 When the admin is gone
+### 10.6 Handing the group on: the chain of admins
 
-**Succession is handing over the key.** The outgoing admin gives the group's
-private key to whoever takes it on; the callsign, the roster and every past
-grant stay valid, because the root of trust has not moved. There is no heir
-packet and no inactivity rule.
+**Succession is a chain of signed handovers.** Nobody hands a key to
+anybody. The admin names the next admin, signing with their own key, and the
+person named accepts, signing with theirs:
 
-**There is deliberately no mechanism that infers an absent admin from silence.**
-A healthy group with no membership churn emits no admin packets at all, so any
-such timer fires on an admin who is present and simply had nothing to sign.
-Section 29.5 already refuses this inference for challenges, "treating silence
-as guilt would make the network hostile to the small stations it exists
-for", and it is worse here, because clients that heard different packets would
-promote different successors and split the group permanently, with no way for
-either side to notice.
+```
+149  t:moderate f:X1QZ3N d:X5A3F2 ts:2026-11-23_09:00:00 r:5d10c7 grant:X1RD89 role:admin sig:<60 characters>
+138  t:moderate f:X1RD89 d:X5A3F2 ts:2026-11-23_09:12:30 r:e2a41b accept:admin sig:<60 characters>
+```
 
-Three costs come with key handover, and none of them has a protocol answer:
+`grant:` with `role:admin` names one callsign. Its `r:` names the newest link
+of the chain: the founding, or the acceptance that made the signer admin. The
+acceptance's `r:` names the grant, as every acceptance does (section 10.3.1).
+Until it is accepted the grant confers nothing and the signer stays admin; a
+newer grant of theirs replaces an offer nobody accepted.
 
-- **It cannot be undone.** The previous holder keeps a copy.
-- **A leaked key is permanent.** Anyone with it is indistinguishable from the
-  admin.
-- **The key cannot be rotated**, because the callsign derives from it. A new key
-  is a new group.
+**The acceptance ends the previous admin's authority, completely.** From the
+acceptance on, anything the previous admin signs as admin counts for nothing:
+not a grant, not a revoke, not a handover, not a group identity packet, and
+not an act dated before the handover but recorded after it (section 10.6.1).
+They keep their place as a member unless the new admin revokes it. The
+roster, the moderators and every past act stay valid, because the record has
+not moved; only who may add to it has.
 
-The remedy in every one of those cases is the same, and it is social rather than
-technical: found a new group and move to it. That is what a community does
-anyway when its administration fails, it needs no packet, and unlike an
-automatic succession it cannot silently fork a group in two.
+The chain is read from the founding, link by link: each handover is signed by
+the admin the chain has reached and names that admin's own link in `r:`; each
+acceptance names the handover it answers. The admin is whoever the last
+accepted handover names, or the founder when there is none.
+
+**There is deliberately no mechanism that infers an absent admin from
+silence.** A healthy group with no membership churn emits no admin packets at
+all, so any such timer fires on an admin who is present and simply had
+nothing to sign. Section 29.5 already refuses this inference for challenges,
+"treating silence as guilt would make the network hostile to the small
+stations it exists for". An admin who is gone for good leaves a group that
+founds a new one and moves to it, which needs no packet.
+
+### 10.6.1 The chosen archivers are the witnesses
+
+A chain is only as good as the order of its links, and a signer chooses its
+own `ts:`. A former admin could sign a handover, or a grant, dated to the
+time when they still were admin, and offer it to stations that had not heard
+what came after. **The group's chosen archivers (the `hold:` of its
+identity, section 10.1) settle the order**, and nobody else does.
+
+A chosen archiver **records** an act of the admin (any `t:moderate` signed as
+admin, a handover, an acceptance of one, a group identity packet) only when
+all of these hold at the moment it arrives:
+
+- its signer is the admin of the chain as this archiver holds it, or, for an
+  acceptance, the person the pending handover names;
+- a handover's `r:` names the newest link this archiver holds;
+- its `ts:` is within a few minutes of the archiver's own clock, so nothing
+  arrives dated into somebody else's tenure.
+
+Anything else it refuses, out loud to whoever handed it over (`s:no`). What
+it records it keeps in the order it recorded it, and serves the group's acts
+in that order to anybody who asks (`cmd:history only:<X5>`, section 11.2).
+Moderators' acts and members' acceptances and departures are recorded and
+served too, under the rules of section 10.4; the admin they depend on is the
+admin of this chain.
+
+**A client trusts the admin's acts as the chosen archivers serve them.** An
+act signed as admin that reaches it any other way (over the air, from another
+archiver, from a member's copy) is kept and not applied until a chosen
+archiver serves it. So a former admin who talks to a station that is not a
+witness, or to one that is but already holds the handover, imposes nothing.
+
+The witnesses keep each other complete: each asks the others for the group's
+acts (section 12.9.3, `cmd:history only:<X5>`), and takes what they recorded
+through the rules above, its own position in the chain standing in for the
+arrival moment.
+
+**Changing the witnesses is a link like any other.** A group identity packet
+with a new `hold:` counts once the witnesses then in force have recorded it;
+from then on the new list witnesses, and the founding's list is only where
+the chain started.
+
+### 10.6.2 Two orders, and none
+
+**When two witnesses recorded different continuations from the same link,
+the oldest wins.** Both continuations were signed by the admin the chain had
+reached, since a witness records nothing else, so the question is only which
+of that admin's acts stands. The one with the earlier `ts:` stands; the
+smaller identifier (section 5) breaks a tie. The other continuation, and
+every link and act built on it, counts for nothing from then on, at every
+witness and every client that hears both, so all of them reach the same
+chain from the same packets.
+
+The cost is stated plainly: an admin who signs two different handovers on
+purpose decides, by their dates, which of the two people they chose wins. It
+is the act of the person who was admin at that link and nobody else.
+
+**A group with no chosen archiver, or none that answers, has no confirmed
+admin.** Its words still travel and are still shown; its admin's acts are
+kept and not applied, the roster is shown as unconfirmed (section 10.7), and
+a client says so. Nothing else confirms an admin: not the founder's word, not
+a member's copy, not an archiver the group did not choose.
 
 ### 10.7 What a client shows
 
@@ -4219,8 +4316,9 @@ group; section 23 makes the same argument about encryption, and it applies here
 with more force, because a missing grant is an accident rather than a choice.
 
 **A client that cannot verify fails open, and says so.** Without the group's
-key, or knowing its own grant set is incomplete, it shows everything and marks
-the group unverified. A closed group whose announcements have not arrived must
+founding or a chain its chosen archivers confirmed (section 10.6.1), or knowing
+its own grant set is incomplete, it shows everything and marks the group
+unverified. A closed group whose announcements have not arrived must
 look broken rather than empty, since the alternative is a silent, invisible
 failure that looks exactly like nobody talking.
 
@@ -4249,23 +4347,23 @@ them to whoever asks for the group (`cmd:history only:<X5>`).
 A **private** group's words are sealed, and only its members read them. The
 rest of this section is how.
 
-`x:` seals to the addressee's key (section 6.2), and a group's own key is its
-authority (section 10.1): whoever holds it grants, revokes and appoints. So a
-group whose words are private does not hand its key to its members. It has a
-second keypair, its **reading key**, that does one thing: seal and open what is
-said to the group.
+`x:` seals to the addressee's key (section 6.2), and a group has no key
+(section 10.1). So a group whose words are private has a **reading key**, a
+keypair that does one thing: seal and open what is said to the group. It
+confers no authority of any kind; grants, revokes and appointments stay the
+admin's, signed with their own key.
 
-The admin mints it and gives it to each member as a sealed message from the
-group, signed with the group's key, carrying the private half as the `nsec:`
-line of section 11.10:
+The admin mints it and gives it to each member as a sealed message, signed with
+the admin's own key, carrying the private half as the `nsec:` line of section
+11.10:
 
 ```
-t:message f:X5A3F2 d:X1RD89 ts:2026-08-08_14:40:00 x:<128 characters> sig:<60 characters>
+t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:40:00 x:<128 characters> sig:<60 characters>
 ```
 
-Sealed inside is `nsec:` and the reading key. The unseal against the group's
-own key is what proves the group said it; a reading key that arrives any other
-way is not taken. A public group sends its members `nsec:-` the same way,
+Sealed inside is `nsec:` and the reading key, with `r:` naming the group. A
+member takes it only when its signer was the group's admin at its `ts:`
+(section 10.6); a reading key that arrives any other way is not taken. A public group sends its members `nsec:-` the same way,
 the field's "taken back" form of section 6.3.2: there is no reading key, the
 words travel in the clear. A member's client holds a post to a group until
 it has heard one or the other, so a private group's words never leave in the
@@ -4291,8 +4389,9 @@ post was made to the group, and by whom, as it would for any `x:`.
 
 ### 10.8 Bootstrap, and not becoming a weapon
 
-Any member may rebroadcast the grants it holds. They are signed by the group, so
-a newcomer verifies them against the group's key and needs to trust the
+Any member may rebroadcast the grants it holds. They are signed by the admin or
+a moderator, so a newcomer verifies them against their signers and the chain
+its chosen archivers confirmed (section 10.6.1), and needs to trust the
 rebroadcaster not at all.
 
 Two limits keep that from being an amplifier, both following section 29.4:
@@ -4310,7 +4409,7 @@ Sections 10.1 to 10.8 say what a group is and who may act in it. They do not
 say how a group's traffic travels or how a station finds one, and without that
 a group works only among stations already in earshot of each other.
 
-Nothing here is a new bearer or a new sync protocol. A group is a station, its
+Nothing here is a new bearer or a new sync protocol. A group is an identity, its
 acts are ordinary signed packets, and they spread the way every other packet
 does. What follows is only what a station may say about the groups it keeps,
 and what it may promise.
@@ -4339,8 +4438,8 @@ station that keeps five years publish the same line.
 
 Any member may hand a group's packets to an archiver, and to a always-on archiver
 in particular. This is section 10.8's rebroadcast with a destination: the
-packets are signed by the group and by their authors, so the archiver trusts
-the depositor for nothing and verifies everything.
+packets are signed by the group's admin, its moderators and their authors, so
+the archiver trusts the depositor for nothing and verifies everything.
 
 Two limits, both already stated elsewhere and both binding here:
 
@@ -4434,9 +4533,9 @@ What these acts do, and where:
 
 Besides its open rooms, a station may host closed groups of its own: rooms its
 administrator creates for a club, a building, a team. Each is an ordinary
-closed group, an `X5` keypair announced by its `t:identity` (section 10.1),
-with one difference: **the station holds the group's key and keeps its
-traffic.** It is the group's admin, so it signs the group's acts on its
+closed group founded by the station's own `X3` key (section 10.1), naming
+itself in `hold:`, with one difference: **the station is the group's admin and
+keeps its traffic.** It signs the group's acts with its own key on its
 administrator's instruction exactly as it signs its own rooms' (section 10.10),
 and nothing the group says leaves the station:
 
@@ -4464,8 +4563,8 @@ because they decide what it serves rather than what anybody signs:
 station's archive and the station's operator can read them; private says only
 whom the station hands them to, which is the most a host can promise about a
 room it does not seal (section 10.7). Closing a room stops the station serving
-it and forgets its options; the signed record and the key stay with the
-station, so reopening it is the same group.
+it and forgets its options; the signed record stays with the station, so
+reopening it is the same group.
 
 **A hosted room may be shared.** Its administrator names the stations that may
 hold a copy, or opens a public room to any, and from then on the station
@@ -4473,11 +4572,11 @@ answers `cmd:history only:<X5>` (section 11.2) for the room to those stations
 and asks them the same on its own watermark (section 12.10.1): the standing
 neighbour ask of section 12.9.3 narrowed to one group. Everything that
 crosses is a signed original, verifying on its author's key or on the
-group's, entering the other station through its own admission; the stores are
+admin's, entering the other station through its own admission; the stores are
 never compared, and section 12.9's line is not crossed. A station that
 **mirrors** a room this way serves it under the same signed record, to the
-same people, with no authority of its own in it: it holds the group's public
-key and not its private one, so it files and serves and never grants. What
+same people, with no authority of its own in it: it is not the group's admin,
+so it files and serves and never grants. What
 its own visitors post in the room is signed by them, filed, and pulled by the
 owner's next ask, so a mirror takes posts while the owner is unreachable and
 nothing is lost. A moderator the owner appointed acts from either station,
@@ -4640,14 +4739,13 @@ signed packets either way.
 
 A **collection** is a closed group whose subject is one archive of files: a
 sealed zx file (its versions, catalog, descriptions and the files
-themselves). It holds a keypair, so it gets a callsign, `X6`, and everything
-in this section applies to it unchanged:
+themselves). Unlike a group (10.1) it holds a keypair, because the archive is
+signed, so it gets a callsign, `X6`, from that key:
 
-- **The key belongs to the collection** (10.1). It is the archive's admin:
-  it signs the archive's first version and every change of who may sign
-  later ones. Handing the collection on is handing over the key (10.6).
-- **It says what it is** with `t:identity f:X6… k:… nick:…`, self-signed
-  (10.1). `nick:` is the collection's name, the name people read; a reader
+- **The key belongs to the collection.** It is the archive's admin: it signs
+  the archive's first version and every change of who may sign later ones.
+  Handing the collection on is handing over the key.
+- **It says what it is** with `t:identity f:X6… k:… nick:…`, self-signed. `nick:` is the collection's name, the name people read; a reader
   checks every version of the archive against `k:` and never trusts the
   callsign's characters alone.
 - **Moderators** are granted and revoked with `t:moderate` (10.3) and accept
@@ -11086,7 +11184,7 @@ packet **250 bytes**, on every transport.
 | `edit` | `hex6` | the publication this one corrects: the identifier of the ORIGINAL (sections 7.8.1 and 10.4.1) |
 | `grant` | `path` | callsigns admitted to a group (section 10) |
 | `revoke` | `path` | callsigns removed or suspended (section 10) |
-| `role` | `enum` | what a grant confers: `mod`, `sub`, or absent for a member |
+| `role` | `enum` | what a grant confers: `admin` (a handover, 10.6), `mod`, `sub`, or absent for a member |
 | `hide` | `enum` | what a moderator withdraws from view: `message` |
 | `mood` | `enum` | how the sender feels (section 16.1) |
 | `only` | `call` | narrows a replay to one callsign or group (section 11.2) |
@@ -11677,19 +11775,26 @@ to danger. For a mood this list does not have, `zmood:` is private by section
 
 ### Closed groups
 
-A group holds a keypair and is addressed by the `X5` callsign derived from it.
-The admin holds that key; handing it over is the whole of succession. The group
-announces itself with `t:identity` and names itself with `nick:`.
+A group has no key. Its founder signs its first `t:identity` with their own
+`k:`, naming it (`nick:`) and its chosen archivers (`hold:`); the `X5` callsign
+is derived from that founding's `k:` and `ts:`. The admin signs with their own
+key; succession is `grant:<X1> role:admin r:<newest link>` answered by
+`accept:admin`, after which the previous admin counts for nothing. The chosen
+archivers record the admin's acts in order and are the only ones trusted for
+them; of two continuations from one link the oldest `ts:` wins.
 
 ```
-t:moderate f:X5A3F2 d:X5A3F2 ts:... grant:X1RD89,X32DVA sig:...
-t:moderate f:X5A3F2 d:X5A3F2 ts:... grant:X32DVA role:mod until:... sig:...
+t:identity f:X5A3F2 ts:... k:<founder> nick:... hold:X3RLY7,X3DCK0 sig:...
+t:moderate f:X1QZ3N d:X5A3F2 ts:... grant:X1RD89,X32DVA sig:...
+t:moderate f:X1QZ3N d:X5A3F2 ts:... grant:X32DVA role:mod until:... sig:...
 t:moderate f:X32DVA d:X5A3F2 ts:... revoke:X1PZ4Q until:... sig:...
 t:moderate f:X32DVA d:X5A3F2 ts:... r:89a9c8 hide:message sig:...
-t:moderate f:X5A3F2 d:X5A3F2 ts:... revoke:X32DVA since:... sig:...
+t:moderate f:X1QZ3N d:X5A3F2 ts:... revoke:X32DVA since:... sig:...
+t:moderate f:X1QZ3N d:X5A3F2 ts:... r:<newest link> grant:X1RD89 role:admin sig:...
+t:moderate f:X1RD89 d:X5A3F2 ts:... r:<that grant> accept:admin sig:...
 ```
 
-A subgroup is an ordinary closed group with its own key, listed by another with
+A subgroup is an ordinary closed group with its own founding, listed by another with
 `grant:<X5> role:sub` and delisted with `revoke:`. Listing confers no authority
 inside it and membership does not travel down. Five levels counting the root; a
 listing that makes a cycle is ignored.

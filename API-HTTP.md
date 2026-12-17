@@ -660,11 +660,12 @@ grant membership, never appoint). A moderator or the administrator also gets `me
 - `create` with `name`, optional `about`, `kind` (`chat`, `forum`,
   `gallery`, `music` or `library`, default chat), `visibility` (`public` or `private`, default public) and `posting`
   (`members` or `anyone`; a private room is always `members`). The station
-  makes the group's key and offers the administrator `role:mod`, which their
-  page accepts. The answer names the new room in `room`.
+  founds the group with its own `X3` key, naming itself in `hold:` (XPRS.md
+  10.1, 10.10.1), and offers the administrator `role:mod`, which their page
+  accepts. The answer names the new room in `room`.
 - `update` with `call` and any of `name`, `about`, `kind`, `visibility`,
-  `posting`, `state` (`closed` or `open`: the room signs `state:` in its
-  record, XPRS.md 10.4.2).
+  `posting`, `state` (`closed` or `open`: the station signs `state:` in the
+  room's record as its admin, XPRS.md 10.4.2).
 - `share` with `call`, `shared` (true or false) and `peers` (callsigns of the
   stations that may hold a copy; required for a private room, optional for a
   public one, where an empty list means any station). The station then
