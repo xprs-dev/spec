@@ -4361,9 +4361,12 @@ the admin's own key, carrying the private half as the `nsec:` line of section
 t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:40:00 x:<128 characters> sig:<60 characters>
 ```
 
-Sealed inside is `nsec:` and the reading key, with `r:` naming the group. A
-member takes it only when its signer was the group's admin at its `ts:`
-(section 10.6); a reading key that arrives any other way is not taken. A public group sends its members `nsec:-` the same way,
+Sealed inside is `nsec:` and the reading key, then `r:` naming the group,
+after a space (`nsec:<key> r:<X5>`). It may not fit one packet; it is then
+sent in two parts (section 7.6), split at that space. A member takes it only
+when its signer was the group's admin at its `ts:` (section 10.6); a reading
+key that arrives any other way is not taken. A public group sends its
+members `nsec:-` the same way,
 the field's "taken back" form of section 6.3.2: there is no reading key, the
 words travel in the clear. A member's client holds a post to a group until
 it has heard one or the other, so a private group's words never leave in the
