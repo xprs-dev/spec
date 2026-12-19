@@ -3705,6 +3705,17 @@ carried: removing it from the group stops the crossing. What the group's
 members write crosses the other way as the gateway's own message, naming its
 author.
 
+Every copy of one message of the other network is the same packet, whoever
+carried it: `ts:` is when it was said there, `zmid:` that network's own id of
+it (for Telegram the chat's number and the message's, `6022650135-41`), `m:`
+its words in lines (section 7.6), and nothing else of the gateway's own. A
+person's client that reads the other group through the person's own account
+there writes the group's messages the same way, so the copy it reads and the
+copy the gateway carried are one message (section 5). A gateway that leaves
+the other group, or is removed from it, withdraws the statement (section
+6.3.3, `data:-`): nothing crosses until it is back, and the people there who
+are on XPRS write in the other group with their own accounts.
+
 ```
 118  t:message f:TG512345678 d:X5A3F2 ts:2026-12-19_08:10:00 zmid:6022650135-41 m:the field test starts at nine via:X2KARMA
 ```
