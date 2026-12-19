@@ -2054,7 +2054,9 @@ t:message f:X1QZ3N d:X1RD89 ts:2026-08-08_14:26:40 m:meet at the bridge at six
 
 ### 7.3 Group
 
-`d:` holds a group name. Group names are uppercase, 1 to 16 characters. A
+`d:` holds a group name. Group names are 1 to 16 characters and at most 32
+bytes in UTF-8: letters and digits of any script, `-` and `_`, written uppercase where the script has
+case (`LISBOA`, `РУССКИЙ`; `東京` as it is). A
 station tells an open group from a person or a machine by the `X` prefixes of
 section 3 and the characters that follow, so an open group may not be named like one of
 those, at any of the lengths section 3 allows, which is why a four-character
@@ -2271,17 +2273,21 @@ reader that does not know the convention shows `#REPEATERS`, and a person still
 understands it. A reader that does may show it as a link that opens the group.
 
 **The parse rule.** `#` at the start of the text or after a character that is
-not a letter, a digit, `_`, `#` or `&`, then a group name as section 7.3 writes
-it: uppercase letters, digits, `-` and `_`, 1 to 16 of them, starting with a
-letter or digit, ending at the first character that is not one of those. A
+not a letter, a digit, `_`, `#`, `&` or `/`, then a group name as section 7.3 writes
+it: letters and digits of any script, `-` and `_`, 1 to 16 characters and at
+most 32 bytes, starting with a letter or digit, ending at the first character that is not
+one of those, in any case. The group is the name in uppercase: `#lisboa`,
+`#Lisboa` and `#LISBOA` all name `LISBOA`, and `#русский` names `РУССКИЙ`. A
 trailing `-` or `_` is punctuation. The name holds at least one letter, so
 `#1` in a ranking is a number, and a name shaped like a callsign (section 3,
 section 3.2) is no group (section 7.3) and stays text.
 
-**Uppercase is again what makes it safe.** `#hashtag` and a URL's `#fragment`
-are text, and a heading (section 4.11) is `#` *followed by a space*, so neither
-can be mistaken for a group. A client that lets a person type `#lisboa` writes
-`#LISBOA` on the wire, as it would write the group's name in `d:`.
+**What stays text.** A URL's `#fragment` sits inside the URL, after a letter
+or a `/`, and a heading (section 4.11) is `#` *followed by a space*, so
+neither can be mistaken for a group. A person who writes a hashtag in a
+sentence names a group, which is what a reader that links it opens. A
+client writes the name uppercase on the wire, in `m:` as in `d:`: a person
+who types `#lisboa` sends `#LISBOA`.
 
 The rooms by range (section 9.11) have names too, `#LOCAL`, `#REGIONAL` and
 `#GLOBAL`; a reader may link them to those rooms.
@@ -11714,9 +11720,10 @@ named raises a notification, in a silenced room too, and is the strongest
 signal for what to keep. Anyone may mention anyone, so a client must offer to
 mute. `@X5...` names a closed group.
 
-An open group is named as `#NAME` in `m:` (7.5.3), no key: uppercase letters,
-digits, `-` and `_`, up to 16, at least one letter, never shaped like a
-callsign. `#lower`, a URL's `#fragment` and a `# heading` are not groups.
+An open group is named as `#NAME` in `m:` (7.5.3), no key: letters and digits
+of any script, `-` and `_`, up to 16 and 32 bytes, at least one letter, never shaped like a
+callsign; any case, the group being the name in uppercase
+(`#русский` is `РУССКИЙ`). A URL's `#fragment` and a `# heading` are not groups.
 
 `root:` names the packet a thread hangs from. A first-level reply carries `r:`
 alone; deeper replies carry both, so a lost middle packet no longer orphans
