@@ -6596,21 +6596,30 @@ one thing, in the order it runs.
 
 A writes to B. B is asleep. A is a telephone, and goes into a pocket.
 
-1. **A leaves a copy with its archive.** A directed packet that A originated
-   and that nothing has acknowledged is copied to A's archives, unchanged and
-   with its signature intact. This is the step whose absence loses the message:
-   a retry ladder on A cannot help, because A is the station that leaves. It is
-   not a relay — `via:` is untouched and the section 9.1 hop budget is not
-   spent — it is the author handing a copy to the station it chose to keep its
-   mail. The wait before depositing is an implementation's own: long enough
-   that a delivery in progress is not duplicated, short enough to happen before
-   the radio is put away.
+1. **A leaves a copy with its archives, and with B's.** What A says to B as
+   a person (a message, its receipt, a like, a picture's description, a
+   group act) is copied to every archive A chose AND to every archive B
+   declared (9.12), unchanged and with its signature intact, whether or not
+   B has it already: A's archives and B's then hold the same conversation,
+   and B's mailbox is every station B named, not the first. This is the step
+   whose absence loses the message: a retry ladder on A cannot help, because
+   A is the station that leaves. It is not a relay — `via:` is untouched and
+   the section 9.1 hop budget is not spent — it is the author handing a copy
+   to the stations chosen to keep the mail. An ask or another packet between
+   two stations (2. below) is copied only when nothing answered it inside a
+   wait that is the implementation's own: long enough that a delivery in
+   progress is not duplicated, short enough to happen before the radio is put
+   away. On a link paid by the megabyte, the copies of something B already
+   acknowledged MAY wait for a link that is not; A's own device keeps it
+   meanwhile.
 
    **Every archive A chose gets its copy, and more copies are welcome.** A
    chosen archive out of reach is not dropped: its copy waits until A reaches
-   it again. Meanwhile A may leave one more copy with a station it can reach,
-   the recipient's declared mailbox (9.12) first, then another archive; on
-   the road that is the copy that keeps the message. And every station A meets
+   it again. One of B's out of reach is left to A's archives, which hand held
+   mail to B's declared mailboxes (12.8.1). While nothing answered, and none of
+   B's archives is known or in reach, A may leave one more copy with a station
+   it can reach, another archive; on the road that is the copy that keeps the
+   message. And every station A meets
    over a short-range bearer (Bluetooth) may be handed a copy to carry: that
    is how people in a street carry each other's messages, and a repeat costs
    the recipient nothing (it shows a message once, by its identifier). What
@@ -6684,13 +6693,19 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
 Section 12.3 leaves auto-selection optional — "a volunteer advertising
 `serve:archive` that accepts it" — and a station that names none and adopts
 none has nowhere to leave anything, which is the whole failure again with an
-extra step. So a station with no archive of its own SHOULD adopt one it can
-hear, preferring a volunteer reachable over the internet to one reachable only
-over a radio (leaning on a station you have to stand next to is not leaning),
-and SHOULD KEEP the one it adopted: an archive re-picked every hour spreads
-one conversation over five stations and none of them holds the whole of it. An
-archive the operator names explicitly overrides the adopted one, and zero
-archives stays a valid, private choice (12.3).
+extra step. So a station SHOULD lean on at least two archives besides the
+device the person uses (whose own `X3` keeps everything of theirs and is
+named first in `hold:`, section 12), three places in all, and adopt what the
+operator did not name: volunteers it can hear or address, preferring one
+reachable over the internet to one reachable only over a radio (leaning on a
+station you have to stand next to is not leaning), then what keeps it going
+(13.0.4), then its measured speed (`bw:`), then nearness on the network and
+on the ground. It SHOULD KEEP what it adopted: an archive re-picked every
+hour spreads one conversation over five stations and none of them holds the
+whole of it. An adopted archive that stayed out of reach for a week, while
+another of the list was in reach, MAY be replaced. Archives the operator
+names count toward the two and are never replaced; zero archives stays a
+valid, private choice (12.3).
 
 **What each station may assume.** A has no guarantee its message was delivered
 until a receipt says so, and no guarantee an archive kept it. B has no way to
