@@ -3690,6 +3690,25 @@ that honest and keep two gateways from saying the same thing twice.
 A reply keeps its thread: the gateway remembers which of the other network's
 messages it made from which packet, and writes `r:` accordingly.
 
+**A group of the other network.** When the other network has groups of its
+own (a Telegram group), one closed group (section 10) stands for each: its
+founder states the other group's address as one of the group's identities
+(section 6.3.3, `idtype:telegram data:TG<id>H`), and where two groups state
+the same address the one founded first is that group everywhere, so a client
+that meets the other group by its address opens the same `X5`. What the
+gateway carries in from that group is addressed `d:<X5>` from the other
+network's callsign, unsigned as above. A client shows it to the group's
+members when the group states that address and the gateway named first in
+`via:` may post in the group (section 10.4); otherwise it is a stranger's
+post and is not shown. The gateway is the member who answers for what it
+carried: removing it from the group stops the crossing. What the group's
+members write crosses the other way as the gateway's own message, naming its
+author.
+
+```
+118  t:message f:TG512345678 d:X5A3F2 ts:2026-12-19_08:10:00 zmid:6022650135-41 m:the field test starts at nine via:X2KARMA
+```
+
 **What does not cross.** A sealed body (section 6.2) cannot: the other network
 has no key for it, and a gateway that could open it would be reading the
 mail. It is refused out loud (`s:no`) to the station that handed it over.
