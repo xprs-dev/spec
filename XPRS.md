@@ -6596,12 +6596,15 @@ one thing, in the order it runs.
 
 A writes to B. B is asleep. A is a telephone, and goes into a pocket.
 
-1. **A leaves a copy with its archives, and with B's.** What A says to B as
-   a person (a message, its receipt, a like, a picture's description, a
-   group act) is copied to every archive A chose AND to every archive B
-   declared (9.12), unchanged and with its signature intact, whether or not
-   B has it already: A's archives and B's then hold the same conversation,
-   and B's mailbox is every station B named, not the first. This is the step
+1. **A leaves a copy with one of its archives, and with one of B's.** What A
+   says to B as a person (a message, its receipt, a like, a picture's
+   description, a group act) is copied to the first archive A chose that is
+   in reach and takes it, AND to the first archive B declared (9.12) that is
+   in reach and takes it, unchanged and with its signature intact, whether or
+   not B has it already. Each of those hands it to the other archives of its
+   person (12.9.9), so A's archives and B's then hold the same conversation
+   and B's mailbox is every station B named, while A had to reach only one of
+   each: in an emergency one contact is enough. This is the step
    whose absence loses the message: a retry ladder on A cannot help, because
    A is the station that leaves. It is not a relay — `via:` is untouched and
    the section 9.1 hop budget is not spent — it is the author handing a copy
@@ -6613,9 +6616,10 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    acknowledged MAY wait for a link that is not; A's own device keeps it
    meanwhile.
 
-   **Every archive A chose gets its copy, and more copies are welcome.** A
-   chosen archive out of reach is not dropped: its copy waits until A reaches
-   it again. One of B's out of reach is left to A's archives, which hand held
+   **One of A's archives always gets the copy, and more copies are
+   welcome.** When none A chose is in reach the copy waits, and the first of
+   them A reaches again takes it; the others then have it from that one. B's
+   archives all out of reach are left to A's archives, which hand held
    mail to B's declared mailboxes (12.8.1). While nothing answered, and none of
    B's archives is known or in reach, A may leave one more copy with a station
    it can reach, another archive; on the road that is the copy that keeps the
@@ -6700,7 +6704,12 @@ operator did not name: volunteers it can hear or address, preferring one
 reachable over the internet to one reachable only over a radio (leaning on a
 station you have to stand next to is not leaning), then what keeps it going
 (13.0.4), then its measured speed (`bw:`), then nearness on the network and
-on the ground. It SHOULD KEEP what it adopted: an archive re-picked every
+on the ground. Before the conditions it weighs how reliably each one was
+there: how often over the last week it was heard, or, before anything was
+measured, whether what it says of itself looks always-on (a large store, a
+week of uptime). A phone that says it has a battery survives a power cut and
+still moves and sleeps; 13.0.4 alone would rank it over a server that has
+answered all week. It SHOULD KEEP what it adopted: an archive re-picked every
 hour spreads one conversation over five stations and none of them holds the
 whole of it. An adopted archive that stayed out of reach for a week, while
 another of the list was in reach, MAY be replaced. Archives the operator
@@ -6817,10 +6826,11 @@ own admission); the directory exists precisely so they need not,
 and a reader who wants a callsign's words asks the archive the directory names
 (12.6). The one temporal fact that flows unasked is the last-heard timestamp
 riding each directory line. Records an archive ASKED for, under the three
-conditions of 12.9, are the exception that rule describes, not a breach of it. And mail never
-crosses at all: a held message leaves an archive toward its recipient, a
-declared holder, or a `hears:` gateway (sections 12.7, 12.8), never toward a peer
-archive.
+conditions of 12.9, are the exception that rule describes, not a breach of it. And mail
+crosses toward nobody it is not for: a held message leaves an archive toward
+its recipient, a declared holder, or a `hears:` gateway (sections 12.7, 12.8),
+never toward a peer archive the recipient did not name. Between the archives
+one person named, it does cross, asked for (12.9.9).
 
 ### 12.9.2 The archive is the index, people are the holders
 
@@ -7076,8 +7086,8 @@ exchange gives each archive:
 
 Nothing here moves mail between archives: the rule that opened section 12.9
 stands. A declaration is a fact about a station's preference; where the mail
-is held follows from it, one deposit per holder named, made by the sender
-(12.7).
+is held follows from it: a deposit with one holder named, made by the sender
+(12.7, 12.8.3), and the holders it names keeping each other in step (12.9.9).
 
 ### 12.9.6 Finding by name: people, stations, groups
 
@@ -7402,6 +7412,47 @@ it to an archive it chose and can reach, to carry (section 12.12 step 1),
 and tries the holder again each minute while the mail is held. An attempt
 remembered whether or not it left is an attempt made once: measured, mail for
 a person at another archive stayed where it was written.
+
+### 12.9.9 A person's archives keep each other in step
+
+A person's words and mail are held in three places or more: the device they
+use and the archives it chose (12.8.3, step zero). A sender reaches ONE of
+them (12.8.3 step 1), because in an emergency one contact may be all there
+is, and the same copy carried three times is everybody's bandwidth. The
+others learn it from that one. Files already work this way: one holder, and
+the rest fetch by hash (12.9.2).
+
+**Who.** The holders a person names in their newest signed `t:mailbox`
+(9.12), and nobody else. That declaration is the permission: it is signed by
+the person, verified by every holder, and a holder the person drops from it
+stops being served at once. No archive vouches for another.
+
+**What.** The person's own words and the mail addressed to them: records
+whose author or addressee is the person. Nobody else's mail, however the
+two archives know each other.
+
+**How.** With the ask that exists. Each holder asks each other holder of the
+people it holds for, on 12.10.1's per-peer watermark and cadence:
+
+```
+t:command f:X3ARC1 d:X3ARC2 ts:2026-12-19_21:00:00 cmd:history kind:message since:2026-12-19_20:00:00 sig:<60 characters>
+```
+
+The peer answers it as it answers anybody (12.10), and ADDS the records of
+every person whose declaration names both the asker and itself. One ask per
+pair of archives, not per person. The three conditions of 12.9 hold: the
+asker chose the window and the kinds, every record is an original verifying
+on its author's key, and every record passes the asker's own admission,
+which keeps the mail of a person who declared it (13.12) and nothing more.
+Scope still binds: a `scope:local` record is never served over a bearer its
+scope does not admit (9.11).
+
+**When.** No clock of its own: when an archive first sees a declaration
+naming it beside another holder, when that holder comes back in reach (the
+meeting of 12.10), and on the conversation's period otherwise (12.10.2:
+every ten minutes to an hour, slower only for a peer silent for months). A holder that is a
+phone asks and is asked like any other while it is reachable; when it is not,
+the others carry on and it catches up from any of them when it returns.
 
 ### 12.10 Two archives meet
 
