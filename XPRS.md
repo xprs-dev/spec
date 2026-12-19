@@ -7446,7 +7446,12 @@ t:command f:X3ARC1 d:X3ARC2 ts:2026-12-19_21:00:00 cmd:history kind:message sinc
 
 The peer answers it as it answers anybody (12.10), and ADDS the records of
 every person whose declaration names both the asker and itself. One ask per
-pair of archives, not per person. The three conditions of 12.9 hold: the
+pair of archives, not per person. On the first page of a window (no
+`until:` asked) those records come for the whole window, not only as far
+back as the page's other records reach, and the 206's `until:` is still
+the other records' cursor: in a busy network a person's mail otherwise
+waits behind many pages of public talk. An answer MAY bound them (a few
+dozen); the rest arrive on the continuations. The three conditions of 12.9 hold: the
 asker chose the window and the kinds, every record is an original verifying
 on its author's key, and every record passes the asker's own admission,
 which keeps the mail of a person who declared it (13.12) and nothing more.
