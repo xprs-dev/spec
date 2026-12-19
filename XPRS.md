@@ -3932,7 +3932,10 @@ moment, signed by that key:
 ```
 
 On a group's identity, `k:` names who signed it, never a key the group has.
-Only the founding derives the callsign; a later packet counts only when its
+Only the founding derives the callsign. A later packet the founder signs in
+the founding second derives it too, so a receiver never takes an identity
+packet carrying `idtype:` for the founding, and an admin dates any other
+later identity packet after that second. A later packet counts only when its
 `k:` belongs to the admin at its moment, as the chosen archives recorded
 the admins (section 10.6). Fields are kept per field, the newest that counts
 winning, as section 6.3.2 keeps them for anybody.
