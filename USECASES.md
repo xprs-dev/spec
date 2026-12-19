@@ -60,7 +60,7 @@ it over as soon as that user comes back into range.
 
 This is the use case XPRS is valued for, and it must always work over
 Bluetooth alone. Any station in reach keeps the message: a box left in
-the room, somebody else's phone, an archiver or not. The writer may
+the room, somebody else's phone, an archive or not. The writer may
 leave; the person it was for gets it on arriving, without doing
 anything, and sees it once however many stations held it. Their
 "delivered" and "read" receipts travel back the same way, kept by any

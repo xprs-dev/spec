@@ -114,10 +114,10 @@ the `t:service serve:` announcement (XPRS.md sections 24 and 36).
   "size": 3818549299}]`, each read by range from `/api/xprs/file/<ref>`. The
   page draws its base map from the most detailed `world-z<N>-<day>` one at
   once. A station that shares none of its own but reaches, over a Reticulum
-  visit, an archiver it hears that does, lists that archiver's `world-z` maps
+  visit, an archive it hears that does, lists that archive's `world-z` maps
   with `"from": "<callsign>"`, and answers `GET /api/xprs/file/<ref>` for
   them by reading the range asked (256 KB at most a call, `206`; the page
-  reads on from a short answer) from that archiver: its visitors see the same
+  reads on from a short answer) from that archive: its visitors see the same
   map. The first `/api/services` after a start waits up to 8 s for that
   answer; the list is kept an hour, and asked again a minute after finding
   none. A station without either (a board) leaves `maps` out or empty; the
@@ -143,7 +143,7 @@ Query parameters, all optional:
 - `kind` -- packet type names separated by commas (`identity,message`). A
   visitor reads conversation and identities; `service` (XPRS.md 12.9, who
   serves what) only when named here, never in the default listing. It is how
-  a browser with no station of its own finds archivers to keep its mail.
+  a browser with no station of its own finds archives to keep its mail.
 - `call` -- only packets FROM this callsign (base form matches suffixed).
 - `dir` -- `in` (heard) or `out` (this station transmitted it).
 - `room` -- `local`, `regional` or `global`: one chat room (XPRS.md 9.11),
@@ -207,16 +207,16 @@ the author's bytes, the author's signature). `held` is the archive's total.
 the asker hands back unread as `after`. It is how a page that asks again
 every few seconds is told a packet once. `since` cannot do it alone: it
 compares the sender's timestamp, and a packet arrives when it arrives (an
-archiver hands it on an hour later, a relay's copy comes after the answer),
+archive hands it on an hour later, a relay's copy comes after the answer),
 so an asker has to reach back some minutes, and without `after` every row of
 those minutes comes back at every ask. Both are sent together: `since`
 bounds what the station reads, `after` what it sends. A station that keeps
 no such mark leaves `cursor` out. Also in `/api/xprs/mail`.
 
-`try` (asked with one callsign in `call`): the archivers that keep that
+`try` (asked with one callsign in `call`): the archives that keep that
 callsign's words, best first, never this station. It is the redirect a
 `cmd:history` miss names in `m:try` (XPRS.md 12.9): the callsign's own
-declared holders (`t:mailbox hold:`), then the archivers whose directories
+declared holders (`t:mailbox hold:`), then the archives whose directories
 list it, then where gossip last saw it. It is how a page finds a person
 whose own devices are off. A station that keeps no directory leaves it out;
 an empty list means it knows of none.
@@ -232,7 +232,7 @@ now applies the rule like the Dart core.
 
 ### GET /api/xprs/groups
 
-Public groups ranked across this station's archivers (XPRS.md 12.9.7), where
+Public groups ranked across this station's archives (XPRS.md 12.9.7), where
 `/api/services` says `page.groups`: `?by=active` (the default: posts this week
 and the last), `members` or `growing` (joins in the last four weeks); an open
 group ranks under `active` only.
@@ -243,11 +243,11 @@ group ranks under `active` only.
   "posters": 3, "joins": 1 } ] }
 ```
 
-Counts are estimates (about 13%). `sources` is how many archivers' indexes
+Counts are estimates (about 13%). `sources` is how many archives' indexes
 went into it. Fifty rows at most.
 
 `?g=<name>` asks about ONE group, an open group's name or a closed one's `X5`
-callsign: which archivers list it in their index, this station first when it
+callsign: which archives list it in their index, this station first when it
 does itself, and its row of the ranking when it has one. It is how a link to a
 group is resolved: somebody who never heard the group is sent to a station
 that keeps it. A torrent's `X6` (XPRS.md 10.11) answers the devices its own
@@ -285,7 +285,7 @@ A visitor proves their key. `GET` gives a one-time nonce; `POST` takes
 `{"wire": "t:session f:<call> ts:<stamp> m:<nonce> sig:<..>"}`, signed with
 the key the station has heard bound to that callsign (a `t:identity k:`
 through `/api/xprs/send` first; `409` until it has). The reply names the
-session and, on a station that is an archiver, where the visitor's mail is
+session and, on a station that is an archive, where the visitor's mail is
 kept (XPRS.md 9.12, 12.8.3):
 
 ```json
@@ -301,7 +301,7 @@ kept (XPRS.md 9.12, 12.8.3):
   (their mail is kept longest, 12.11). Only the visitor's key may say where
   their mail goes (9.12), so the page answers with a signed
   `t:mailbox f:<call> ts:<stamp> hold:<offer> until:<+30d> sig:<..>` through
-  `/api/xprs/send`; every other archiver learns of it from that packet.
+  `/api/xprs/send`; every other archive learns of it from that packet.
 - `mail` -- messages the station holds for the visitor, acknowledged ones
   excluded.
 
@@ -430,7 +430,7 @@ shows the picture itself or an icon.
 
 A 404 may say who does hold them: `try`, the callsigns a `q:have` miss names
 in `m:try` (XPRS.md 8.1, 12.9.2: the holders this station's index knows, else
-a few other archivers), and `size`, the exact size the holders said. The
+a few other archives), and `size`, the exact size the holders said. The
 asker reads the same reference there, on this API, and checks the bytes
 against the hash; the station fetches nothing on its behalf. Left out when
 the station knows nobody.
@@ -882,7 +882,7 @@ they follow this document. Current extras:
 - ESP32 config share: `GET /` (editor page), `GET/POST /config.ini`,
   `GET /log.txt` (the raw rotating log, newest first).
 - The XPRS application: `POST /api/xprs/ask` (compose and air a signed `cmd:history` at
-  another station), `POST /api/xprs/mailbox` (declare favourite archivers),
+  another station), `POST /api/xprs/mailbox` (declare favourite archives),
   and its application-specific surface.
 - A camera or doorbell (the `url:` target of XPRS.md section 11.7.2):
   `GET /door/snapshot.jpg` returns a current still as `image/jpeg`, and

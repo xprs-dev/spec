@@ -34,7 +34,7 @@ Every section is linkable: `XPRS.md#3-callsigns` and so on.
 
 **Part III. Archiving and services**
 
-12. [Archiver](#12-archiver)
+12. [Archive](#12-archive)
 13. [Services](#13-services)
 14. [Channels](#14-channels)
 15. [Observations](#15-observations)
@@ -97,9 +97,9 @@ three decades of use showed to be limits:
   (section 9), and history, so a station away for four days asks for the
   days it missed (section 11.2).
 - **The internet side was one central system.** APRS-IS sees every packet,
-  and everyone depends on it. XPRS replaces it with archivers each station
+  and everyone depends on it. XPRS replaces it with archives each station
   CHOOSES, federated by directories rather than by copying each other's
-  traffic (section 12), no archiver holds the network, every archiver can
+  traffic (section 12), no archive holds the network, every archive can
   point across it.
 - **Content stopped at 67 characters.** XPRS carries files of any size by
   content hash, described, found, fetched in pieces, or inline when tiny
@@ -137,9 +137,9 @@ somebody's ordinary device rather than appointed infrastructure.
 | **station** | one device speaking XPRS under a callsign; an operator's phone, tracker and desktop are stations sharing a base callsign | 3.1 |
 | **relay** (APRS: digipeater) | repeats a packet on the medium it heard it, within the hop budget, appending itself to `via:` | 9.1-13.2 |
 | **carrier** | holds a message in custody for a station that is absent, and hands it over, with a signed receipt, when it can | 9.3-9.7 |
-| **gateway** (APRS: iGate) | republishes packets onto something that is not XPRS, an archiver, APRS-IS, the internet, under the scope rules, and publishes who it hears so the absent stay reachable | 9.11.3, 12.1, 12.8 |
+| **gateway** (APRS: iGate) | republishes packets onto something that is not XPRS, an archive, APRS-IS, the internet, under the scope rules, and publishes who it hears so the absent stay reachable | 9.11.3, 12.1, 12.8 |
 | **file server** | holds content-addressed files and serves them by hash (`serve:files`, `cmd:file`, `q:have`) | 7.7, 24 |
-| **archiver** | keeps packets and answers for them: the spool of what it heard (re-aired on `cmd:history`), the publications of its depositors, and mail held for recipients (`t:mailbox hold:` names one deliberately). Every station is one at its own scale; `serve:archive` announces the role to others | 24, 11.2, 36 |
+| **archive** | keeps packets and answers for them: the spool of what it heard (re-aired on `cmd:history`), the publications of its depositors, and mail held for recipients (`t:mailbox hold:` names one deliberately). Every station is one at its own scale; `serve:archive` announces the role to others | 24, 11.2, 36 |
 | **group** | an address several stations read, a name, not a boundary, and not a station | 7.3, 26 |
 
 The table is descriptive, not a licence scheme: a phone in a pocket is a
@@ -192,7 +192,7 @@ characters derived from the holder's public key:
 ```
 X1 = person or operator
 X2 = bot: a program that acts by itself (section 3.3)
-X3 = station: a relay, a gateway, an archiver, fixed or moving
+X3 = station: a relay, a gateway, an archive, fixed or moving
 X4 = automated device, operated by a controller (section 11.7.1)
 X5 = group (section 10)
 X6 = collection: a shared archive of files (section 10.11)
@@ -589,7 +589,7 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes s
 | `hold` | `path` | preferred mailboxes, in order (section 9.12) |
 | `serve` | `words` | what a station does for others (section 13) |
 | `dial` | `text` | where the station answers a TCP connection under the one-port rule, `host` or `host:port` (section 13.0.2) |
-| `room` | `enum` | on `serve:archive`, whether the archiver takes new stations: `yes` (the default) or `no` (section 13.0.2) |
+| `room` | `enum` | on `serve:archive`, whether the archive takes new stations: `yes` (the default) or `no` (section 13.0.2) |
 | `cmd` | `label` | the action a command asks for (section 11) |
 | `owner` | `path` | who may command a station: its allow-list (section 11.9) |
 | `use` | `enum` | who may originate traffic through a station (section 11.9) |
@@ -619,7 +619,7 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes s
 | `only` | `call` | narrows a replay to one callsign or group (section 11.2) |
 | `opt` | `labels` | the choices in a poll, two to six (section 17) |
 | `root` | `hex6` | the packet a thread hangs from (section 7.4) |
-| `size` | `qty` | how large a file is (section 7.7.1); on `t:service`, the free space an archiver still offers (section 13.0.5) |
+| `size` | `qty` | how large a file is (section 7.7.1); on `t:service`, the free space an archive still offers (section 13.0.5) |
 | `vote` | `label` | the option chosen in a poll (section 17.3) |
 | `via` | `path` | callsigns that relayed this packet, oldest first (section 9) |
 | `track` | `label` | name of a track this packet belongs to (section 21) |
@@ -654,7 +654,7 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes s
 | `file` | `ref` | content hash and type of a referenced file |
 | `name` | `label` | filename, when the extension is not enough (section 7.7.1) |
 | `ph` | `ref` | content hash of a file's piece list (section 7.7.2) |
-| `count` | `int` | on `t:file kind:folder`, how many files a listing holds (7.7.3); on an archiver's `serve:archive` announcement, how many RECORDS it holds, never how many callsigns (13.0.1) |
+| `count` | `int` | on `t:file kind:folder`, how many files a listing holds (7.7.3); on an archive's `serve:archive` announcement, how many RECORDS it holds, never how many callsigns (13.0.1) |
 | `b` | `b64` | a small file's bytes, inline (section 7.7.4) |
 | `ih` | `label` | BitTorrent infohash, 40 hexadecimal characters (section 7.7.5) |
 | `have` | `b64` | what a station holds of a file: a chunk or piece bitfield, least significant bit first; or, the two stated exceptions, the word `full` and a fraction such as `412/900` (section 8.1) |
@@ -1946,7 +1946,7 @@ own word.
 **A receiver that was not there asks the ones that were.** A station that
 has only just arrived has heard nothing, and by the rule above a history
 replay teaches it nothing. An impostor that happened to reach it first would
-hold the callsign on it. So an archiver states, in its directory (section
+hold the callsign on it. So an archive states, in its directory (section
 12.9), who it heard holding each issued callsign, on lines an older reader
 skips:
 
@@ -1954,30 +1954,30 @@ skips:
 XKEY1 CT1ABC npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f 2026-03-01_09:30:00 2026-11-21_00:00:00
 ```
 
-The word `XKEY1`, the callsign, the key, when the archiver first heard that
+The word `XKEY1`, the callsign, the key, when the archive first heard that
 key hold it, and when it last heard it do so (written to the day, so a
-holder speaking again does not change the directory's hash). An archiver
+holder speaking again does not change the directory's hash). An archive
 writes only what it heard ITSELF, never what another told it: repeated, one
 voice would count many times. Five hundred lines at most.
 
 A reader puts them together like this:
 
-- It takes the word of the archivers it reads directories from (section
+- It takes the word of the archives it reads directories from (section
   12.3) and of nobody else.
-- A holder comes from testimony only when MOST of the archivers that say
+- A holder comes from testimony only when MOST of the archives that say
   anything live about the callsign name the same key. An even split is no
-  agreement. With one archiver, its word stands: the reader chose it.
+  agreement. With one archive, its word stands: the reader chose it.
 - The holder's seniority is the MEDIAN of the first hearings of those that
-  agree, so one archiver claiming a very early date moves nothing.
+  agree, so one archive claiming a very early date moves nothing.
 - Testimony whose last hearing is over a year old says the callsign is free.
   One that names a time in the future, or ends before it began, is ignored.
-- **What the reader heard itself comes first**, unless the archivers agree
+- **What the reader heard itself comes first**, unless the archives agree
   on a holder they heard before the reader heard anybody. A station that was
   there first is not talked out of it; one that was not takes the word of
   the ones that were.
 
 This does not make a liar impossible, only expensive: to plant a holder it
-takes most of the archivers a station relies on, where one transmitter was
+takes most of the archives a station relies on, where one transmitter was
 enough before.
 
 None of this applies to `X1` to `X5`: those have exactly one key, or for `X5`
@@ -2763,7 +2763,7 @@ the word reactions already use (section 7.5). There is no body:
 
 - **A withdrawal asks every holder to destroy the text of every version**, the
   original and every correction, and to keep only the fact that it was
-  withdrawn. A client shows a placeholder; an archiver (section 12) deletes the
+  withdrawn. A client shows a placeholder; an archive (section 12) deletes the
   rows and keeps the identifiers, so a replay of the original does not bring
   the words back.
 - **It must be verified.** A carrier holding the original releases it only on
@@ -3542,7 +3542,7 @@ channel, in the clear, and that channel's talk appears here.
 else later, and somewhere else later is what `local` excludes. A carrier holding
 one drops it rather than taking it to another town. A `regional` packet may be
 carried, and is handed on only over local and regional bearers: never to an
-archiver or a carrier reached over the internet.
+archive or a carrier reached over the internet.
 
 ### 9.11.2 A country
 
@@ -3768,7 +3768,7 @@ handing mail to a station that stopped carrying it a year ago gets silence.
 **A mailbox declaration must be signed, and a receiver that cannot verify one
 must not act on it.**
 
-A declaration is CONSUMED, not only displayed: an archiver must be able to
+A declaration is CONSUMED, not only displayed: an archive must be able to
 answer "who holds for X1QZ3N" from the declarations it verified (the reverse
 of the lookup it does for itself), because section 12.8.1 routes held mail by
 exactly that answer, in `hold:`'s order of preference.
@@ -3855,7 +3855,7 @@ you" are different facts and a station coming back needs to tell them apart.
 to learn whether a station holds anything is `cmd:history only:X kind:message`
 (section 11.2), which replays the mail itself, a page of packets, and a place
 in the asker's hourly budget (section 30.2), to answer a question whose usual
-answer is nothing. A station returning to a valley asks every archiver in
+answer is nothing. A station returning to a valley asks every archive in
 earshot before it asks one of them for contents.
 
 The count is a hint and not a promise, exactly as the beacon's `mail:` is:
@@ -3903,7 +3903,7 @@ founding and says so.
 in a group's `nick:` an `_` stands for a space: `nick:Book_club` is shown as
 "Book club", while `-` stays a dash. A person's `nick:` is shown as sent.
 
-`hold:` names the group's **chosen archivers**, in order, the field
+`hold:` names the group's **chosen archives**, in order, the field
 `t:mailbox` uses for the same choice (section 9.12). They are the group's
 witnesses: what they recorded, in the order they recorded it, is the group's
 record of who is admin and of every act the admin signed (section 10.6.1).
@@ -3911,7 +3911,7 @@ A founding without `hold:` founds a group whose admin nobody can confirm
 (section 10.6.2).
 
 **Every later identity packet of the group is the admin's.** A new name, a
-new list of archivers, the device a request reaches (`lx:`, section 10.3) or
+new list of archives, the device a request reaches (`lx:`, section 10.3) or
 another network's identity of the group (`idtype:`, section 6.3.3) is an
 identity packet with `f:` the group and `k:` the key of the admin at that
 moment, signed by that key:
@@ -3922,7 +3922,7 @@ moment, signed by that key:
 
 On a group's identity, `k:` names who signed it, never a key the group has.
 Only the founding derives the callsign; a later packet counts only when its
-`k:` belongs to the admin at its moment, as the chosen archivers recorded
+`k:` belongs to the admin at its moment, as the chosen archives recorded
 the admins (section 10.6). Fields are kept per field, the newest that counts
 winning, as section 6.3.2 keeps them for anybody.
 
@@ -4038,7 +4038,7 @@ group's `t:identity`, which the admin signs (section 10.1), carries `lx:` (the
 field a beacon uses for the same thing, 3.1): the delivery address of the
 admin's device. A station that holds that record addresses the group's
 callsign there, beside the moderators it knows from the roster and the
-group's chosen archivers, which keep the request for an admin who is away.
+group's chosen archives, which keep the request for an admin who is away.
 Nobody but the admin can name that address. A station
 passes on a non-member's message to a group at most three times a day per
 person and group; it may keep more, it does not forward them.
@@ -4098,7 +4098,7 @@ implementations reach the same answer from the same packets.
 **Authority is judged at the moment of the act.** A moderator's `revoke:` counts
 if that callsign held `role:mod` at the act's `ts:`, whatever their status now.
 Who was admin is read from the chain (section 10.6), and an act signed as admin
-counts only as the group's chosen archivers recorded it (section 10.6.1), so a
+counts only as the group's chosen archives recorded it (section 10.6.1), so a
 former admin's act counts for nothing however it is dated.
 Otherwise removing a moderator would either silently undo a year of legitimate
 moderation, or leave an abusive one's suspensions standing for ever.
@@ -4160,7 +4160,7 @@ authority can.
 
 **A removal destroys the text**, exactly as an author's withdrawal does
 (section 7.8.2), for every holder that honours the group's record, the
-archivers included. **`hide:message` is the gentler act**: it asks clients not
+archives included. **`hide:message` is the gentler act**: it asks clients not
 to display the packet and destroys nothing. A moderator chooses between them;
 a removal cannot be taken back.
 
@@ -4261,22 +4261,22 @@ nothing to sign. Section 29.5 already refuses this inference for challenges,
 stations it exists for". An admin who is gone for good leaves a group that
 founds a new one and moves to it, which needs no packet.
 
-### 10.6.1 The chosen archivers are the witnesses
+### 10.6.1 The chosen archives are the witnesses
 
 A chain is only as good as the order of its links, and a signer chooses its
 own `ts:`. A former admin could sign a handover, or a grant, dated to the
 time when they still were admin, and offer it to stations that had not heard
-what came after. **The group's chosen archivers (the `hold:` of its
+what came after. **The group's chosen archives (the `hold:` of its
 identity, section 10.1) settle the order**, and nobody else does.
 
-A chosen archiver **records** an act of the admin (any `t:moderate` signed as
+A chosen archive **records** an act of the admin (any `t:moderate` signed as
 admin, a handover, an acceptance of one, a group identity packet) only when
 all of these hold at the moment it arrives:
 
-- its signer is the admin of the chain as this archiver holds it, or, for an
+- its signer is the admin of the chain as this archive holds it, or, for an
   acceptance, the person the pending handover names;
-- a handover's `r:` names the newest link this archiver holds;
-- its `ts:` is within a few minutes of the archiver's own clock, so nothing
+- a handover's `r:` names the newest link this archive holds;
+- its `ts:` is within a few minutes of the archive's own clock, so nothing
   arrives dated into somebody else's tenure.
 
 Anything else it refuses, out loud to whoever handed it over (`s:no`). What
@@ -4286,10 +4286,10 @@ Moderators' acts and members' acceptances and departures are recorded and
 served too, under the rules of section 10.4; the admin they depend on is the
 admin of this chain.
 
-**A client trusts the admin's acts as the chosen archivers serve them.** An
+**A client trusts the admin's acts as the chosen archives serve them.** An
 act signed as admin that reaches it any other way (over the air, from another
-archiver, from a member's copy) is kept and not applied until a chosen
-archiver serves it. So a former admin who talks to a station that is not a
+archive, from a member's copy) is kept and not applied until a chosen
+archive serves it. So a former admin who talks to a station that is not a
 witness, or to one that is but already holds the handover, imposes nothing.
 
 The witnesses keep each other complete: each asks the others for the group's
@@ -4317,11 +4317,11 @@ The cost is stated plainly: an admin who signs two different handovers on
 purpose decides, by their dates, which of the two people they chose wins. It
 is the act of the person who was admin at that link and nobody else.
 
-**A group with no chosen archiver, or none that answers, has no confirmed
+**A group with no chosen archive, or none that answers, has no confirmed
 admin.** Its words still travel and are still shown; its admin's acts are
 kept and not applied, the roster is shown as unconfirmed (section 10.7), and
 a client says so. Nothing else confirms an admin: not the founder's word, not
-a member's copy, not an archiver the group did not choose.
+a member's copy, not an archive the group did not choose.
 
 ### 10.7 What a client shows
 
@@ -4335,7 +4335,7 @@ group; section 23 makes the same argument about encryption, and it applies here
 with more force, because a missing grant is an accident rather than a choice.
 
 **A client that cannot verify fails open, and says so.** Without the group's
-founding or a chain its chosen archivers confirmed (section 10.6.1), or knowing
+founding or a chain its chosen archives confirmed (section 10.6.1), or knowing
 its own grant set is incomplete, it shows everything and marks the group
 unverified. A closed group whose announcements have not arrived must
 look broken rather than empty, since the alternative is a silent, invisible
@@ -4413,7 +4413,7 @@ post was made to the group, and by whom, as it would for any `x:`.
 
 Any member may rebroadcast the grants it holds. They are signed by the admin or
 a moderator, so a newcomer verifies them against their signers and the chain
-its chosen archivers confirmed (section 10.6.1), and needs to trust the
+its chosen archives confirmed (section 10.6.1), and needs to trust the
 rebroadcaster not at all.
 
 Two limits keep that from being an amplifier, both following section 29.4:
@@ -4440,7 +4440,7 @@ and what it may promise.
 
 A station that keeps a group's traffic says so the way section 12.9 already
 says everything of this kind: the group's `X5` callsign appears as a line in
-the archiver's XDIR1 directory, and the directory is named by `file:` on its
+the archive's XDIR1 directory, and the directory is named by `file:` on its
 signed `t:service`.
 
 There is no new field, and deliberately nothing on the beacon. An `X5`
@@ -4458,24 +4458,24 @@ station that keeps five years publish the same line.
 
 #### 10.9.2 Depositing a group's traffic
 
-Any member may hand a group's packets to an archiver, and to a always-on archiver
+Any member may hand a group's packets to an archive, and to a always-on archive
 in particular. This is section 10.8's rebroadcast with a destination: the
 packets are signed by the group's admin, its moderators and their authors, so
-the archiver trusts the depositor for nothing and verifies everything.
+the archive trusts the depositor for nothing and verifies everything.
 
 Two limits, both already stated elsewhere and both binding here:
 
 - A deposit is **addressed, never broadcast** (10.8), because a deposit is
   work asked of one station rather than an announcement to the room.
 - A deposit is **metered**. Section 30.2 is the rule, "serving a stranger is
-  optional and metered", so an archiver over budget answers `code:429` and
+  optional and metered", so an archive over budget answers `code:429` and
   names an alternative in `m:try` where it knows one, rather than going quiet.
   Section 30.1's "a retry is not a new packet" applies to the depositor: a
   deposit that went unanswered is re-sent against the same budget as the first.
 
-#### 10.9.3 What an archiver keeps
+#### 10.9.3 What an archive keeps
 
-An archiver may bound what it keeps for any one group: a byte ceiling per `X5`
+An archive may bound what it keeps for any one group: a byte ceiling per `X5`
 callsign, and within that ceiling the oldest goes first.
 
 Section 12.11 already orders eviction by class and then by age, over three
@@ -4489,8 +4489,8 @@ is a fourth axis on 12.11 rather than a change to the three it has.
 
 This changes nothing a client may assume. Section 30.3 already says a client
 "must never assume any depth exists", so a group's history being bounded, and
-bounded differently at every archiver, is the condition clients are already
-required to tolerate. An archiver that evicts says nothing about it: there is
+bounded differently at every archive, is the condition clients are already
+required to tolerate. An archive that evicts says nothing about it: there is
 no packet announcing what was dropped, because a station that could hear such
 an announcement could equally have asked.
 
@@ -4564,7 +4564,7 @@ and nothing the group says leaves the station:
 - **Hosted, not aired.** Members post through the station (`API-HTTP.md`,
   `/api/xprs/send`, `d:` the group's callsign); the station files the packet
   and serves it, and does not put it, the group's acts or its `t:identity` on
-  any bearer, deposit it with an archiver (section 10.9.2) or list the group in
+  any bearer, deposit it with an archive (section 10.9.2) or list the group in
   its directory (section 10.9.1). A packet for the group heard from elsewhere
   is somebody else's traffic and is not served as the room's.
 - **Every packet is still signed and still section 10.** Membership is a grant
@@ -4748,7 +4748,7 @@ they should talk to the sender.
 
 **How it travels.** The acts are the group's record and move with it: a
 station following the group asks for them with its messages (`kind:` naming
-`moderate`, `only:` the group), an archiver keeps them as it keeps the group's
+`moderate`, `only:` the group), an archive keeps them as it keeps the group's
 talk, and a removal is kept after its target is gone so that a late copy of
 the message is refused.
 
@@ -4789,24 +4789,24 @@ signed, so it gets a callsign, `X6`, from that key:
   file added or changed since `since:`. The archive itself is fetched by its
   `file:` ref like any file (11.2), and only versions signed by `k:` or a
   maintainer it named are taken.
-- **Holders say so once; archivers index it.** A station holding the
+- **Holders say so once; archives index it.** A station holding the
   collection (its owner, or a person who keeps a whole copy) announces it
   with its own signed `t:file f:<holder> file:<the archive> tag:collection`,
-  and an archiver reads the archive's list of files from it and notes the
-  holder against each file (12.9.2). An archiver keeps the collection's
+  and an archive reads the archive's list of files from it and notes the
+  holder against each file (12.9.2). An archive keeps the collection's
   identity and that index, never its files (10.9's hosting is the group's
   traffic, not the files).
 - **What a file carries as text** (a film's subtitles, a song's tags, a
   document's title) may be read out by the holder into the archive's
   description of that file, bounded, so it can be searched; the index row
-  says it is there (12.9.2). An archiver with room may fetch those
+  says it is there (12.9.2). An archive with room may fetch those
   descriptions, never the files, and offer to search them for others; how it
   is asked is that station's interface (13.0.5), not a packet.
-- **Archivers host it** as they host a group (10.9).
-- **Where it is held is the archivers' answer.** Its key says which device
+- **Archives host it** as they host a group (10.9).
+- **Where it is held is the archives' answer.** Its key says which device
   holds it with `t:mailbox f:X6… hold:<device>` (9.12), deposited with the
-  archivers after its `t:identity` (which a private collection sends without
-  `nick:`), and again now and then. An archiver asked
+  archives after its `t:identity` (which a private collection sends without
+  `nick:`), and again now and then. An archive asked
   `cmd:history only:X6…` for a collection it does not hold answers 404 with
   `m:try <device>` (12.9), so a link to a collection names the `X6` alone
   (`https://xprs.dev/in/x6…`): short, the same whoever holds it, and naming
@@ -4907,7 +4907,7 @@ list, each named by the `t:` value it matches:
 ```
 
 **`only:` and `kind:` are different questions and neither substitutes for the
-other.** `only:` asks whose traffic; `kind:` asks what kind. An archiver keeps
+other.** `only:` asks whose traffic; `kind:` asks what kind. An archive keeps
 everything it hears, and on a channel where presence beacons outnumber
 conversation, which is every channel, a page of the newest twelve packets
 is twelve beacons. Without `kind:` the asker has no way to say it wanted the
@@ -5068,7 +5068,9 @@ its page asks next for a window that skips what it was owed.
 
 ```
 158  t:result f:X3RLY7 d:X1BOA3 ts:2026-08-08_14:31:02 r:747ae8 code:206 until:2026-08-06_11:02:44 sig:<60 characters>
-``` Newest first is also the right order for a person, somebody back
+```
+
+Newest first is also the right order for a person, somebody back
 from four days at sea wants last night before last Tuesday, and a page that
 never arrives costs them the least.
 
@@ -5748,7 +5750,7 @@ already has:
 | `use` | `enum` | who may originate traffic through it: `all`, `listed`, `owners`, `none` |
 | `first` | `path` | senders whose packets leave the queue ahead of everyone else's |
 | `serve` | `words` | what it does for others (section 13); `none` for nothing |
-| `room` | `enum` | whether it takes new people as an archiver (13.0.2): `yes` or `no` |
+| `room` | `enum` | whether it takes new people as an archive (13.0.2): `yes` or `no` |
 
 ```
 174  t:command f:X1QZ3N d:X3RLY7 ts:2026-08-08_14:30:00 cmd:set use:listed first:X1ABCD,X1EFGH serve:relay,archive sig:<60 characters>
@@ -5761,8 +5763,8 @@ is a complete command. The result carries all four back whatever the command
 carried, because a result states what IS (section 11.7), and the four together
 are what is; `room:` rides with them on a station that archives for others.
 
-`room:` is the archiver's own word (13.0.2) made settable. Left alone, an
-archiver sets it by its own disk and its own count of the people it keeps for;
+`room:` is the archive's own word (13.0.2) made settable. Left alone, an
+archive sets it by its own disk and its own count of the people it keeps for;
 an owner's `room:no` closes the door whatever the disk says, until the owner's
 `room:yes` hands the decision back to the station. Closing it never drops
 anybody: the declarations that already name the station are honoured until
@@ -5870,7 +5872,7 @@ event runs), leaving out `m:` when it would not fit.
 
 **The station needs only the reference, never the picture.** The owner's
 device publishes the badge (a `t:file`, section 7.7.1) and places it with its
-archivers; the station puts the reference in its certificates and its
+archives; the station puts the reference in its certificates and its
 announcement, and a visitor fetches the bytes by hash from whoever holds them.
 A board with no storage hands out a badge as well as a server does.
 
@@ -6074,41 +6076,41 @@ flashed it closes that window by answering first.
 
 # Part III. Archiving and services
 
-Who keeps what and who does what for the network: the archiver, the service words a station advertises, channels, and the observations stations air.
+Who keeps what and who does what for the network: the archive, the service words a station advertises, channels, and the observations stations air.
 
-## 12. Archiver
+## 12. Archive
 
-*Publishing, and the archivers you choose.*
+*Publishing, and the archives you choose.*
 
-An **archiver** keeps XPRS packets and answers for them. It holds a spool of
+An **archive** keeps XPRS packets and answers for them. It holds a spool of
 what it heard and re-airs it on `cmd:history`, keeps the publications of the
 stations that chose it, holds mail for stations that are absent, and publishes a
 directory of who-keeps-what. The goal: **a message, a post or a file survives
 its author going offline, and an absent station stays reachable.**
 
-**Archivers are the pillars of XPRS.** Radio is the present tense: a packet
+**Archives are the pillars of XPRS.** Radio is the present tense: a packet
 exists while it is in the air, and a station that was asleep, out of range or
 on another network missed it. Every promise this document makes beyond
 earshot, a message reaching somebody who was away, a post read by somebody who
 was not listening, a group found by somebody who never heard it announced, a
-file fetched after its author switched off, is kept by an archiver and by
-nothing else. And it is kept without a centre: no archiver is required, any
+file fetched after its author switched off, is kept by an archive and by
+nothing else. And it is kept without a centre: no archive is required, any
 station can be one, each is chosen by the stations that use it, each holds
 only what it was given or heard, and everything it holds is signed by somebody
 else, so the network survives the loss of any of them and trusts none of them.
 **An implementation that answers a question about the network from what one
-device heard, when archivers could have been asked, has left the architecture**
+device heard, when archives could have been asked, has left the architecture**
 (sections 12.6, 12.9.6, 12.12.2).
 
-**Every device is an archiver; scale is a setting, not a kind.** There is no
+**Every device is an archive; scale is a setting, not a kind.** There is no
 server class. A pocket phone archives its operator's own words and those of the
 callsigns they follow, and announces nothing. A powered station archives
 everything it hears, carries mail, bridges bearers, and announces
 `serve:archive`. An always-on internet machine does the same at larger budgets.
-Archivers differ in what they answer, never in what they are, and a reader
+Archives differ in what they answer, never in what they are, and a reader
 learns which is which by asking, so the format needs no word to rank them.
 
-**The archiver is a station, so it has a station's name.** A device used by a
+**The archive is a station, so it has a station's name.** A device used by a
 person holds its own key and callsign, `X3` (section 3), owned by that person's
 `X1` (section 11.9). The archive is the device's, not the person's: the device
 answers `cmd:history`, `cmd:file` and `q:mail` addressed to its `X3`, signs
@@ -6129,7 +6131,7 @@ stations heard nearby, or anyone, under a quota. Silence is not consent: a
 station holds nothing for strangers until its operator says so (section 30.2),
 and may decline anything offered. Holding is what that sentence governs:
 keeping the three room conversations a station shows its own operator
-(section 9.11.1), under a quota, makes it nobody's archiver. What it kept of
+(section 9.11.1), under a quota, makes it nobody's archive. What it kept of
 them it serves to whoever asks, like its own publications: a room is
 undirected talk said to everybody in range, its reactions and its moderation,
 and a neighbour who was out of range has nobody else nearby to read it from.
@@ -6139,26 +6141,26 @@ a closed group's talk are not a room and are never served this way.
 Three settings say it, and one implementation (the XPRS app) names them the way
 a person would: what is **mine** is kept unconditionally; **the people I follow**
 are the middle tier, kept for as long as they are followed, with no quota and no
-expiry; and a **public archiver** additionally keeps strangers' packets within a
+expiry; and a **public archive** additionally keeps strangers' packets within a
 byte cap and a maximum age, and is the only one of the three that puts
 `serve:archive` on the air. A station with the third setting off announces no
-archiver role at all and answers a stranger's `cmd:history` only from its own
-publications and the rooms it keeps — which is the zero-archiver configuration
+archive role at all and answers a stranger's `cmd:history` only from its own
+publications and the rooms it keeps — which is the zero-archive configuration
 two paragraphs down, arrived at from the other side. The follow list itself
 never leaves the device (section 16.2): a peer sees what the station keeps,
 never for whom.
 
 **The depositor chooses too.** Unlike APRS-IS there is no centre: a station
-keeps its own publications and hands a COPY to the archivers its operator chose
-(section 12.3). No station must name one, and no archiver sees traffic from a
+keeps its own publications and hands a COPY to the archives its operator chose
+(section 12.3). No station must name one, and no archive sees traffic from a
 station that did not pick it. A station naming none MAY let one be
 auto-selected, a volunteer advertising `serve:archive` that accepts it; naming
-one explicitly overrides that. Zero archivers is a valid, private configuration:
+one explicitly overrides that. Zero archives is a valid, private configuration:
 such a station serves its own publications and the rooms it keeps to whoever
 asks over the radio, and is simply not findable by someone who was not listening.
 
-**How the section is laid out.** What one archiver does for the stations that
-chose it: sections 12.0 to 12.8. What archivers do among themselves, the
+**How the section is laid out.** What one archive does for the stations that
+chose it: sections 12.0 to 12.8. What archives do among themselves, the
 directory, gossip, neighbours, and finding by name: section 12.9. When a
 station asks: sections 12.10 to 12.10.2. What goes first when the store is
 full: 12.11. How it composes into reach across the internet: 12.12.
@@ -6180,7 +6182,7 @@ the air it is one word.
 ESP-NOW, LoRa or the internet gets the same records for the same window, the
 same `code:202` / `code:200` / `code:206` / `code:404` / `code:429`, the same
 paging, budgets (section 30.2) and signatures. A bearer decides how bytes
-travel, never what a station will do; an archiver that behaves differently on
+travel, never what a station will do; an archive that behaves differently on
 one is broken, not slower. This is written down because the failure is
 invisible: a station that answers on one bearer only still beacons, still
 archives, still asks its own questions correctly, logs no error, and every asker
@@ -6192,20 +6194,20 @@ over the LAN but can reach the station only over LoRa still asks over LoRa, and
 is owed the same answer.
 
 **The one place a bearer legitimately decides anything** is choosing among
-several paths to the SAME station. An archiver with more than one path to its
+several paths to the SAME station. An archive with more than one path to its
 asker picks the highest usable bandwidth among those it has recent evidence are
 working; reliability outranks raw speed, because a fast path that has carried
 nothing lately is a guess and a slower one that answered a minute ago is
 knowledge. The bearer an ask ARRIVED on is therefore a sound default: it just
 carried a packet from the station now waiting, the freshest evidence of a
-working path. But it is a default, not a constraint. If the archiver knows a
+working path. But it is a default, not a constraint. If the archive knows a
 better path it uses it, and if the arrival bearer cannot carry the answer it
 does not give up.
 
 **Where a station cannot tell which path reaches the asker** (the broadcast
 case), it answers on every bearer it can transmit on. Duplicates deduplicate on
 the section 5 identifier, so the reader sees one copy however many arrived. On
-an expensive bearer an archiver MAY hold back a page it already sent somewhere
+an expensive bearer an archive MAY hold back a page it already sent somewhere
 faster; it MUST NOT hold back a `code:404` or `code:429`, because a control
 packet that does not arrive is indistinguishable from a station that is not
 there.
@@ -6227,9 +6229,9 @@ bearer of its own accord.
 
 ### 12.1 What a publication is
 
-An archiver holds two things, and the difference is `d:`.
+An archive holds two things, and the difference is `d:`.
 
-| | What it is | What the archiver does with it |
+| | What it is | What the archive does with it |
 |---|---|---|
 | **A publication**, no `d:`, a type below | offered to whoever is interested | answers queries about it, to anybody |
 | **Mail**, anything carrying `d:` | addressed to one station | holds it for that station and tells them; never offers it to a third party (section 12.7) |
@@ -6252,9 +6254,9 @@ alive right now.
 a `t:message` is mail, a `t:command` to a sleeping station is mail, and a
 `t:warning` with no `d:` is a publication.
 
-### 12.2 The archiver is sent the packet, not a description of it
+### 12.2 The archive is sent the packet, not a description of it
 
-An archiver receives the publication **exactly as it was composed and signed**:
+An archive receives the publication **exactly as it was composed and signed**:
 
 ```
 t:warning f:X3RLY7 pos:39.40,-8.20 rad:5km dest:38.72,-9.14 near:40km urg:urgent kind:fire sev:danger until:2026-08-10_00:00:00 ts:2026-08-08_14:26:40
@@ -6273,26 +6275,26 @@ bytes the content IS the smaller thing, and it rides the packets.
 
 **Everything a query needs is already in it:** `t:` the type, `f:` the author,
 `ts:` when, `pos:` where, `dest:` and `near:` the region, `until:` expiry,
-`scope:` reach. And the signature travels with it, so an archiver passing on a
+`scope:` reach. And the signature travels with it, so an archive passing on a
 third party's publication can neither forge, retarget nor resurrect it, and the
 receiver verifies against the author's key (section 6.1). That is what makes
-gossip between archivers safe.
+gossip between archives safe.
 
-### 12.3 You choose your archivers
+### 12.3 You choose your archives
 
-**A station pushes to the archivers its operator picked, and to no others.**
+**A station pushes to the archives its operator picked, and to no others.**
 
 - The list is configuration: editable, with defaults, and adding or removing one
   is an ordinary act rather than a reinstall.
-- **Zero archivers is a valid, working configuration** (section 12): the
+- **Zero archives is a valid, working configuration** (section 12): the
   station keeps its publications and serves them to anyone who asks over the
   radio, and is not findable by someone who was not listening. A station that
   talks only to those in range is private, not degraded.
 - The choice is **per station, not per operator**: one phone may push to two
-  archivers while its owner's shed node pushes to none.
-- An archiver may decline what it is offered (section 30.2).
+  archives while its owner's shed node pushes to none.
+- An archive may decline what it is offered (section 30.2).
 
-The station remembers **what each archiver has already had** as a position in
+The station remembers **what each archive has already had** as a position in
 its own log rather than a time (a position cannot skew, and a clockless device
 can still persist one). A reconnect resumes; it does not re-send.
 
@@ -6321,7 +6323,7 @@ miss". Publishing adds no verb of its own.
 ### 12.6 What replaces the filter
 
 An APRS-IS client subscribes with a filter and receives a stream. Here a reader
-**asks an archiver a question** and gets the packets that answer it: by author,
+**asks an archive a question** and gets the packets that answer it: by author,
 type, region and radius, or time window. Each reads a field the packet already
 carries, so the query surface needs no vocabulary of its own and cannot drift
 from the format it queries.
@@ -6347,42 +6349,42 @@ The reply is the section 11.2.1 replay, `code:202`, then the original packets,
 X1BOA3 was at X3RLY7's ear forty seconds before the ask. The reader now knows
 which internet-connected station is one radio hop from the recipient, and how
 stale that is (`ts:` is the freshness, and a reader that gets three gateways back
-prefers the newest). A miss is not a dead end: an archiver that does not archive
+prefers the newest). A miss is not a dead end: an archive that does not archive
 the callsign answers `code:404` with `m:try` naming peers whose directories list
 it (section 12.9).
 
-What matters is not the syntax but that the reader chose the archiver, the
-publisher chose the archiver, and neither choice had to be the same for the
+What matters is not the syntax but that the reader chose the archive, the
+publisher chose the archive, and neither choice had to be the same for the
 network to work.
 
-### 12.7 An archiver is also a mailbox
+### 12.7 An archive is also a mailbox
 
 **The sender is usually gone**: a message written on a phone that then pockets
 its radio. If delivery depended on that phone still being reachable when the
 recipient next wakes, most messages between people not simultaneously awake
 would never arrive. Store-and-forward exists for this (section 9.3), and an
-archiver is its best carrier: always on, addressable, chosen deliberately. So
-**mail is handed to an archiver too**, which tells the recipient something
-waits, and an archiver is a natural entry in a station's `hold:` list (section
+archive is its best carrier: always on, addressable, chosen deliberately. So
+**mail is handed to an archive too**, which tells the recipient something
+waits, and an archive is a natural entry in a station's `hold:` list (section
 9.12), which already exists and needs nothing added.
 
 **Privacy is the content's problem, and the format already solved it.** Seal the
-body with `x:` (section 6.2) and the archiver stores something it cannot read:
+body with `x:` (section 6.2) and the archive stores something it cannot read:
 
 ```
 t:message f:X1QZ3N d:X1RD89 ts:2026-08-13_10:14:00 x:pQ4m9xT2vB8kR until:2026-08-20_00:00:00 sig:<60 characters>
 ```
 
 157 bytes. `t:`, `f:`, `d:` and `ts:` stay in cleartext, because a station that
-cannot see who a packet is for cannot deliver it. So the archiver learns that
+cannot see who a packet is for cannot deliver it. So the archive learns that
 X1QZ3N wrote to X1RD89 at that minute and how often the two do that, exactly as
 every APRS-IS server did for every message. Encryption protects the contents;
-choosing your archiver is what protects the pattern.
+choosing your archive is what protects the pattern.
 
-**It is a hold, not an archive.** `until:` bounds it, and the archiver releases
+**It is a hold, not an archive.** `until:` bounds it, and the archive releases
 its copy the moment it hears a receipt whose signature it has verified (section
 8; section 9.7.1 insists on the signature so a stranger cannot delete other
-people's undelivered mail). An archiver may refuse to carry mail at all, or
+people's undelivered mail). An archive may refuse to carry mail at all, or
 carry it only for stations it knows (section 30.2).
 
 ### 12.7.1 A station as a meeting point
@@ -6438,9 +6440,9 @@ simply not somewhere to leave word.
 
 ### 12.8 The gateway is the last mile
 
-Sections 12.1 and 12.6 built the outbound half: the gateway told the archiver
+Sections 12.1 and 12.6 built the outbound half: the gateway told the archive
 who it hears, and a sender found the gateway. This is the return leg, how mail
-deposited at an archiver reaches a station that never touches the internet. Mail
+deposited at an archive reaches a station that never touches the internet. Mail
 is never offered to a third party (section 12.7), and a gateway asking for
 somebody else's mail IS a third party; section 9.12 solves it only for stations
 that declared a mailbox, which a solar tracker on a ridge cannot do.
@@ -6450,10 +6452,10 @@ The resolution splits on what the mail is:
 - **Sealed mail travels on the strength of the seal.** An `x:` body (section
   7.2) is ciphertext to everyone but the recipient; carrying it is what custody
   already is (section 9.6), and one more carrier discloses nothing the airwaves
-  would not. An archiver releases sealed mail to a station whose own published
+  would not. An archive releases sealed mail to a station whose own published
   observation currently lists the recipient in `hears:`, the gateway one hop
   from delivering. A false `hears:` buys only ciphertext and the envelope
-  metadata the archiver already held.
+  metadata the archive already held.
 - **Clear mail is released only to a declared holder** (`hold:`, section 9.12)
   or fetched by the recipient itself. Disclosure follows the recipient's stated
   arrangements or nobody's.
@@ -6472,7 +6474,7 @@ same path:
 130  t:receipt f:X1BOA3 d:X1QZ3N r:b47210 ts:2026-08-17_14:19:12 s:ack sig:<60 characters>
 ```
 
-The recipient signs the receipt, so the archiver verifies it and releases its
+The recipient signs the receipt, so the archive verifies it and releases its
 held copy (section 12.7), the gateway archives its own, and the sender three
 networks away knows the tracker on the ridge has the message. The gateway was
 trusted with nothing but ciphertext and effort.
@@ -6517,14 +6519,14 @@ each gateway, one that comes back (per `via:`) is not forwarded again, and a
 gateway that reports X LATER still gets its copy, because the report is the
 event the holder was waiting for. **A holder that can reach X itself forwards
 nothing**: it is the gateway, and the first paragraph delivers. Without that
-rule a gateway handed a copy over the internet asks an always-on archiver where
+rule a gateway handed a copy over the internet asks an always-on archive where
 X is while X is beaconing at it. This migrates the mail toward the recipient's
 radio horizon while both parties sleep, the whole difference between a mailbox
 and a pile.
 
 **And the gateway must have said so.** A hearing that stays on the radio
 informs nobody on the internet. A gateway therefore deposits its own signed
-`t:observation` with the archivers it chose (section 12.1, as an addressed copy
+`t:observation` with the archives it chose (section 12.1, as an addressed copy
 each, section 12.12.2), at once when a station appears at its ear that its last
 report did not name and otherwise on a period, together with its `t:identity`
 so the claim verifies (section 12.9.4: an unverifiable claim feeds nothing). A
@@ -6565,8 +6567,8 @@ messages.
   `cmd:`, `kind:`, `only:` and `file:`), only the newest is still a question
   (section 12.9.4); the holder drops the older ones unsent. A holder that keeps
   an ask until it receives a receipt re-airs it for as long as it keeps mail:
-  measured on a live archiver as 3,500 re-airs an hour, almost all of them the
-  same few asks, passed back and forth between archivers.
+  measured on a live archive as 3,500 re-airs an hour, almost all of them the
+  same few asks, passed back and forth between archives.
 - **The recipient may ask instead of waiting.** `q:mail` (section 9.12.3) says
   how much is held without moving any of it, and the holder's `mail:` count
   (section 15.6.5) says the same to everyone in earshot without being asked.
@@ -6580,8 +6582,8 @@ one thing, in the order it runs.
 
 A writes to B. B is asleep. A is a telephone, and goes into a pocket.
 
-1. **A leaves a copy with its archiver.** A directed packet that A originated
-   and that nothing has acknowledged is copied to A's archivers, unchanged and
+1. **A leaves a copy with its archive.** A directed packet that A originated
+   and that nothing has acknowledged is copied to A's archives, unchanged and
    with its signature intact. This is the step whose absence loses the message:
    a retry ladder on A cannot help, because A is the station that leaves. It is
    not a relay — `via:` is untouched and the section 9.1 hop budget is not
@@ -6590,10 +6592,10 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    that a delivery in progress is not duplicated, short enough to happen before
    the radio is put away.
 
-   **Every archiver A chose gets its copy, and more copies are welcome.** A
-   chosen archiver out of reach is not dropped: its copy waits until A reaches
+   **Every archive A chose gets its copy, and more copies are welcome.** A
+   chosen archive out of reach is not dropped: its copy waits until A reaches
    it again. Meanwhile A may leave one more copy with a station it can reach,
-   the recipient's declared mailbox (9.12) first, then another archiver; on
+   the recipient's declared mailbox (9.12) first, then another archive; on
    the road that is the copy that keeps the message. And every station A meets
    over a short-range bearer (Bluetooth) may be handed a copy to carry: that
    is how people in a street carry each other's messages, and a repeat costs
@@ -6602,7 +6604,7 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    same packet twice, a station reached on a LAN is not handed it again over
    Bluetooth, and only what 2. below says is worth holding is handed out.
 
-2. **Any packet, not only a message.** The archiver holds what it is given, and
+2. **Any packet, not only a message.** The archive holds what it is given, and
    what a station gives it is everything addressed to one station that is worth
    having later: the message, the `t:file` that describes a picture, the
    `t:moderate` that adds somebody to a group, the `t:receipt` that closes a
@@ -6614,18 +6616,18 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    what the asker lacks right now, or the `t:result` answering one — asks for
    bytes on behalf of somebody who has stopped waiting. `scope:local` is never
    held at all (9.11.1), and a group has no mailbox: nothing is held FOR an
-   `X5` (section 10.9 says what an archiver keeps of a group).
+   `X5` (section 10.9 says what an archive keeps of a group).
 
    This step is about MAIL: a packet whose `d:` names one station. It does not
-   limit what a station PUBLISHES to its archivers. An observation or an
-   identity pushed to an archiver (section 12.1; the gateway's report of
+   limit what a station PUBLISHES to its archives. An observation or an
+   identity pushed to an archive (section 12.1; the gateway's report of
    section 12.8.1) carries no `d:`, is kept as the publication it is, and is
    served to anybody. "An addressed copy" there means the transport delivers
-   the packet to that archiver; the packet is unchanged and gains no `d:`.
+   the packet to that archive; the packet is unchanged and gains no `d:`.
 
-3. **The archiver delivers when it can reach B**, not only when it hears B.
+3. **The archive delivers when it can reach B**, not only when it hears B.
    Section 12.8.1's trigger is the packet from B itself, which is the right
-   evidence on a radio. An always-on archiver on the internet mostly never
+   evidence on a radio. An always-on archive on the internet mostly never
    hears its recipients speak: it simply gains a path to them. So a holder
    also asks, on its own schedule, "who am I holding for, and can I reach any
    of them now" — and a holder that only ever waits to be spoken to keeps
@@ -6641,7 +6643,7 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
 
 5. **B's receipt goes to more than A.** A verified `t:receipt` releases every
    holder that hears it (9.7.1), and the one station guaranteed not to be
-   listening is A, who is asleep — which is why an archiver had the message at
+   listening is A, who is asleep — which is why an archive had the message at
    all. So B sends the same signed receipt, unchanged, to:
    - the stations named in `via:`: they carried it, so they hold it;
    - the mailboxes A declared with `t:mailbox hold:` (9.12): A deposited
@@ -6654,48 +6656,48 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    9.7.1 describes.
 
 6. **The receipt is itself mail.** It is addressed to A, who is still away, so
-   the archiver holds it like anything else and delivers it when A returns.
+   the archive holds it like anything else and delivers it when A returns.
    Without this the sender never learns the message arrived, and keeps a
    pending message on screen for a delivery that happened days ago.
 
 7. **A station says where its mailbox is.** None of step 5 works if nobody
-   knows where A's mail is kept, so a station that has archivers declares them
+   knows where A's mail is kept, so a station that has archives declares them
    with `t:mailbox hold:` (9.12) and re-declares when the list changes. A
    declaration is signed; an unverifiable one is ignored, because a forged one
    collects somebody else's mail from every polite sender.
 
-**Choosing the archiver is step zero, and it must not need an operator.**
+**Choosing the archive is step zero, and it must not need an operator.**
 Section 12.3 leaves auto-selection optional — "a volunteer advertising
 `serve:archive` that accepts it" — and a station that names none and adopts
 none has nowhere to leave anything, which is the whole failure again with an
-extra step. So a station with no archiver of its own SHOULD adopt one it can
+extra step. So a station with no archive of its own SHOULD adopt one it can
 hear, preferring a volunteer reachable over the internet to one reachable only
 over a radio (leaning on a station you have to stand next to is not leaning),
-and SHOULD KEEP the one it adopted: an archiver re-picked every hour spreads
+and SHOULD KEEP the one it adopted: an archive re-picked every hour spreads
 one conversation over five stations and none of them holds the whole of it. An
-archiver the operator names explicitly overrides the adopted one, and zero
-archivers stays a valid, private choice (12.3).
+archive the operator names explicitly overrides the adopted one, and zero
+archives stays a valid, private choice (12.3).
 
 **What each station may assume.** A has no guarantee its message was delivered
-until a receipt says so, and no guarantee an archiver kept it. B has no way to
+until a receipt says so, and no guarantee an archive kept it. B has no way to
 tell a message that came direct from one that waited a week, and needs none.
-The archiver never learns what it held: the body is sealed (12.7), and what it
+The archive never learns what it held: the body is sealed (12.7), and what it
 can see — who wrote to whom, and when — is what any station forwarding a packet
 can see. None of the three has to be awake at the same time as another, which
 is the only property that matters.
 
-### 12.9 Archivers among themselves
+### 12.9 Archives among themselves
 
-**An archiver never accepts content on another archiver's authority.** This
+**An archive never accepts content on another archive's authority.** This
 keeps a federation of archives from becoming one pool of spam. A peer's archive
 is that peer's admission decisions, and bulk-importing it imports every
 decision the other operator got wrong, at zero cost to whoever made them.
-Content enters an archiver exactly one way (section 12.3): from the callsigns
+Content enters an archive exactly one way (section 12.3): from the callsigns
 its operator chose or agreed to receive. (The gateway pass-through of section
-12.1 is the same rule: the gateway is a depositor this archiver accepted.)
+12.1 is the same rule: the gateway is a depositor this archive accepted.)
 
 **A replay is not an import, and the two must not be confused.** Several
-sections below have one archiver ask another `cmd:history` and keep what comes
+sections below have one archive ask another `cmd:history` and keep what comes
 back: the meeting of 12.10, the neighbours of 12.9.3, the bulk gossip of
 12.9.4, the declarations of 12.9.5, the names of 12.9.6. That is permitted and
 is not the thing forbidden above, for three reasons, all of which must hold:
@@ -6711,7 +6713,7 @@ is not the thing forbidden above, for three reasons, all of which must hold:
 What the rule forbids is the other thing: taking a peer's store as a store,
 wholesale, because the peer kept it.
 
-What archivers DO exchange is a **directory**: which callsigns each is archiving
+What archives DO exchange is a **directory**: which callsigns each is archiving
 or receiving from, and when it last heard each. A text listing in the section
 7.7.2 family:
 
@@ -6723,10 +6725,10 @@ X1QZ3N 2026-08-17_14:05:02
 ```
 
 One line per callsign, `call` then `ts`, sorted by callsign. A line that is not
-a callsign and a time names something else the archiver publishes (today only
+a callsign and a time names something else the archive publishes (today only
 the groups index of section 12.9.7); such lines come directly after the magic,
 before the first callsign, and a reader skips any line it cannot read. The directory is an
-ordinary content-addressed file: named in its archiver's signed announcement,
+ordinary content-addressed file: named in its archive's signed announcement,
 fetched with `cmd:file`, verified against its reference like anything else.
 
 ```
@@ -6737,22 +6739,22 @@ fetched with `cmd:file`, verified against its reference like anything else.
 many callsigns the directory lists is learned by fetching it. The economics are
 section 12.2's: a line costs about 28 bytes, ten thousand callsigns about 280
 kB, and an unchanged directory has an unchanged hash, so polling a quiet peer
-moves nothing. A consumer stores pointers (callsign, which archiver, how fresh),
+moves nothing. A consumer stores pointers (callsign, which archive, how fresh),
 never the content behind them. A false directory line is priced like a false
 `hears:` (section 15.6.3): one wasted redirect per reader, because the content
 still answers or fails on its own signatures.
 
-**Discovery needs nothing new.** A station finds an archiver four ways:
-`serve:archive` heard on the air; another archiver's copy of that same signed
+**Discovery needs nothing new.** A station finds an archive four ways:
+`serve:archive` heard on the air; another archive's copy of that same signed
 announcement (section 12.2 makes verbatim relay safe); `cmd:history kind:service`
-against any known archiver, which replays every `t:service` it holds; and the
+against any known archive, which replays every `t:service` it holds; and the
 redirect that answers a miss:
 
 ```
 152  t:result f:X3ARC1 d:X1QZ3N ts:2026-08-17_15:04:10 r:5fd021 code:404 m:try X3ARC2,X3ARC7 sig:<60 characters>
 ```
 
-An archiver asked about a callsign it does not archive says so plainly and
+An archive asked about a callsign it does not archive says so plainly and
 names, in `m:try`, the peers whose directories list it (the section 11.2.1
 alternates for `429`, extended to the miss). The reader asks the named peer
 directly; the first never proxies, because proxying is how content would cross
@@ -6760,41 +6762,41 @@ the line this section drew. The result is a federation of small archives, each
 vouching only for what its operator chose to keep, joined by directories that
 say who keeps what.
 
-### 12.9.1 What crosses between archivers
+### 12.9.1 What crosses between archives
 
-Everything archivers exchange is a **signed original**, verifiable against its
+Everything archives exchange is a **signed original**, verifiable against its
 author's key rather than the peer that handed it over (section 12.2). Four
 things cross:
 
 | What crosses | The question it answers |
 |---|---|
-| a `t:service` announcement, verbatim | who offers what; how an archiver is found at all |
+| a `t:service` announcement, verbatim | who offers what; how an archive is found at all |
 | the directory file (section 12.9) | which callsigns deposit where, and when each was last heard |
-| the archiver's own `t:observation`, with `hears:` | which stations are at its ear now, and how fresh that claim is |
-| `t:mailbox hold:` declarations, verbatim | which stations chose which archiver to hold their mail |
-| what is said in the Global room, and the room's upkeep (section 12.9.8) | what everybody, at any archiver, is reading now |
-| the record of a file an archiver holds (section 12.9.2) | where a file can be fetched, by its hash alone |
+| the archive's own `t:observation`, with `hears:` | which stations are at its ear now, and how fresh that claim is |
+| `t:mailbox hold:` declarations, verbatim | which stations chose which archive to hold their mail |
+| what is said in the Global room, and the room's upkeep (section 12.9.8) | what everybody, at any archive, is reading now |
+| the record of a file an archive holds (section 12.9.2) | where a file can be fetched, by its hash alone |
 
 The last three ARE the gossip of section 12.9.4, reachability carried by packets
 that already existed. Each is signed by its author, so a relaying peer can
 neither forge nor retarget it, and a reader weighs its `ts:` for itself.
 
-**What does not cross is the store as a store.** Archivers do not synchronise
+**What does not cross is the store as a store.** Archives do not synchronise
 message archives wholesale (the Global room is the one conversation they all
-carry, section 12.9.8, and it crosses packet by packet under each archiver's
+carry, section 12.9.8, and it crosses packet by packet under each archive's
 own admission); the directory exists precisely so they need not,
-and a reader who wants a callsign's words asks the archiver the directory names
+and a reader who wants a callsign's words asks the archive the directory names
 (12.6). The one temporal fact that flows unasked is the last-heard timestamp
-riding each directory line. Records an archiver ASKED for, under the three
+riding each directory line. Records an archive ASKED for, under the three
 conditions of 12.9, are the exception that rule describes, not a breach of it. And mail never
-crosses at all: a held message leaves an archiver toward its recipient, a
+crosses at all: a held message leaves an archive toward its recipient, a
 declared holder, or a `hears:` gateway (sections 12.7, 12.8), never toward a peer
-archiver.
+archive.
 
-### 12.9.2 The archiver is the index, people are the holders
+### 12.9.2 The archive is the index, people are the holders
 
 Publications carry `file:` references (section 7.7); the bytes behind a
-reference live with the people who share them. **An archiver knows where the
+reference live with the people who share them. **An archive knows where the
 bytes are and points there; it does not hold them for others.** It is the
 tracker of a swarm, not its seeder: it never becomes storage for other
 people's files, and a person who shares a folder hosts it from their own
@@ -6815,7 +6817,7 @@ holder, and when the holder last confirmed it. The size is in every row so
 that a reader knows what a file costs, what a station offers in all and what
 a collection weighs before fetching anything. A row is soft state: it ages
 out when the holder stops confirming it, and an asker drops a holder that
-refuses bytes it was said to hold. An archiver bounds the rows it takes per
+refuses bytes it was said to hold. An archive bounds the rows it takes per
 holder and per hour, as it bounds everything a stranger sends (section 30).
 
 **How it learns.** A holder says what it holds, signed as itself, addressed
@@ -6828,39 +6830,39 @@ t:file f:X3ARC1 ts:2026-11-27_21:40:02 file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ
 One per file for loose files, at a bounded rate (reference: 20 a minute;
 what was not said is still found by asking). A collection (section 10.11) is
 said ONCE, however many files it lists: the holder's `t:file` naming the
-collection's archive with `tag:collection`, and the archiver reads the
+collection's archive with `tag:collection`, and the archive reads the
 archive's list of files (hashes, sizes, types, the text flag) from the holder
 and notes the holder against each. A card of millions of files is one
 announcement and one read, and each new version adds only what changed. The
 record carries a reference and no bytes, so it is told from a piece of a file
 (section 7.7.6) by having neither `off:` nor `b:`.
 
-**Between archivers.** These records cross between archivers as section
-12.9.8 describes and are asked for with `kind:file`; an archiver that takes
+**Between archives.** These records cross between archives as section
+12.9.8 describes and are asked for with `kind:file`; an archive that takes
 one of a collection reads its list from the holder, or, when the holder is
-out of its reach, from any station that keeps that list: first the archivers
+out of its reach, from any station that keeps that list: first the archives
 whose names the record's `via:` carries, nearest first, then the always-on
 ones it knows. The list is the collection's archive, addressed by its hash and
 signed by the collection's key, so the reader checks it against its reference
-and takes it from whoever has it; an archiver that keeps one serves it by that
+and takes it from whoever has it; an archive that keeps one serves it by that
 reference as its holder does. The list says which files there are and who
 holds them, never their bytes. A device whose stations sit behind another hub
 is reached by the Reticulum identity it states (section 6.3.3,
 `idtype:reticulum`): every destination of a node follows from that hash, and
 a path request for it is answered by the transport node it hangs from. Never
-on another archiver's authority: every claim is the holder's, signed by the
+on another archive's authority: every claim is the holder's, signed by the
 holder. A
 record says where bytes are, never that they are public: the holder still
 refuses a `cmd:file` its own rules do not allow.
 
-**The answer.** A `q:have` addressed to an archiver (section 8.1: a
+**The answer.** A `q:have` addressed to an archive (section 8.1: a
 broadcast one it cannot answer it leaves alone) that it cannot answer from
 bytes of its own it answers from the index, `code:404` with `size:` and
 `m:try` naming holders, nearest and best connected first as far as it knows,
 the way a `cmd:history` miss names keepers. When it knows no holder at all,
-`m:try` names up to three other archivers instead (those that hand it records,
+`m:try` names up to three other archives instead (those that hand it records,
 then the always-on ones), never the asker; the asker asks each once, and the
-archiver never fetches on the asker's behalf. A `cmd:file` miss names the
+archive never fetches on the asker's behalf. A `cmd:file` miss names the
 same.
 
 **Fetching from many.** Where a link exists (Reticulum, the LAN) the bytes
@@ -6870,7 +6872,7 @@ verified on arrival, more of them from the holders that are nearer or
 faster, and serves the pieces it verified while it fetches the rest. The
 radio and the packet lane keep their own ways (sections 7.7.4, 7.7.6, 11.2.2).
 
-No archiver holds every file and none holds the whole index; each vouches
+No archive holds every file and none holds the whole index; each vouches
 only for the claims it checked, which is the tracker-and-seeders split of a
 BitTorrent swarm, done with signed claims instead of a central tracker.
 
@@ -6878,14 +6880,14 @@ BitTorrent swarm, done with signed claims instead of a central tracker.
 
 Most of what a community publishes is about a PLACE (`info`, `warning`, `event`,
 `status`, `blog`, and a town channel's undirected `message` traffic). A
-neighbourhood whose only archiver went dark loses its noticeboard, so two
-archivers placed near each other MAY keep each other's community publications
+neighbourhood whose only archive went dark loses its noticeboard, so two
+archives placed near each other MAY keep each other's community publications
 alive, within bounds:
 
 - **Nearby is declared, then measured.** Both carry `pos:`; each computes the
   distance. The reference threshold is 25 km, tuned to the terrain; the point is
   a shared audience, not a number.
-- **Opt-in.** Nothing obliges an archiver to mirror its neighbour.
+- **Opt-in.** Nothing obliges an archive to mirror its neighbour.
 - **Community kinds only.** The standing ask names them:
 
 ```
@@ -6904,10 +6906,10 @@ is section 12.7's business however it travels.
 
 ### 12.9.4 Gossip: who was heard where
 
-The exchanges above have a collective name: **gossip**. Archivers never sync
+The exchanges above have a collective name: **gossip**. Archives never sync
 content, that rule opened this section and stands. What they gossip is
 REACHABILITY: which callsign was heard, by which station, on which bearer, when.
-Each archiver keeps its own bounded table, built from what it overheard and what
+Each archive keeps its own bounded table, built from what it overheard and what
 peers passed on, and the network's answer to "where can X be reached" is the sum
 of many small tables rather than one central one. That is the load-bearing
 difference from APRS-IS, whose central servers hold the only copy of exactly
@@ -6923,7 +6925,7 @@ old facts would be a second schema to drift.
 | layer | holds | fed by | expires |
 |---|---|---|---|
 | **L1, declared** | the callsign's own `hold:` list, in its order | its own signed `t:mailbox` | its own `until:` |
-| **L2, visit history** | the last K distinct archivers that heard the callsign DIRECTLY on a short-range bearer; per entry: archiver, first heard, last heard | radio truth only (below) | **never**, the ring evicts the oldest distinct archiver. K is 100 for the reference station classes |
+| **L2, visit history** | the last K distinct archives that heard the callsign DIRECTLY on a short-range bearer; per entry: archive, first heard, last heard | radio truth only (below) | **never**, the ring evicts the oldest distinct archive. K is 100 for the reference station classes |
 | **L3, live sightings** | the freshest (gateway, bearer, time) claims, at most G per callsign (reference G = 8) | any verified sighting, internet included | a TTL (reference 24 hours) |
 
 L1 is the recipient's word and beats everything; L3 answers "deliver NOW"; L2
@@ -6938,7 +6940,7 @@ station that SIGNED the packet it came from; unsigned observations feed nothing
 beyond the local air view, and forged ones are dropped by the existing
 verification. Three walls:
 
-- **L2 admits radio truth only**: this archiver's own direct hearing, or a
+- **L2 admits radio truth only**: this archive's own direct hearing, or a
   verified observation whose `link:` names a short-range bearer. No packet that
   travelled only the internet writes the durable layer, so poisoning the visit
   map requires transmitting on the air somewhere, with a signed identity, inside
@@ -6957,43 +6959,43 @@ the visit history of ~2,500 callsigns, which is a town. Stations below that clas
 do not try; stations above it raise the cap.
 
 **Need-to-know, not replication.** A station keeps gossip in proportion to its
-duties. An ESP32 archiver keeps the L1 declarations that name it, its own
+duties. An ESP32 archive keeps the L1 declarations that name it, its own
 direct-heard rings, and L2/L3 rows only for callsigns it is currently holding
 mail for, a few kilobytes; everything else it resolves when a duty arrives, by
-asking a bigger archiver: `cmd:history only:X1BOA3 kind:observation` (section
+asking a bigger archive: `cmd:history only:X1BOA3 kind:observation` (section
 12.6) replays the signed sightings, which the asker verifies and caches into its
 L3. Bulk gossip is the history replay; it needs no new verb. (The XDIR census
 file is the bulk form for a station that can serve files; one that cannot omits
 the `file:` reference from its announcement and the ask-form carries the load.)
 
-**What an always-on archiver must be.** Scale is a setting (section 12.0), not a
-class, and `serve:archive` is the only word. But the archivers the network
+**What an always-on archive must be.** Scale is a setting (section 12.0), not a
+class, and `serve:archive` is the only word. But the archives the network
 actually leans on share qualities a pocket device cannot promise, and a station
 should not invite asks it cannot serve (section 30.2):
 
 | the quality | what it means in practice |
 |---|---|
-| **addressable** | reachable by a DIRECTED packet, not only broadcast; an archiver that cannot be asked cannot be leaned on (12.12.1) |
-| **deep** | a spool measured in RECORDS, not in leftover flash; a store holding only a busy day is a pocket archiver, honest as one |
+| **addressable** | reachable by a DIRECTED packet, not only broadcast; an archive that cannot be asked cannot be leaned on (12.12.1) |
+| **deep** | a spool measured in RECORDS, not in leftover flash; a store holding only a busy day is a pocket archive, honest as one |
 | **budgeted for it** | section 30.2's reference numbers raised as far as the machine allows, because six replays an hour is a pocket budget |
 | **concurrent** | more than one ask in flight, or the second asker of any minute is refused (below) |
 | **complete** | gossip kept for every callsign it learns of, without the need-to-know cap a small station applies |
 | **awake** | always on, so it heard what everyone else missed while they were asleep |
 
 None of this is a separate role: a station that can do some of these and not
-others is an ordinary archiver doing well, and `serve:archive` says so honestly.
+others is an ordinary archive doing well, and `serve:archive` says so honestly.
 On the internet, where stations whose neighbours are all remote are invisible to
-each other until one archiver they can all address holds the conversation
-(section 12.12.2), an always-on archiver is where public traffic is pushed and
+each other until one archive they can all address holds the conversation
+(section 12.12.2), an always-on archive is where public traffic is pushed and
 pulled. The same role runs on a satellite or beyond Earth; every hop is
 store-and-forward, which does not care how long the light takes. Humble stations
-ask such an archiver what their own gossip does not know, the way section 9.12.1
+ask such an archive what their own gossip does not know, the way section 9.12.1
 already falls back to `serve:archive`.
 
 **Concurrent, without spending anybody's radio.** One replay at a time is right
 on a shared radio: airtime is the scarce thing (section 30), and two replays
 interleaved on one channel serve nobody sooner. It is wrong everywhere else. An
-always-on archiver is asked by hundreds of stations across the internet, each
+always-on archive is asked by hundreds of stations across the internet, each
 of them on a directed lane (12.12.1) that spends no shared airtime, and making
 every one of them queue behind a twelve-packet radio page turns the pillar of
 the network into its bottleneck: each asker is refused `code:429 m:busy`, backs
@@ -7001,7 +7003,7 @@ off, and a fresh station waits a quarter of an hour to learn a name. So:
 
 - **The broadcast bearers carry one replay at a time**, as before.
 - **Further askers are answered at the same time on directed lanes alone**,
-  each its own page and its own pacing, whenever the archiver has a path to the
+  each its own page and its own pacing, whenever the archive has a path to the
   asker that is not shared airtime: a directed message (12.12.1) or an open
   socket (13.0.2). Leaving such a page off the radio is section 12.0's "an
   expensive bearer MAY hold back a page it already sent somewhere faster".
@@ -7014,16 +7016,16 @@ off, and a fresh station waits a quarter of an hour to learn a name. So:
   (reference 2): 12.10.2's "one unanswered ask" is a duty on the asker, and a
   responder that cancels one question to answer the next starves both.
 
-Reference numbers: an always-on archiver answers 16 askers at once on directed
-lanes; an ordinary archiver MAY answer only one, as a pocket device does.
+Reference numbers: an always-on archive answers 16 askers at once on directed
+lanes; an ordinary archive MAY answer only one, as a pocket device does.
 Budgets (section 30.2) apply to every one of them unchanged: concurrency says
 how many are served at once, never how often one may ask.
 
 ### 12.9.5 Who is cared for by whom
 
-An archiver's load is the set of stations whose `t:mailbox` names it, and that
+An archive's load is the set of stations whose `t:mailbox` names it, and that
 set is already gossip: L1 of 12.9.4 is fed by exactly those declarations.
-Archivers exchange them as they exchange sightings, with 12.9.3's standing
+Archives exchange them as they exchange sightings, with 12.9.3's standing
 catch-up carrying `kind:mailbox`:
 
 ```
@@ -7031,9 +7033,9 @@ t:command f:X3ARC1 d:X3ARC2 ts:2026-11-06_10:00:00 cmd:history kind:mailbox sinc
 ```
 
 166 bytes. The peer replays the ORIGINAL declarations, each verifying on the
-declaring station's signature, so an archiver learns who is cared for by whom
+declaring station's signature, so an archive learns who is cared for by whom
 without taking anybody's word for it except the station concerned. What the
-exchange gives each archiver:
+exchange gives each archive:
 
 - **its own load**: the number of current declarations naming it, which is what
   sets its `room:` (13.0.2);
@@ -7041,9 +7043,9 @@ exchange gives each archiver:
   fallback to `serve:archive`) can be pointed at one with room;
 - **the routing of 12.8.1**, which already consults declarations in `hold:`
   order, now across the federation rather than only from the declarations this
-  archiver happened to overhear.
+  archive happened to overhear.
 
-Nothing here moves mail between archivers: the rule that opened section 12.9
+Nothing here moves mail between archives: the rule that opened section 12.9
 stands. A declaration is a fact about a station's preference; where the mail
 is held follows from it, one deposit per holder named, made by the sender
 (12.7).
@@ -7053,7 +7055,7 @@ is held follows from it, one deposit per holder named, made by the sender
 A person searching types a name: "book club", "Ana", "hill mast". The answer
 must include people, stations and groups this device never heard, or Search is
 a list of the room the device happens to be standing in. The answer is
-assembled from what archivers hold, by the mechanism 12.9.4 already names:
+assembled from what archives hold, by the mechanism 12.9.4 already names:
 **bulk gossip is the history replay.** Nothing is added to the wire.
 
 **What a name is.** Every station, person and group announces itself with a
@@ -7064,15 +7066,15 @@ beside the callsign it came with, and two stations calling themselves "Ana"
 are two rows.
 
 **The names table.** A station keeps, for every callsign whose identity it has
-VERIFIED, heard on the air or replayed by an archiver, one row: the callsign,
+VERIFIED, heard on the air or replayed by an archive, one row: the callsign,
 the newest `nick:` (a `-` clears it, section 6.3.2) and when it was announced.
 An unverifiable identity feeds nothing (12.9.4's rule). Search reads this
 table by any part of the callsign or the name, and sorts the rows by what the
 callsign is (section 3): `X1` a person, `X5` a group, anything else that can
 be talked to a station.
 
-**Filling it from the archivers.** A station asks the archivers it chose, and
-the always-on archivers it knows (12.9.4), for every identity they hold:
+**Filling it from the archives.** A station asks the archives it chose, and
+the always-on archives it knows (12.9.4), for every identity they hold:
 
 ```
 t:command f:X1QZ3N d:X3ARC1 ts:2026-11-17_09:00:00 cmd:history kind:identity since:2025-11-17_09:00:00 sig:<60 characters>
@@ -7080,41 +7082,41 @@ t:command f:X1QZ3N d:X3ARC1 ts:2026-11-17_09:00:00 cmd:history kind:identity sin
 
 167 bytes, the 12.10.1 poll with a `kind:` and a longer window.
 
-- **Per archiver, its own mark**, persisted, advanced exactly as 12.10.1 step 3
+- **Per archive, its own mark**, persisted, advanced exactly as 12.10.1 step 3
   says (`code:200` or `code:404` advance it, `code:206` continues, `code:429`
   and silence do not).
 - **The first ask reaches back a year** (reference), not 12.10.1's week. An
   identity is announced on a change and about once a day, so a week-bounded
   ask misses every group that has been quiet for eight days; and an identity is
   one small record per callsign, so a year of them is a bounded fetch. This is
-  one of the deliberate fetches 12.10.1 step 4 allows, run once per archiver;
+  one of the deliberate fetches 12.10.1 step 4 allows, run once per archive;
   after it the mark keeps the asks small.
 - **Then on a period** (reference 30 minutes), **and at once when somebody
-  searches**, bounded so that typing a name pokes the archivers at most once a
+  searches**, bounded so that typing a name pokes the archives at most once a
   minute. An ask that went unanswered is retried on the followed cadence, not
   the period: silence is a fact about the path (12.10.2).
-- **A page is continued from what the archiver replayed**, the oldest `ts:` of
+- **A page is continued from what the archive replayed**, the oldest `ts:` of
   the records that answered it (section 11.2.1), and from nothing else: an
   identity heard meanwhile from another station, or carrying `via:`, or with a
   `ts:` outside the window asked, is not part of the answer, and counting it
   moves `until:` to a window that holds nothing and ends the fetch early.
 
 **What a responder owes it.** An untargeted `kind:identity` answer includes
-every identity the archiver holds, groups' included. The one thing held back
+every identity the archive holds, groups' included. The one thing held back
 is a room the station itself hosts and has not shared with the asker (section
 10.10); a group the station merely carries is not its secret to keep.
 
 **From a name to the rest.** A name found is a callsign, and the callsign is
 the key to everything else, through the same federation:
 
-- **what they said**: `cmd:history only:<callsign>` (12.6) to the archiver that
+- **what they said**: `cmd:history only:<callsign>` (12.6) to the archive that
   answered for it, then to the keepers the directory names (12.9), following a
   `code:404 m:try` one hop;
 - **where they can be reached**: gossip, 12.9.4's layers;
 - **what files they offer**: provider records, 12.9.2.
 
-**Not done.** There is no query by name on the wire: an archiver is asked for
-records, never asked to search on the wire (an archiver that offers to search
+**Not done.** There is no query by name on the wire: an archive is asked for
+records, never asked to search on the wire (an archive that offers to search
 the descriptions of files it indexes does so on its own interface over a
 link, 10.11, never in a packet), so the query surface stays the fields packets
 already carry (12.6) and a station's interests are not disclosed keystroke by
@@ -7127,29 +7129,29 @@ A person looking for somewhere to talk wants the busy groups first, and the
 groups worth finding are mostly ones their device never heard. 12.9.6 gives
 the names; this section gives the numbers, so a client can rank public groups
 by how active they are, how many belong, and how fast they grow. Every number
-comes from archivers, because only they hold enough of the traffic, and the
-numbers are built so that what several archivers report can be put together
+comes from archives, because only they hold enough of the traffic, and the
+numbers are built so that what several archives report can be put together
 without counting anything twice and without any of them knowing the date.
 
 **Which groups.** Public ones only: an open group (section 7.3), and a closed
-group whose newest post the archiver holds is in the clear (section 10.7.1).
+group whose newest post the archive holds is in the clear (section 10.7.1).
 A closed group whose newest post is sealed is private and is never listed,
-and one the archiver has no post of yet is not listed, because nothing says
-which it is. An archiver lists only the groups it keeps (section 10.9.1).
+and one the archive has no post of yet is not listed, because nothing says
+which it is. An archive lists only the groups it keeps (section 10.9.1).
 
 **Weeks, not dates.** A post is counted in the week its own `ts:` falls in:
 the number of whole weeks (604 800 seconds) since 1970-01-01T00:00:00Z, so
-`2026-11-19` is week 2968. The archiver never needs to know today's date,
+`2026-11-19` is week 2968. The archive never needs to know today's date,
 which a station without a clock does not: it keeps, for each group, the four
 newest weeks it has counted and drops an older one when a fifth begins. An
-archiver that does keep time also refuses a post dated more than ten minutes
+archive that does keep time also refuses a post dated more than ten minutes
 ahead of it. The reader, which has a clock, decides which weeks are "this
 week" and "last week", and ignores weeks after its own.
 
 **What is counted, per group and per week**, each as a sketch (below):
 
 - `p`, posts: the identifier (section 5) of every `t:message` to the group
-  the archiver admitted. For a closed group, only a member's post at its
+  the archive admitted. For a closed group, only a member's post at its
   `ts:` (section 10.4) in a stretch the group took posts (section 10.4.2).
 - `s`, posters: the callsign (without its `-SSID`) of each of those posts'
   authors. One person posting a thousand times is one poster, which is what
@@ -7173,7 +7175,7 @@ registers are all zero is left out.
 
 Two sketches of the same kind combine by keeping, register by register, the
 larger value; the result is the sketch of everything either saw, so a post
-two archivers both hold counts once. The estimate is
+two archives both hold counts once. The estimate is
 `0.709 × 64² / Σ 2^-r` over the registers `r`; when that is at most 160 and
 some registers are zero, it is `64 × ln(64 / zeros)` instead. A client shows
 it as approximate.
@@ -7194,24 +7196,24 @@ is a week: its number, then `p`, `s` and `j` each followed by its 64
 characters, each left out when empty. A line that does not parse is skipped.
 At about 400 bytes per busy group, a thousand public groups are some 400 kB.
 
-**Where it is named.** On a line of the archiver's directory (section 12.9),
+**Where it is named.** On a line of the archive's directory (section 12.9),
 `XGRP1 file:<ref>.xgrp`, written directly after the directory's magic line,
 which an older reader skips like any line it cannot read. So a station finds the index exactly where it already finds the
 directory, and an unchanged index leaves the directory's hash unchanged. An
-archiver rebuilds the index at most every thirty minutes, and only names a
+archive rebuilds the index at most every thirty minutes, and only names a
 new one when something in it changed.
 
-**Putting several archivers together.** A reader fetches the index of each
-archiver it chose (section 12.3) and of the always-on ones it knows, and:
+**Putting several archives together.** A reader fetches the index of each
+archive it chose (section 12.3) and of the always-on ones it knows, and:
 
 - for **members**, keeps the line whose newest act is the newest, and on a
   tie the larger count: members are computed from signed acts, so two
-  archivers that hold the same acts agree, and the one that saw the latest
+  archives that hold the same acts agree, and the one that saw the latest
   change is the most complete;
 - for **posts, posters and joins**, combines the sketches of the same group,
   week and kind, as above.
 
-Never an average and never a sum: archivers each hold part of a group's
+Never an average and never a sum: archives each hold part of a group's
 traffic and their parts overlap, and only the combined sketch says how much
 there is in all.
 
@@ -7220,7 +7222,7 @@ ties broken by posters; by members; and by joins in the last four weeks. An
 open group has no members and no joins, so it is ranked by activity only.
 
 **What this is not.** A count is a claim, priced like a directory line: an
-archiver can inflate the groups it lists, and a reader that chose it is the
+archive can inflate the groups it lists, and a reader that chose it is the
 one who trusts it (section 12.3). A group's admin can grow its own roster
 with callsigns that cost nothing; posters and joins are reported beside
 members so that a crowd of silent names is visible as one. Nothing is added
@@ -7228,22 +7230,22 @@ to the wire.
 
 ### 12.9.8 The Global room is one conversation: handing on
 
-Section 12.12.2 makes the archiver the meeting place of public traffic:
-stations push what they publish to the archivers they chose and pull the rest
-from them. Between two archivers that pull is the catch-up of section 12.10.1,
+Section 12.12.2 makes the archive the meeting place of public traffic:
+stations push what they publish to the archives they chose and pull the rest
+from them. Between two archives that pull is the catch-up of section 12.10.1,
 and between two always-on machines it settles at ten minutes. Measured on
 three server stations joined only by Reticulum (2026-11-27): a message said in
 the Global room at one was read at the next up to ten minutes later; where a
-person's mailbox is was not known at the other archivers for as long, so mail
+person's mailbox is was not known at the other archives for as long, so mail
 written to her at one of them was deposited with the wrong station; and a
-moderator's removal (section 10.10.3) stood at one archiver and not at the
+moderator's removal (section 10.10.3) stood at one archive and not at the
 next.
 
-So an always-on public archiver **hands on what it takes first-hand**. A
-packet is first-hand when it came from a visitor of the archiver's own page,
+So an always-on public archive **hands on what it takes first-hand**. A
+packet is first-hand when it came from a visitor of the archive's own page,
 from its own radio, from a station that deposits with it (section 12.3), or
-is the archiver's own. It hands a copy, at once, on a directed lane, to the
-other always-on archivers it knows.
+is the archive's own. It hands a copy, at once, on a directed lane, to the
+other always-on archives it knows.
 
 **What is handed on.** Publications, a packet with no `d:`, whose `scope:`
 reaches the whole network (section 9.11: `global`, a country list, or none),
@@ -7253,58 +7255,58 @@ of these types:
 |---|---|
 | `message`, `reaction` | the Global room's talk |
 | `moderate` with no `d:` | a removal in the public rooms (section 10.10.3) |
-| `mailbox` | who chose which archiver (section 12.9.5), so mail is routed right the first time |
-| `identity` | the key that lets the next archiver check everything else its author says; at most one per author and kind an hour: the key binding is one kind, each `idtype:` of section 6.3.3 another (a device's `idtype:reticulum` is how a station behind another hub is reached) |
-| `file` with no `off:` and no `b:` | which archiver holds which file (section 12.9.2) |
+| `mailbox` | who chose which archive (section 12.9.5), so mail is routed right the first time |
+| `identity` | the key that lets the next archive check everything else its author says; at most one per author and kind an hour: the key binding is one kind, each `idtype:` of section 6.3.3 another (a device's `idtype:reticulum` is how a station behind another hub is reached) |
+| `file` with no `off:` and no `b:` | which archive holds which file (section 12.9.2) |
 
 **What is never handed on.** Anything said with `scope:regional` or
-`scope:local`: the Regional and Local rooms belong to the archiver they were
-said at and to the stations in its range, and no archiver serves them out of
+`scope:local`: the Regional and Local rooms belong to the archive they were
+said at and to the stations in its range, and no archive serves them out of
 range either, on any door (section 9.11). And mail: a packet with `d:` moves
 under custody (sections 12.7, 12.8), toward its recipient and nowhere else.
 
-**It is passed along, and it cannot loop or flood.** Archivers do not all
+**It is passed along, and it cannot loop or flood.** Archives do not all
 know each other: a hub passes few of its clients' announces (section 12.12.1),
-so two archivers that both reach a third may never have heard of one another.
-Measured with the same three stations joined through a real public archiver
+so two archives that both reach a third may never have heard of one another.
+Measured with the same three stations joined through a real public archive
 (2026-11-27): each reached it, neither reached the other, and what one handed
-on stopped there. So an archiver that is handed a publication hands it on in
+on stopped there. So an archive that is handed a publication hands it on in
 turn, under these bounds:
 
-- the copy carries each archiver's callsign in `via:` (outside the signature
+- the copy carries each archive's callsign in `via:` (outside the signature
   and the identifier, section 4.9), and is never handed to a station already
   in it, nor on by a station that finds itself there;
-- each archiver hands a packet on **once**, remembered by its identifier,
+- each archive hands a packet on **once**, remembered by its identifier,
   however many peers hand it the same packet;
 - the hop budget every relay keeps applies (section 9.1: three hops, nine
   for a call for help or a warning);
 - only a packet whose `ts:` is within ten minutes is handed on (a replayed
   month is history, and history is asked for);
-- only a packet whose signature the archiver checked is, since handing on
-  unchecked packets would make every archiver an amplifier for whoever can
+- only a packet whose signature the archive checked is, since handing on
+  unchecked packets would make every archive an amplifier for whoever can
   reach one of them.
 
-A publication therefore costs at most one hand-on per archiver per peer, and
-ends when every archiver within three hops has seen it once.
+A publication therefore costs at most one hand-on per archive per peer, and
+ends when every archive within three hops has seen it once.
 
 **Who is handed to.** At most 16 stations a packet (reference), in this
-order: the archivers the operator named; the stations that have themselves
-handed this archiver something (they run the same rule, and this is how two
-archivers that never heard each other's announce come to exchange directly);
+order: the archives the operator named; the stations that have themselves
+handed this archive something (they run the same rule, and this is how two
+archives that never heard each other's announce come to exchange directly);
 the stations that look always on (section 12.9.4); then other stations
 announcing the archive role.
 
 **This is not an import.** Section 12.9's three conditions are kept in
 substance. Every record is an original verifying on its author's key, and
-every record passes the receiving archiver's own admission: its policy, its
+every record passes the receiving archive's own admission: its policy, its
 quotas, its scope rules, its moderators' removals. What changes is who starts
-the exchange: for these few types and this one conversation, the archiver that
-has the news speaks first. An archiver that does not want the Global room
+the exchange: for these few types and this one conversation, the archive that
+has the news speaks first. An archive that does not want the Global room
 turns off following the rooms, and the copies it is handed are not kept.
 
 **The pull stays, as the repair.** A hand-on is one unacknowledged packet
-(section 12.12.2's directed lane); an archiver that was unreachable when it
-left gets the same records on its next catch-up, which between archivers asks
+(section 12.12.2's directed lane); an archive that was unreachable when it
+left gets the same records on its next catch-up, which between archives asks
 for `kind:message,moderate,mailbox,file`.
 
 **Being told about a packet is not hearing its author.** A station that takes
@@ -7322,7 +7324,7 @@ keep the two apart:
   12.8.1), a `cmd:history` replay (section 11.2.1), a copy kept and aired
   again later. Its own packets leave as they are. Marking only some lanes is not
   enough: measured, a visitor's words deposited unmarked put her in reach of
-  the archiver they were left with, and mail failed in every direction while
+  the archive they were left with, and mail failed in every direction while
   everything else crossed.
 - **A packet carrying `via:`, or one whose `ts:` is more than ten minutes
   old, puts nobody in reach.** What its author says it does (`serve:`,
@@ -7336,11 +7338,11 @@ keep the two apart:
 - **On a LAN, an address speaks for the stations whose own beacons it sends.**
   A packet from an address is first-hand for its author only when that
   address has aired the author's own unrelayed beacon. An address heard airing
-  the beacons of many callsigns is an archiver replaying them, and speaks
+  the beacons of many callsigns is an archive replaying them, and speaks
   first-hand only for its own station (`X3`).
 - **On a text connection (section 13.0.2), a relayed line registers nobody.**
   A signed line puts its author on the socket only when it carries no
-  `via:`. An archiver's socket carries that archiver; the people whose
+  `via:`. An archive's socket carries that archive; the people whose
   packets it relays are not on it.
 
 **A lane with a route, or none.** A hand-on, and any wire one station hands
@@ -7349,13 +7351,13 @@ connection between the two, whichever end opened it; then an addressed
 packet on the shared transport, when a route to the station is held. An
 address with no route is not a lane: the transport takes the wire and keeps
 it, the sender counts it as sent, and the station never sees it (measured:
-most of what one archiver handed on went to addresses nothing had a route
+most of what one archive handed on went to addresses nothing had a route
 to). So a peer with no lane is passed over and does not take one of the
-places, with one exception: a station that has itself handed this archiver
+places, with one exception: a station that has itself handed this archive
 something is alive, and its copy is left with the transport to go when the
-route comes, because routes between two archivers behind a hub come and go.
+route comes, because routes between two archives behind a hub come and go.
 
-**A record that arrives before the key that checks it waits.** The archiver
+**A record that arrives before the key that checks it waits.** The archive
 that wrote a file record or relayed a mailbox declaration may never have
 announced to the one receiving it. Such a packet, when no key is held for its
 author, is kept for a short while (reference: two minutes, at most 64
@@ -7367,18 +7369,18 @@ that IS held is forged and is not kept.
 **Mail follows the same lanes, and is tried again.** Held mail moved toward
 its recipient's holder (section 12.8.1) is remembered as sent to a gateway
 only when it left. With no lane to the holder, the holder of the mail hands
-it to an archiver it chose and can reach, to carry (section 12.12 step 1),
+it to an archive it chose and can reach, to carry (section 12.12 step 1),
 and tries the holder again each minute while the mail is held. An attempt
 remembered whether or not it left is an attempt made once: measured, mail for
-a person at another archiver stayed where it was written.
+a person at another archive stayed where it was written.
 
-### 12.10 Two archivers meet
+### 12.10 Two archives meet
 
 A station that was away has a hole in its archive as wide as its absence, and the
 tool that fills it exists: `cmd:history` (section 11.2). This section adds only
-WHEN to use it on the archiver's own behalf.
+WHEN to use it on the archive's own behalf.
 
-**On sighting**, an archiver that hears `serve:archive` from a station back in
+**On sighting**, an archive that hears `serve:archive` from a station back in
 radio range, or just powered on, asks for the window it missed:
 
 ```
@@ -7407,7 +7409,7 @@ sleeps in a pocket, wakes on a desk, and has no idea which was an absence worth
 naming. So it keeps a WATERMARK and polls.
 
 The watermark is a persisted timestamp PER ARCHIVER: the end of the last window
-that archiver answered for. Not one shared mark, since an archiver holding
+that archive answered for. Not one shared mark, since an archive holding
 nothing answers `code:404`, which advances its mark, so a shared one would let an
 empty peer narrow the window on a full one standing beside it. The poll is the
 same ask as any meeting:
@@ -7416,9 +7418,9 @@ same ask as any meeting:
 165  t:command f:X1QZ3N d:X3ARC1 ts:2026-08-20_09:30:00 scope:local cmd:history since:2026-08-20_09:20:00 sig:<60 characters>
 ```
 
-`since:` is the watermark. `scope:local` is for an archiver heard nearby, as
+`since:` is the watermark. `scope:local` is for an archive heard nearby, as
 this one is: it keeps the ask on the short-range bearers. The same ask to an
-archiver the device chose, or to an always-on one, is written WITHOUT
+archive the device chose, or to an always-on one, is written WITHOUT
 `scope:local` (step 1, and section 12.12.2), or it would never leave the room.
 The cycle:
 
@@ -7426,7 +7428,7 @@ The cycle:
    heard DIRECTLY (no `via:`) within the beacon-staleness window, all of them:
    one announcing `serve:archive` holds more, but every device serves the rooms
    it keeps (section 12), so a phone beside it is worth the ask; to them it
-   adds the archivers it CHOSE and the always-on archivers it knows, wherever
+   adds the archives it CHOSE and the always-on archives it knows, wherever
    they are, asked without `scope:local`
    (12.12.2). The heard ones are the neighbourhood; the chosen ones are the
    network, and a device with no radio neighbour at all needs them most.
@@ -7439,55 +7441,55 @@ The cycle:
    fresh install has no watermark, asks for nothing, sets it to now and starts
    keeping, so far as the POLL is concerned; what it arrives with comes from
    the deliberate fetches of step 4.
-3. THAT archiver's watermark advances to the ask's `ts:` on `code:200` or
+3. THAT archive's watermark advances to the ask's `ts:` on `code:200` or
    `code:404` (nothing held is an answer). It does NOT advance on `code:429`, on
    silence, or on `code:206`, which closes a page rather than the window (section
    11.2.1).
-3a. An archiver's `count:` (section 13.0.1) MAY bring the next ask forward (the
+3a. An archive's `count:` (section 13.0.1) MAY bring the next ask forward (the
    number moved), but MUST NOT postpone one indefinitely: the period in step 1 is
    a backstop always armed, because a `count:` can be absent or stale, and a
    device that lets a frozen number silence its poller stops fetching while
    looking healthy.
 4. A single ask is bounded to seven days; a device away longer asks for the last
    week, and anything older is fetched deliberately, not by a background poll.
-   A deliberate fetch is one that runs once per archiver and per purpose,
+   A deliberate fetch is one that runs once per archive and per purpose,
    keeps its own mark, and is bounded in records as well as in time. Two are
    standard, so that a new device opens on a network rather than on a blank
    page:
    - **the first-run backfill**: on a device whose archive holds no
      conversation, the public conversation of the last month (reference 30
-     days, at most 1000 messages), from one archiver at a time;
+     days, at most 1000 messages), from one archive at a time;
    - **the names fetch** of 12.9.6: every identity of the last year,
      because identities are small and announced rarely.
 
    A person opening one station's history, one group's or one callsign's
-   (12.6) is a deliberate fetch too, with no bound but the archiver's budget.
+   (12.6) is a deliberate fetch too, with no bound but the archive's budget.
 
    The poll comes first: where a device keeps one ask outstanding at a time,
    a due poll ask is sent before a deliberate fetch, or a long fetch of names
-   from many archivers holds the slot on every period and the conversation is
+   from many archives holds the slot on every period and the conversation is
    asked of nobody.
 
 Ten minutes is not arbitrary: section 30's reference budget answers a known
 caller six times an hour. A faster device steals its own budget; a slower one
 merely learns the news later. Section 12.10.2 is what a station does with this
-once it can see which of its archivers are busy and which have been silent since
+once it can see which of its archives are busy and which have been silent since
 spring.
 
-A pocket device that holds a `dial:` for an archiver (13.0.2) runs the same
+A pocket device that holds a `dial:` for an archive (13.0.2) runs the same
 cycle over that socket, where the ask costs no shared-transport metering and
-where an open socket makes the archiver deliver without being asked; the
+where an open socket makes the archive deliver without being asked; the
 period above is then its backstop, armed for the connection that dropped.
 
 ### 12.10.2 The poll adapts to what it finds
 
-One clock for every archiver is the right default and the wrong steady state: a
+One clock for every archive is the right default and the wrong steady state: a
 room silent since spring costs the same metered replay as a live one, and the
-archiver pays for both. A station SHOULD keep a SEPARATE interval per archiver
-and move it by what that archiver answers, measured free from the answers already
+archive pays for both. A station SHOULD keep a SEPARATE interval per archive
+and move it by what that archive answers, measured free from the answers already
 coming back:
 
-| the archiver answered | the interval |
+| the archive answered | the interval |
 |---|---|
 | a page with records we did not have | halve it, it is talking |
 | `code:206`, more held than served | ask the continuation IMMEDIATELY |
@@ -7495,7 +7497,7 @@ coming back:
 | `code:429` | double it, and never faster than once a minute afterwards |
 | silence | leave it; silence is evidence about the path, not the room |
 
-**The ceiling is how long that archiver has been quiet**, counted from the last
+**The ceiling is how long that archive has been quiet**, counted from the last
 time it gave this station something new:
 
 | silent for | asked at most every |
@@ -7508,18 +7510,18 @@ time it gave this station something new:
 Section 30.2's reference budget answers a known caller six times an hour, which
 is why 12.10.1's period is ten minutes:
 
-- An ordinary archiver is never asked faster than that period. A station that
-  polls faster does not get more news; it spends that archiver's cross-caller
+- An ordinary archive is never asked faster than that period. A station that
+  polls faster does not get more news; it spends that archive's cross-caller
   allowance and starves its own neighbours.
-- An **always-on archiver** (section 12.9.4) may be asked far faster, reference
+- An **always-on archive** (section 12.9.4) may be asked far faster, reference
   floor **15 seconds**, not for budget reasons but because a page takes on the
   order of fifteen seconds to air, and the same asker's next ask arriving while
   the previous answer is still sending replaces it (12.9.4). A station
-  MUST NOT have more than one unanswered ask outstanding to the same archiver.
+  MUST NOT have more than one unanswered ask outstanding to the same archive.
 - A station's own other devices (section 3.1) are not metered by the responder
   and may be asked at the same fast floor.
 
-**`code:429` is the archiver's authority over the caller's cadence**, the one
+**`code:429` is the archive's authority over the caller's cadence**, the one
 answer that must always slow a station down. Treating it as silence, asking again
 on the same schedule, being refused again, is a loop that never advances a
 watermark and looks from outside like a quiet network.
@@ -7531,7 +7533,7 @@ somebody else's budget to no end.
 
 **Spread the herd.** A station SHOULD jitter each interval by a small fraction (a
 tenth is enough), or many devices on the same nominal period arrive together and
-the load an archiver feels is the peak, not the average.
+the load an archive feels is the peak, not the average.
 
 Two properties make all of this safe to get wrong: a replayed packet deduplicates
 on its section 5 identifier, so an interval too short costs airtime and never
@@ -7540,7 +7542,7 @@ news and never loses it.
 
 ### 12.11 When the store is full
 
-An archiver's capacity is whatever its operator gave it, and when it is full
+An archive's capacity is whatever its operator gave it, and when it is full
 something must go. Section 30.3 stands: retention belongs to the station. What
 follows is the DEFAULT the reference stations ship, because a default chosen
 badly deletes somebody's mail to keep a stranger's chatter. Decided by class
@@ -7552,29 +7554,29 @@ Discarded first, kept longest last:
 1. **The spool**, ordinary heard traffic: the bulkiest class and the cheapest to
    lose, since any peer's spool overlaps it and section 12.10 refills holes.
 2. **Custody mail**, store-and-forward held for stations that did NOT name this
-   archiver (section 9.3): losing it costs a delivery somebody else may still
+   archive (section 9.3): losing it costs a delivery somebody else may still
    make.
-3. **Declared mail**, for callsigns whose `t:mailbox hold:` names THIS archiver
+3. **Declared mail**, for callsigns whose `t:mailbox hold:` names THIS archive
    (section 9.12): those recipients chose this station deliberately and check it
-   first, so it is the last thing an archiver may drop, and inside its `until:`
+   first, so it is the last thing an archive may drop, and inside its `until:`
    it should never be.
 
 The classes read straight off the packets: `d:` plus a `hold:` naming this
 station is class 3, `d:` without one is class 2, everything else class 1. An
-archiver that cannot take new mail without touching class 3 refuses out loud
+archive that cannot take new mail without touching class 3 refuses out loud
 instead, `code:429` and, when it can, `m:try` naming a peer with room (section
 30.3).
 
 ### 12.11.1 When the FILE store is full
 
-An archiver that hosts content-addressed files (section 12.9.2, `serve:files`,
+An archive that hosts content-addressed files (section 12.9.2, `serve:files`,
 `cmd:put`) keeps a SECOND store, the bytes behind `file:` references, with its
 own budget and its own eviction. A quota policy that mentions only the packet
 spool has skipped the store where the bytes actually are: a picture is
 kilobytes to megabytes, a packet is at most 250. The order mirrors section
 12.11's classes, read off how the bytes came to be held. None of them is
 "a collection somebody shares": its files stay with the people who hold
-them (12.9.2), and an archiver indexes them without keeping them.
+them (12.9.2), and an archive indexes them without keeping them.
 
 1. **Cached bytes** a station fetched for its own reading and re-seeds as a
    convenience: the cheapest to lose, because the reference that names them is
@@ -7601,17 +7603,17 @@ the next holder the index names, the same `m:try` list a miss already carries.
 
 ### 12.12 Reaching a callsign from anywhere
 
-Everything above composes into one sentence: **a message handed to any archiver,
+Everything above composes into one sentence: **a message handed to any archive,
 from anywhere, reaches the callsign it names, wherever that callsign last touched
 a radio.** In the order a message meets them:
 
 1. **Deposit.** A sender (a phone on another continent, a server script, a
-   station three bearers away) hands `t:message d:X1BOA3` to any archiver it can
-   reach (sections 12.3, 12.7). The archiver holds it: already mail, already
+   station three bearers away) hands `t:message d:X1BOA3` to any archive it can
+   reach (sections 12.3, 12.7). The archive holds it: already mail, already
    bounded by `until:`, already released by receipt.
 2. **Consult.** The holder consults its gossip for X1BOA3 (section 12.9.4): the
    recipient's declaration first, the freshest live sighting second, the visit
-   history third. A holder with nothing asks an always-on archiver.
+   history third. A holder with nothing asks an always-on archive.
 3. **Forward.** The held wire moves as custody toward the declared mailbox and
    every gateway with a fresh sighting (section 12.8.1), signed by its author,
    `via:` growing, loop-checked, once per holder and gateway. It can cross the
@@ -7622,9 +7624,9 @@ a radio.** In the order a message meets them:
    moment it does (section 12.8.1), and the receipt (section 9.7) walks back
    through every holder and clears them all.
 
-Against APRS-IS: an igate here is any archiver with a radio, and unlike an igate
+Against APRS-IS: an igate here is any archive with a radio, and unlike an igate
 it holds mail rather than forwarding into the void; the central servers are
-replaced by gossip among archivers, with always-on archivers as optional deep
+replaced by gossip among archives, with always-on archives as optional deep
 memory but no single table anyone must trust or fund. Last-heard routing is
 APRS-IS's proven idea done with signed claims instead of trusted servers. And
 absence, which loses an APRS message, merely delays an XPRS one, since every hop
@@ -7647,13 +7649,13 @@ transport does not work.
 
 **The two guaranteed lanes**: (1) an identity announcement, the transport's own
 currency, since without paths nothing routes; (2) a message directed at a named
-destination the transport has a path to. Everything an archiver needs to say
+destination the transport has a path to. Everything an archive needs to say
 across the internet MUST be expressible as one of these, and every rule below is
 that applied to one exchange:
 
 - **Asks are directed messages.** A station resolving a callsign across the
   internet (the section 12.9.4 miss) sends `cmd:history kind:identity,observation
-  only:X1BOA3` with `d:` naming a chosen always-on archiver, not a broadcast
+  only:X1BOA3` with `d:` naming a chosen always-on archive, not a broadcast
   question a filtered hop drops. `kind:` lists `identity` first deliberately: the
   observations that answer verify against keys the asker may never have met, so
   the identities carrying those keys must land first.
@@ -7676,15 +7678,15 @@ that applied to one exchange:
 - **No gateway resolved is not a dead end: deposit.** A holder whose gossip names
   no gateway for X MUST NOT broadcast the mail into a filtered transport. It
   fires the miss-path ask and MAY deposit the held wire as custody with an
-  always-on archiver (section 12.12 step 1, one hop up), whose gossip is the
+  always-on archive (section 12.12 step 1, one hop up), whose gossip is the
   deepest available; a deposit is a directed message that crosses, `via:` grows,
   the loop check applies.
 - **A sender is its own first holder.** A station sending `t:message d:X` parks
   its own signed wire for custody at the moment of sending, exactly as it would a
   stranger's: an airing is an ATTEMPT, and the obligation ends at a verified
   receipt (section 9.7.1). This is what starts the chain.
-- **An always-on archiver keeps the chatter.** Signed observations are the wires
-  a bulk-gossip replay serves; an always-on archiver that discards presence
+- **An always-on archive keeps the chatter.** Signed observations are the wires
+  a bulk-gossip replay serves; an always-on archive that discards presence
   records answers every `kind:observation` ask with an empty page, since gossip
   stores conclusions and a replay may only re-air originals (sections 12.1,
   12.2). `serve:archive` therefore implies retaining observation and identity
@@ -7752,11 +7754,11 @@ constrained: a transport one operator controls end to end (a private hub, a LAN,
 a point-to-point link) carries whatever its operator pleases, and the broadcast
 forms elsewhere remain correct there.
 
-### 12.12.2 Public traffic across the internet: the archiver is the meeting place
+### 12.12.2 Public traffic across the internet: the archive is the meeting place
 
 Section 12.12 routes mail to ONE callsign. This is the other half: **public
 traffic, the broadcast addressed to everybody, does not cross the internet by
-being broadcast.** It crosses because archivers hold it and others ask them for
+being broadcast.** It crosses because archives hold it and others ask them for
 it.
 
 The failure is quiet and every part of it reports success: two stations on
@@ -7764,32 +7766,32 @@ different networks hear each other's announcements all day, each publishes a
 `t:message` with no `d:`, the local bearers report `sent`, and neither ever sees
 a word the other said. Why: a broadcast is an announcement, and shared transports
 do not cross-forward announcements between their clients (section 12.12.1). The
-answer is the archiver, as both destination and source:
+answer is the archive, as both destination and source:
 
-- **Push what you publish to the archivers you chose.** Section 12.3 says a
-  station pushes to the archivers its operator chose, 12.4 says when. Across the
-  internet that push MUST be an addressed copy per chosen archiver (one directed
+- **Push what you publish to the archives you chose.** Section 12.3 says a
+  station pushes to the archives its operator chose, 12.4 says when. Across the
+  internet that push MUST be an addressed copy per chosen archive (one directed
   message each), not a reliance on the broadcast reaching them. A `d:` wire is
   mail and excluded (sections 12.7, 12.8.1).
 - **Pull what everybody else published from the same place.** A station's
-  catch-up (section 12.10.1) MUST include its configured archivers, and
+  catch-up (section 12.10.1) MUST include its configured archives, and
   implementations go wrong two ways: **asking only stations it can HEAR** (a
   neighbourhood, not the public everything, and a station with no radio in
-  earshot needs the archiver MORE, not less); and **marking the ask
+  earshot needs the archive MORE, not less); and **marking the ask
   `scope:local`** (section 9.11.3 says a `scope:local` packet is never carried,
-  so the internet bearer refuses it before it leaves and the archiver across the
+  so the internet bearer refuses it before it leaves and the archive across the
   world is listed, counted, never asked). A catch-up ask is DIRECTED: it reaches
   one named station that meters it (section 30.2), and needs no scope to stay
   cheap.
-- **An always-on archiver is what makes this work at all** (section 12.9.4).
+- **An always-on archive is what makes this work at all** (section 12.9.4).
   Someone reachable over the internet must hold everything, or there is nowhere
   to push to or pull from. Stations with only radio neighbours are invisible to
-  each other until one archiver they can all address is holding the conversation.
-- **What an archiver admits off the internet.** Section 12.3's declaration rule
+  each other until one archive they can all address is holding the conversation.
+- **What an archive admits off the internet.** Section 12.3's declaration rule
   guards against spooling other people's MAIL (the `d:` case) and MUST NOT be
   applied to publications: a `t:status` (section 16), a `t:reaction` (section
   7.5) and a `t:message` with no `d:` are written for everybody by definition. An
-  archiver that refuses them is refusing to be an archiver of public traffic.
+  archive that refuses them is refusing to be an archive of public traffic.
 
 **Addressing is a prerequisite, and it fails silently.** All of the above is
 directed traffic, so it depends on turning a callsign into the transport's own
@@ -7820,7 +7822,7 @@ on arrival. Measured on the bench: two phones on different networks exchanged on
 addressed form while the other stayed silent between the same endpoints.
 
 The whole of this section reduces to one sentence: **on a transport nobody
-owns, an archiver is not an optimisation of public traffic, it is the
+owns, an archive is not an optimisation of public traffic, it is the
 mechanism.**
 
 ### 12.12.3 A station as a transport node
@@ -7847,7 +7849,7 @@ hubs' announcement flood the other way: that radio is shared, and drowning it
 is the one thing the bridge exists to prevent.
 
 **A station on mains power with a fixed link is promoted to a transport node**,
-on the same measure that makes it an always-on archiver (section 12.9.4): the
+on the same measure that makes it an always-on archive (section 12.9.4): the
 home server, the phone on its charger on the household Wi-Fi. Promoted, it
 
 - re-airs announcements from anywhere onto every bearer that can afford them,
@@ -7902,7 +7904,7 @@ t:service f:X3RLY7 pos:38.7810,-9.2043 serve:relay,archive ts:2026-08-08_14:26:4
 | Word | The station |
 |---|---|
 | `relay` | repeats packets it hears |
-| `archive` | an archiver (section 12): keeps a spool of what it hears and re-airs it on `cmd:history`, archives its depositors' publications and answers queries, holds mail for stations that named it (or for anyone, as it pleases), and publishes its directory of who-keeps-what (section 12.9). One word covers all of it, there is no separate service for the pointer half or the storage half, and the offer is the same on every bearer the station has (section 12.0) |
+| `archive` | an archive (section 12): keeps a spool of what it hears and re-airs it on `cmd:history`, archives its depositors' publications and answers queries, holds mail for stations that named it (or for anyone, as it pleases), and publishes its directory of who-keeps-what (section 12.9). One word covers all of it, there is no separate service for the pointer half or the storage half, and the offer is the same on every bearer the station has (section 12.0) |
 | `internet` | gateways to the internet |
 | `aprs` | gateways to APRS-IS |
 | `meshtastic` | gateways to a Meshtastic mesh on its LoRa channel (sections 3.2, 9.11.5) |
@@ -7924,9 +7926,9 @@ already on the same beacon, in `count:` and `uptime:` -- said it in a way
 anybody could. Both now air `archive` alone, and an old station's second word
 parses away to nothing.
 
-### 13.0.1 `count:` on an archiver's announcement
+### 13.0.1 `count:` on an archive's announcement
 
-An archiver states how much it is holding:
+An archive states how much it is holding:
 
 ```
 117  t:service f:X3P7QK serve:archive count:1234 fw:1.4.2 sig:<60 characters>
@@ -7939,17 +7941,17 @@ A listener uses `count:` to decide whether asking is worth it. Section 12.10.1's
 pocket device cannot afford a `cmd:history` per period on the chance that
 something arrived, a replay is metered (section 30.2), and one spent to be
 told "nothing changed" is one not available when something did. So it remembers
-the last `count:` it saw from each archiver and asks only when the number moves.
+the last `count:` it saw from each archive and asks only when the number moves.
 
-Counting callsigns breaks that, and breaks it silently. An archiver that has
+Counting callsigns breaks that, and breaks it silently. An archive that has
 heard from six stations for a month reports `count:6` however much those six
 say, so a listener watching it sees a number that never changes and concludes
 there is nothing to fetch, while the archive fills up behind it. The failure
 looks like a working poller, which is the worst kind.
 
-A record count is not required to be exact, and an archiver that evicts under
+A record count is not required to be exact, and an archive that evicts under
 section 12.11 will see it fall. What is required is that it MOVES when the
-archive takes something new, because that movement is the signal. An archiver
+archive takes something new, because that movement is the signal. An archive
 that cannot cheaply produce one omits `count:` rather than publishing a
 constant: a listener that sees no `count:` falls back to asking on a period,
 which is slower but honest, and one that sees a frozen number does not.
@@ -7974,7 +7976,7 @@ t:service f:X3RLY7 pos:38.7810,-9.2043 serve:relay,archive,internet,aprs source:
 173 bytes. `source:solar` from section 14.3 means it survives a power cut,
 which is when a gateway matters most.
 
-### 13.0.2 `dial:` and `room:`: an archiver that can be dialled, and whether it has room
+### 13.0.2 `dial:` and `room:`: an archive that can be dialled, and whether it has room
 
 ```
 t:service f:X3ARC1 serve:archive,files count:48211 dial:arc1.example.org room:yes ts:2026-11-06_10:00:00 sig:<60 characters>
@@ -7992,7 +7994,7 @@ What it buys is the pocket device's whole internet life. Section 12.10.1's
 poll, 12.3's push, 9.12's declaration, 12.7's deposit, 9.12.3's `q:mail`,
 11.2's `cmd:file` and `cmd:put`: every one of them is a directed packet, and a
 directed packet needs no shared transport when the two ends share a socket. A
-device holding a `dial:` for its archiver talks to it as text on that socket
+device holding a `dial:` for its archive talks to it as text on that socket
 (13.4), is not a node of the shared transport while it does so, announces
 nothing, carries nothing for anybody, and costs its battery one idle
 connection. The announcement travels on the shared transport; the conversation
@@ -8001,38 +8003,38 @@ does not.
 Who is on a connection: a signed line that verifies under the key held for
 its author puts that author on the socket, and what is held for that author
 is then delivered down it. Only a line its author sent itself: a line
-carrying `via:` was relayed by the station at the other end (an archiver
+carrying `via:` was relayed by the station at the other end (an archive
 handing on, or depositing for a visitor, section 12.9.8) and registers
-nobody, or the mail of a person at another archiver would be delivered to
-that archiver's socket and be kept there.
+nobody, or the mail of a person at another archive would be delivered to
+that archive's socket and be kept there.
 
 Where it is learned: a pocket device hears `t:service` only while it is
 attached to a transport, on a charger, or during the session it opens to serve
 a request (12.12.1), and it KEEPS what it heard: the callsign, the `dial:`,
-the qualities of 12.9.4. A fresh install attaches once to learn its archivers
+the qualities of 12.9.4. A fresh install attaches once to learn its archives
 and from then on dials. A later announcement from the same callsign replaces
 the address, one without `dial:` withdraws it, and the record expires with the
 announcement's `until:` or, absent one, when the device has not heard the
 callsign for as long as it keeps an L3 sighting (12.9.4).
 
-**Over an open connection the archiver DELIVERS.** Mail it holds for the
+**Over an open connection the archive DELIVERS.** Mail it holds for the
 connected callsign, and mail that arrives while the connection stands, each as
 the ordinary directed packet it is, with nothing asked. The poll of 12.10.1 is
 then the backstop for a connection that dropped, not the mechanism: a device
-that keeps the socket open learns of a message when the archiver does. A
+that keeps the socket open learns of a message when the archive does. A
 device that cannot keep one, past a transport's idle timeout or with a radio
 it must switch off, polls on 12.10.2's ladder as before, `q:mail only:` first
 because it is the cheapest ask (9.12.3).
 
-**`room:` says whether the archiver takes new stations.** `room:yes` or
-`room:no`; absent means yes, which is what every archiver meant before the key
-existed. A station choosing archivers (12.3) does not name one that says
-`room:no` in a NEW `t:mailbox`, and an archiver that says it still honours
+**`room:` says whether the archive takes new stations.** `room:yes` or
+`room:no`; absent means yes, which is what every archive meant before the key
+existed. A station choosing archives (12.3) does not name one that says
+`room:no` in a NEW `t:mailbox`, and an archive that says it still honours
 every declaration that already names it until that declaration's `until:`
 passes: the word governs who may arrive, never who is already there. This is
-how archivers share the load without a controller: each knows how many
+how archives share the load without a controller: each knows how many
 declarations name it (12.9.5), each sets its own ceiling by its own disk and
-bandwidth, and newcomers go where there is room. An archiver may still decline
+bandwidth, and newcomers go where there is room. An archive may still decline
 a particular deposit (30.2) while saying `room:yes`; like every advertised
 service (13.3), `room:` is a forecast, not a promise.
 
@@ -8110,10 +8112,10 @@ zone would need the first one's records, since two tables would defeat the lock.
 ### 13.0.4 `source:`, `backup:`, `uplink:`, `plan:`: what keeps a station going
 
 A map of stations, a search for one that will still be up after a storm and
-a station choosing its archivers (12.3) all ask the same thing about a
+a station choosing its archives (12.3) all ask the same thing about a
 station: what keeps it powered, and how it reaches the internet. Four keys
 say it, on the station's own `t:observation` (15.6.3). They ride the
-observation and not `t:service`, because an archiver's announcement already
+observation and not `t:service`, because an archive's announcement already
 carries its directory reference (12.9) and the four would push it past 250
 bytes (13.0.5 has the whole picture):
 
@@ -8121,7 +8123,7 @@ bytes (13.0.5 has the whole picture):
 t:observation f:X3ARC1 link:lan serve:archive source:solar backup:battery uplink:satellite plan:unlimited ts:2026-11-26_09:00:00 sig:<60 characters>
 ```
 
-193 bytes: an archiver on solar power with a battery bank, on a satellite
+193 bytes: an archive on solar power with a battery bank, on a satellite
 link with no data cap. A phone in a pocket says the same in its own terms:
 
 ```
@@ -8160,28 +8162,28 @@ them; nothing proves them. What a reader has OBSERVED outweighs them:
 asks, how long it has been heard. A station that says `source:solar
 backup:battery` and drops off the air every night is ranked on the nights.
 
-**Choosing an archiver with them.** Among archivers it can reach, a station
+**Choosing an archive with them.** Among archives it can reach, a station
 choosing its own (12.3) should prefer, in this order:
 
 1. one that keeps running when the grid fails: `source:` other than `grid`,
    or a `backup:` other than `none`;
 2. one whose way out survives a local outage: `uplink:satellite` above
    `lan` and `wifi`, and those above `cellular`;
-3. `plan:unlimited` above `plan:limited`, because a capped archiver pays for
+3. `plan:unlimited` above `plan:limited`, because a capped archive pays for
    every replay it serves and will rightly refuse some (30.2).
 
-The order breaks ties between archivers that are otherwise equal; it never
+The order breaks ties between archives that are otherwise equal; it never
 overrides `room:no` (13.0.2), the owner's own choice (12.3), or what was
 observed. The same keys let a map show which stations would still be up
 in a power cut, and let a search ask for exactly those.
 
-### 13.0.5 Advertising an archiver: what it offers, what keeps it going, and the cache
+### 13.0.5 Advertising an archive: what it offers, what keeps it going, and the cache
 
-A station choosing its archivers (12.3), and a person looking at the
-archivers on offer, compare them on what each offers and on what keeps each
-going. Both are said by the archiver itself, in two signed packets it
-already sends, and both are cached by every other archiver, so that nobody
-asks each archiver in turn.
+A station choosing its archives (12.3), and a person looking at the
+archives on offer, compare them on what each offers and on what keeps each
+going. Both are said by the archive itself, in two signed packets it
+already sends, and both are cached by every other archive, so that nobody
+asks each archive in turn.
 
 **What it offers: `t:service`.** `serve:`, `count:` (13.0.1), the directory
 `file:` (12.9), `dial:` and `room:` (13.0.2), and `size:`, the storage it
@@ -8192,15 +8194,15 @@ t:service f:X3ARC1 serve:archive,files count:48211 file:qA7dTf2mWx9bK4pZcV0yLuJ3
 ```
 
 211 bytes. **`size:` on `t:service` is free space, not capacity**: how much
-more this archiver will take for others, its messages and files together,
+more this archive will take for others, its messages and files together,
 under the limits its operator set. It is rounded DOWN to a step of 1, 2 or 5
 times a power of ten (`500MB`, `1GB`, `2GB`, `5GB`, `10GB`, `20GB`,
-`50GB`...), so an archiver filling up does not re-announce on every
+`50GB`...), so an archive filling up does not re-announce on every
 megabyte, and a station never reads more room than there is. `size:0B` says
-full, which is not the same as `room:no`: a full archiver may still take a
+full, which is not the same as `room:no`: a full archive may still take a
 newcomer whose words displace a stranger's (12.11).
 
-**What keeps it going: `t:observation`.** The archiver's own observation, as
+**What keeps it going: `t:observation`.** The archive's own observation, as
 every station sends it (15.6.3), with `serve:` and `room:` beside the keys of
 13.0.4, `uptime:` and `lifetime:` (15.6), and `bw:`, the speed of its way
 out to the internet as this station measured it:
@@ -8209,31 +8211,31 @@ out to the internet as this station measured it:
 t:observation f:X3ARC1 link:lan serve:archive,files room:yes source:solar backup:battery uplink:satellite plan:unlimited uptime:4day lifetime:210day bw:2MB/s ts:2026-11-26_09:00:00 sig:<60 characters>
 ```
 
-245 bytes, the one an archiver sends when it hears nobody; `hears:` and
+245 bytes, the one an archive sends when it hears nobody; `hears:` and
 `peers:` take room from the end and an observation is cut to fit (15.6.3).
 `bw:` is a data rate (15.9) and so never confused with a radio channel's
 `bw:125kHz`; it is MEASURED, the throughput this station last saw on its own
 uplink, rounded down to the same steps, and left out until something has
 been measured. Like 13.0.4's keys it is a claim, and a station's own
-experience of an archiver outweighs it.
+experience of an archive outweighs it.
 
 The two are separate packets because one would not fit: the offer and the
 conditions together are some 310 bytes. Neither repeats the other, and a
 reader puts the newest of each side by side, matched on `f:`.
 
-**Hourly, and at once on a change.** An archiver sends `t:service` when its
+**Hourly, and at once on a change.** An archive sends `t:service` when its
 directory changes (12.9), when `serve:`, `dial:`, `room:` or `size:` changes,
-and otherwise every hour, so a reader can tell an archiver that is quiet from
+and otherwise every hour, so a reader can tell an archive that is quiet from
 one that is gone. Its observation goes out on its own cadence (15.6.3), which
 is shorter. **An announcement older than three hours is stale**: shown as
 such, and not chosen by 12.3's step zero until a fresh one is heard.
 
-**Cached by every station, served by every archiver.** Every station keeps
+**Cached by every station, served by every archive.** Every station keeps
 the newest `t:service` of every station that announces one, and the newest
 `t:observation` of every station whose observation carries `serve:archive`:
 one or two of each per station, never a history. These are kept whatever the
-station's other settings, because they are how it finds archivers at all,
-and a thousand archivers cost under a megabyte. An answer to `cmd:history
+station's other settings, because they are how it finds archives at all,
+and a thousand archives cost under a megabyte. An answer to `cmd:history
 kind:service` carries, right after each announcement, the newest observation
 held of the same station, so one ask brings back both halves:
 
@@ -8241,15 +8243,15 @@ held of the same station, so one ask brings back both halves:
 t:command f:X1QZ3N d:X3ARC1 ts:2026-11-26_10:00:00 cmd:history kind:service since:2026-11-26_09:00:00 sig:<60 characters>
 ```
 
-166 bytes. A station asks its own archivers this on its ordinary catch-up
+166 bytes. A station asks its own archives this on its ordinary catch-up
 (12.10.1), with its watermark, so after the first answer it hears only what
-changed. Archivers ask each other the same, so an announcement made anywhere
-reaches every cache within a few rounds. Every record is the archiver's own
+changed. Archives ask each other the same, so an announcement made anywhere
+reaches every cache within a few rounds. Every record is the archive's own
 signed packet (12.2): a cache can withhold one or serve a stale one, and the
 `ts:` and the three-hour rule show that, but it can never forge or alter
 one.
 
-A station choosing an archiver ranks the fresh ones by 13.0.4's order, then
+A station choosing an archive ranks the fresh ones by 13.0.4's order, then
 by `size:`, then by `bw:`; it never overrides `room:no`, the owner's choice,
 or what it has observed.
 
@@ -9347,7 +9349,7 @@ Three limits, stated because a topology map invites over-reading:
 
 The truncation of section 15.6.4 is **per bearer**, not a property of the
 list. The advert channel cuts `hears:` to what fits one advert; the same
-observation pushed to an archiver (section 12) carries the full list, over
+observation pushed to an archive (section 12) carries the full list, over
 section 7.6 parts when a busy gateway hears more than one packet holds,
 about twenty-five callsigns fit a packet, two hundred fit nine. `peers:`
 stays the true total either way, so a cut list is always visibly cut.
@@ -10010,8 +10012,8 @@ it.
   never names it:
 
   ```
-t:track f:X1QZ3N seq:7 pos:38.7301,-9.1355 spd:5.2m/s dir:41deg type:bike
-ts:2026-08-08_14:26:40 ```
+  t:track f:X1QZ3N seq:7 pos:38.7301,-9.1355 spd:5.2m/s dir:41deg type:bike ts:2026-08-08_14:26:40
+  ```
 
   Naming becomes worth its bytes when a station runs more than one track, or
   when a track is worth referring to after it ends.
@@ -10772,7 +10774,7 @@ answer is not that they must be refused, and not that they must be honoured.
   The reference budget, which the reference stations ship and other sections
   cite, is per hour: **six answers to a caller the station knows** (one whose
   key it holds or whom its operator follows), **two to a stranger, twelve in
-  all**. It is a reference, not a requirement: an always-on archiver raises it
+  all**. It is a reference, not a requirement: an always-on archive raises it
   as far as its machine allows (section 12.9.4), and a station on a battery
   may lower it. A `cmd:history` and a `cmd:file` are counted against the same
   budget. It is the budget of the shared bearers, LoRa and the internet: an
@@ -11183,7 +11185,7 @@ packet **250 bytes**, on every transport.
 | `hold` | `path` | preferred mailboxes, in order (section 9.12) |
 | `serve` | `words` | what a station does for others (section 13) |
 | `dial` | `text` | where the station answers a TCP connection under the one-port rule, `host` or `host:port` (section 13.0.2) |
-| `room` | `enum` | on `serve:archive`, whether the archiver takes new stations: `yes` (the default) or `no` (section 13.0.2) |
+| `room` | `enum` | on `serve:archive`, whether the archive takes new stations: `yes` (the default) or `no` (section 13.0.2) |
 | `cmd` | `label` | the action a command asks for (section 11) |
 | `owner` | `path` | who may command a station: its allow-list (section 11.9) |
 | `use` | `enum` | who may originate traffic through a station (section 11.9) |
@@ -11212,7 +11214,7 @@ packet **250 bytes**, on every transport.
 | `only` | `call` | narrows a replay to one callsign or group (section 11.2) |
 | `opt` | `labels` | the choices in a poll, two to six (section 17) |
 | `root` | `hex6` | the packet a thread hangs from (section 7.4) |
-| `size` | `qty` | how large a file is (section 7.7.1); on `t:service`, the free space an archiver still offers (section 13.0.5) |
+| `size` | `qty` | how large a file is (section 7.7.1); on `t:service`, the free space an archive still offers (section 13.0.5) |
 | `vote` | `label` | the option chosen in a poll (section 17.3) |
 | `via` | `path` | callsigns that relayed this packet, oldest first (section 9) |
 | `track` | `label` | name of a track this packet belongs to (section 21) |
@@ -11247,7 +11249,7 @@ packet **250 bytes**, on every transport.
 | `file` | `ref` | content hash and type of a referenced file |
 | `name` | `label` | filename, when the extension is not enough (section 7.7.1) |
 | `ph` | `ref` | content hash of a file's piece list (section 7.7.2) |
-| `count` | `int` | on `t:file kind:folder`, how many files a listing holds (7.7.3); on an archiver's `serve:archive` announcement, how many RECORDS it holds, never how many callsigns (13.0.1) |
+| `count` | `int` | on `t:file kind:folder`, how many files a listing holds (7.7.3); on an archive's `serve:archive` announcement, how many RECORDS it holds, never how many callsigns (13.0.1) |
 | `b` | `b64` | a small file's bytes, inline (section 7.7.4) |
 | `ih` | `label` | BitTorrent infohash, 40 hexadecimal characters (section 7.7.5) |
 | `have` | `b64` | what a station holds of a file: a chunk or piece bitfield, least significant bit first; or, the two stated exceptions, the word `full` and a fraction such as `412/900` (section 8.1) |
@@ -11613,8 +11615,8 @@ this is the exchange that silently loops when either is missing:
 Measured, because both halves failed at once: a resume mark that walked FORWARD
 with the clock (each continuation asking for a slightly newer slice than the
 last), and then, once that was fixed, one that stopped moving at all. A caller
-that reads a stuck loop as a busy archiver polls it at its fastest cadence
-forever, which is the most expensive possible response to an archiver that is
+that reads a stuck loop as a busy archive polls it at its fastest cadence
+forever, which is the most expensive possible response to an archive that is
 telling it nothing.
  Advertise a spool with `serve:archive`, files with `serve:files`.
 
@@ -11657,18 +11659,18 @@ parts, joined with nothing. Piece lists (`sha size` per line, piece order)
 let partial holders serve what they verified. The BitTorrent infohash is
 derived deterministically and never needs transmitting between stations.
 
-Archivers (section 12) are the pillars: what reaches beyond earshot is kept by
-one. Content only from chosen depositors, NEVER on another archiver's
-authority; records one archiver ASKS another for are originals, each verified
-on its author's key and admitted as if heard (12.9). Between archivers the
+Archives (section 12) are the pillars: what reaches beyond earshot is kept by
+one. Content only from chosen depositors, NEVER on another archive's
+authority; records one archive ASKS another for are originals, each verified
+on its author's key and admitted as if heard (12.9). Between archives the
 directory travels, an `XDIR1` listing, one `call ts` line per archived
 callsign, announced with `t:service serve:archive count: file:<ref>.xdir` and
 fetched like any file, plus gossip as replays (`kind:observation`,
 `kind:mailbox`, `kind:identity`). A miss answers `code:404 m:try <peers>`.
-Discovery: `serve:archive` on the air, or another archiver's verbatim copy of
-the signed announcement. Search by name reads a table filled from archivers'
+Discovery: `serve:archive` on the air, or another archive's verbatim copy of
+the signed announcement. Search by name reads a table filled from archives'
 identities (12.9.6), never from the air alone. One replay at a time on the
-radio; an always-on archiver answers many at once on directed lanes (12.9.4).
+radio; an always-on archive answers many at once on directed lanes (12.9.4).
 
 ### The radio itself
 
@@ -11798,11 +11800,11 @@ to danger. For a mood this list does not have, `zmood:` is private by section
 ### Closed groups
 
 A group has no key. Its founder signs its first `t:identity` with their own
-`k:`, naming it (`nick:`) and its chosen archivers (`hold:`); the `X5` callsign
+`k:`, naming it (`nick:`) and its chosen archives (`hold:`); the `X5` callsign
 is derived from that founding's `k:` and `ts:`. The admin signs with their own
 key; succession is `grant:<X1> role:admin r:<newest link>` answered by
 `accept:admin`, after which the previous admin counts for nothing. The chosen
-archivers record the admin's acts in order and are the only ones trusted for
+archives record the admin's acts in order and are the only ones trusted for
 them; of two continuations from one link the oldest `ts:` wins.
 
 ```
@@ -11942,33 +11944,33 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | Section 5 identifiers | **implemented** |
 | Section 6.1 signatures, and surviving a relay | **implemented**; `test/xprs_sig_test.dart` signs, relays three hops and re-verifies |
 | Section 11.9 station ownership and owner policy | **implemented** on the station: an unowned ESP32 accepts the first verified, uncarried `cmd:set owner:` naming its own sender and writes the key into its allow-list; an owner sets `use:`, `first:` and `serve:` the same way, each answered with all four as they now stand; `use:` is enforced at the door a phone hands a packet through, with `t:sos` and `t:warning` exempt; `first:` ranks the queue through a hook the bearer takes; a policy command not strictly newer than the last accepted is `408`; `q:policy` is answered to anybody. An unowned station airs `q:owner scope:local` with its `k:` on its local bearers, first a quarter of a minute in, then every two minutes, and on Bluetooth every half minute, signed, and stops on being claimed; a claim carrying the claimer's `k:` is verified against it. The codec side is in `lib/services/xprs/xprs_station_policy.dart`, and the app's Firmwares wapp offers the claim |
-| Section 11.10 setting up a station (`ssid:` and `pass:` sealed, `wifi:`, `nick:`, `zone:`, `ap:`, `key:new`, `nsec:`; the claim and the ask carrying `k:`) | **implemented** on the ESP32 station (`common/xprs_app`: `cmdset_apply`, `setup_apply`, sealed bodies opened by `common/xprs_sig/xprsseal.c` after the signature and the allow-list), in the app core (a `$type:"secret"` field the host never stores, commands never deposited with an archiver, a station's key learned from its ask) and in the Firmwares wapp (`apps/firmwares`). Bench-validated on an ESP32-C3 and an Android phone over the station's hotspot: claim, stats, name and zone, a sealed network joined in a second; then, with the station on the network it was given, a new key followed through the restart. The Bluetooth leg was shown on a T-Dongle-S3 (2026-09-12): the phone's claim, name, stats and a sealed WiFi password each answered on the first airing at -49 dBm. The same station was set up from a desktop over the LAN, with a wrong password answered `500 m:wrong password` from the network the station went back to, and a `key:new` followed through the restart. The ESP32-C3 hears that phone at -96 to -100 dBm and decoded none of its frames; it is set up over its hotspot. A station that answers over the LAN also sends the answer straight to the address the command came from, because its broadcasts stopped reaching a phone on its hotspot once it had joined another network |
+| Section 11.10 setting up a station (`ssid:` and `pass:` sealed, `wifi:`, `nick:`, `zone:`, `ap:`, `key:new`, `nsec:`; the claim and the ask carrying `k:`) | **implemented** on the ESP32 station (`common/xprs_app`: `cmdset_apply`, `setup_apply`, sealed bodies opened by `common/xprs_sig/xprsseal.c` after the signature and the allow-list), in the app core (a `$type:"secret"` field the host never stores, commands never deposited with an archive, a station's key learned from its ask) and in the Firmwares wapp (`apps/firmwares`). Bench-validated on an ESP32-C3 and an Android phone over the station's hotspot: claim, stats, name and zone, a sealed network joined in a second; then, with the station on the network it was given, a new key followed through the restart. The Bluetooth leg was shown on a T-Dongle-S3 (2026-09-12): the phone's claim, name, stats and a sealed WiFi password each answered on the first airing at -49 dBm. The same station was set up from a desktop over the LAN, with a wrong password answered `500 m:wrong password` from the network the station went back to, and a `key:new` followed through the restart. The ESP32-C3 hears that phone at -96 to -100 dBm and decoded none of its frames; it is set up over its hotspot. A station that answers over the LAN also sends the answer straight to the address the command came from, because its broadcasts stopped reaching a phone on its hotspot once it had joined another network |
 | Section 9.1 relay budget, 9.2 loop check | **implemented** in the codec (`xprsMayRelay`, `xprsWouldLoop`); nothing transmits `via:` yet, so nothing calls them on the air |
 | Section 9.11.3, `scope:local` is never carried | **implemented**; refused at custody admission in `MeshCustodyDelegate` |
-| Section 12.8.1 automated return leg (release on hearing, forward toward gossip) | **implemented** on the Flutter node (funnel-triggered release, `XprsForwarder` with `via:` and the loop check) and in the shared ESP32 app (release-on-hearing off the seen funnel, paced re-air, receipt purge); the T-Dongle keeps its original `blemesh_scf_*` loop. Bench-validated end to end. Since 2026-10-25 the Flutter forwarder sends to EVERY gateway with a fresh live sighting (one copy each, remembered per gateway), re-runs when gossip gains a new gateway for a held recipient (`XprsGossip.onSighting`), and forwards nothing for a recipient it can reach itself; the ESP32 archiver still picks one gateway. Proven on the three-station bench (`test/xprs_reach_anywhere_sim_test.dart`): a BLE-only station reached from the internet through the phone that reported hearing it, two reporters both served and released by one receipt, mail deposited before any report moving when the report arrives |
-| Section 12.9.4 gossip (layers, budgets, always-on archivers) | **implemented** on the Flutter side (`xprs_gossip.dart`: L2/L3 tables, K/G caps, signer quotas, byte budget, the always-on-archiver mode and the miss-path ask) with DoS-probe unit tests; the shared ESP32 app keeps the need-to-know ring. Always-on is a LOCAL budget setting in both (`index_always_on` on a station, Always on in the app), never announced: each side reads a peer's depth off `count:` and `uptime:` instead, and both stopped airing and parsing `serve:archive,super` in 2026-09 |
+| Section 12.8.1 automated return leg (release on hearing, forward toward gossip) | **implemented** on the Flutter node (funnel-triggered release, `XprsForwarder` with `via:` and the loop check) and in the shared ESP32 app (release-on-hearing off the seen funnel, paced re-air, receipt purge); the T-Dongle keeps its original `blemesh_scf_*` loop. Bench-validated end to end. Since 2026-10-25 the Flutter forwarder sends to EVERY gateway with a fresh live sighting (one copy each, remembered per gateway), re-runs when gossip gains a new gateway for a held recipient (`XprsGossip.onSighting`), and forwards nothing for a recipient it can reach itself; the ESP32 archive still picks one gateway. Proven on the three-station bench (`test/xprs_reach_anywhere_sim_test.dart`): a BLE-only station reached from the internet through the phone that reported hearing it, two reporters both served and released by one receipt, mail deposited before any report moving when the report arrives |
+| Section 12.9.4 gossip (layers, budgets, always-on archives) | **implemented** on the Flutter side (`xprs_gossip.dart`: L2/L3 tables, K/G caps, signer quotas, byte budget, the always-on-archive mode and the miss-path ask) with DoS-probe unit tests; the shared ESP32 app keeps the need-to-know ring. Always-on is a LOCAL budget setting in both (`index_always_on` on a station, Always on in the app), never announced: each side reads a peer's depth off `count:` and `uptime:` instead, and both stopped airing and parsing `serve:archive,super` in 2026-09 |
 | Section 12.12 reaching a callsign from anywhere | **implemented and bench-validated**: an internet sender on a foreign network reached a WiFi-less BLE-only pocket through deposit, gossip, forward and release-on-hearing, with signatures intact at every hop |
 | Section 13.0.3 the names keeper (`<callsign>.xprs.dev`) | **implemented** on the server edition (`core/lib/src/services/names/`): the challenge and the signed `t:service dial: k: m:` claim over `/api/names`, the source-address rule, the keeper's signed ping to the claimant's port 4242 and the `dial:` it enables, the six-month lock per label, the rate limits, reserved labels, deSEC as the zone's API and the CAA record; the station client claims once per address family over a connection of that family and the public-name service tests and certifies the name. Not on the ESP32 (no public address of its own) |
 | Section 12.12.1 constrained internet transports (directed replies, directed asks, deposit, sender-parks-own-mail) | **implemented** on the Flutter side; specified after being proven necessary on public hubs |
-| Section 12.10.2 the poll adapts to what it finds (per-archiver interval, the quiet ladder, the peer's floor, 429 as authority) | **implemented** on the Flutter side, with the ladder as pure functions under unit test; bench-measured 600s down to the 15s floor under load and back up to the ceiling when the room went quiet |
+| Section 12.10.2 the poll adapts to what it finds (per-archive interval, the quiet ladder, the peer's floor, 429 as authority) | **implemented** on the Flutter side, with the ladder as pure functions under unit test; bench-measured 600s down to the 15s floor under load and back up to the ceiling when the room went quiet |
 | Section 11.2.1 a continuation must make progress | specified in this revision after both halves failed on the bench; the asker's half (a stalled resume is not news) is **implemented** on the Flutter side, the responder's `until:` half is not yet |
-| Section 12.9.4 what an always-on archiver must be | **implemented as a setting, not a role**: the Flutter app's Always on is a further promise a station opts into, and it can only be made by a station that is already a public archiver. Nothing about it goes on the wire — a peer decides which archivers are worth leaning on from `serve:archive` plus `count:`, `uptime:` and whether the station is addressable off-radio (`xprsLooksAlwaysOn`). The app used to air `serve:archive,super`, a word this vocabulary never had, and now neither airs nor parses it |
-| Section 12.12.2 public traffic across the internet (push to chosen archivers, pull from them, publications past the declaration rule, callsign-to-address resolution) | **implemented and bench-validated**: two phones on different networks, neither hearing the other's broadcasts, exchanged Global chat through one always-on archiver, push arrived in seconds, pull on the metering period |
-| Section 13.0.2 `dial:` and `room:` (an archiver that can be dialled, delivery over an open socket, room for newcomers) | **implemented** on the Flutter side (2026-11-06): a public archiver announces both on its observation beacons from the operator's `dial` setting, a station remembers the dials it hears and dials the archivers it chose (`XprsLineLane`, at most two sockets, long keepalive), the listener registers a peer once a signed line verifies and delivers held and arriving mail on the socket, and every directed wire to a station on a socket takes it first. `room:` is 12.9.5's load reading, under the operator's ceiling and override. Not on the firmware |
-| Section 12.9.5 who is cared for by whom (`kind:mailbox` between archivers, load read off declarations) | **implemented** on the Flutter side (2026-11-06): a public archiver's standing catch-up asks its peers `kind:message,mailbox`, the replayed declarations enter the same table the air fills, and the archiver's load is the distinct declarers naming it; past the operator's ceiling (`roomStations`) its announcement says `room:no`. Pointing a newcomer at a peer with room is not done yet |
-| Section 9.12.3 `q:mail` | **implemented** on the ESP32 station (`common/xprs_app`) and, since 2026-11-06, on the Flutter archiver: on the text socket that asked, and over the other lanes through the history server; a pocket device asks it first on every socket it opens |
+| Section 12.9.4 what an always-on archive must be | **implemented as a setting, not a role**: the Flutter app's Always on is a further promise a station opts into, and it can only be made by a station that is already a public archive. Nothing about it goes on the wire — a peer decides which archives are worth leaning on from `serve:archive` plus `count:`, `uptime:` and whether the station is addressable off-radio (`xprsLooksAlwaysOn`). The app used to air `serve:archive,super`, a word this vocabulary never had, and now neither airs nor parses it |
+| Section 12.12.2 public traffic across the internet (push to chosen archives, pull from them, publications past the declaration rule, callsign-to-address resolution) | **implemented and bench-validated**: two phones on different networks, neither hearing the other's broadcasts, exchanged Global chat through one always-on archive, push arrived in seconds, pull on the metering period |
+| Section 13.0.2 `dial:` and `room:` (an archive that can be dialled, delivery over an open socket, room for newcomers) | **implemented** on the Flutter side (2026-11-06): a public archive announces both on its observation beacons from the operator's `dial` setting, a station remembers the dials it hears and dials the archives it chose (`XprsLineLane`, at most two sockets, long keepalive), the listener registers a peer once a signed line verifies and delivers held and arriving mail on the socket, and every directed wire to a station on a socket takes it first. `room:` is 12.9.5's load reading, under the operator's ceiling and override. Not on the firmware |
+| Section 12.9.5 who is cared for by whom (`kind:mailbox` between archives, load read off declarations) | **implemented** on the Flutter side (2026-11-06): a public archive's standing catch-up asks its peers `kind:message,mailbox`, the replayed declarations enter the same table the air fills, and the archive's load is the distinct declarers naming it; past the operator's ceiling (`roomStations`) its announcement says `room:no`. Pointing a newcomer at a peer with room is not done yet |
+| Section 9.12.3 `q:mail` | **implemented** on the ESP32 station (`common/xprs_app`) and, since 2026-11-06, on the Flutter archive: on the text socket that asked, and over the other lanes through the history server; a pocket device asks it first on every socket it opens |
 | Callsigns, signatures, verification | implemented |
 | Signing by default on every packet type | not implemented; signing exists and is opt-in |
 | Direct, group and broadcast messages | implemented |
 | Replies and reactions | implemented |
 | Receipts and carrier release | implemented, for receipts that were asked for with `q:` |
-| Section 12.7, an archiver holding mail | **implemented** (`XprsMailbox`): a station deposits with the archivers it named, the archiver holds what has no receipt and re-offers it when the recipient reappears, and both ends send receipts to the sender's declared holder so it stops. `MeshStore` custody and the LXMF propagation mailbox remain the neighbouring mechanisms for their own lanes |
-| Sections 12.3 and 12.4, publishing to chosen archivers | **implemented** on the Flutter side: every publication this station authors (statuses, posts, identities and their decorations, observations, service announcements) is deposited with each chosen archiver as its own directed copy (`XprsPublisher.depositArchivers`), on an open socket first, else the directed lane, else kept in a bounded queue placed when a socket or hub next comes up; the bytes behind a small `file:` are placed beside it (12.9.2). 12.3's per-archiver POSITION in a publication log is not kept: a deposit that was lost is recovered by the archiver's own catch-up and the reader's pull, which dedup on the section 5 identifier. The ESP32 station deposits its observations (12.1) |
-| Section 12.1, gateway reachability publications (`observation`/`identity` to an archiver) | **implemented** as a push on both reference stations: the ESP32 station deposits one signed observation per turn with its archivers (`air_signed_observations`), and the Flutter node deposits one per radio (`XprsHearsReporter`, `MeshService._reportHeard`) at once when a station its last report did not name is heard, else every five minutes, with its `t:identity` every half hour so the archiver can verify the claim. The archiver feeds a verified claim into its gossip off the internet lane and routes by it (12.8.1) |
-| Section 12.6, `only:` matching inside list fields | **partly implemented**: the shipped history responder matches `only:` against author, addressee and, for observations, the `hears:` list (`xprs_archive.dart` query); `hold:`/`via:`/`grant:` containment is not searched yet. The asking side is automated since 2026-10-25 (`XprsFetch`): a wapp reading one station's messages makes the core ask the archiver that answered for it last, then the chosen ones, following a `404 m:try` one hop and a `206` a few pages; the rows that answer are kept on the followed shelf ("what you asked for, you keep"), which is what lets a pocket phone hold a stranger's public words it went looking for |
+| Section 12.7, an archive holding mail | **implemented** (`XprsMailbox`): a station deposits with the archives it named, the archive holds what has no receipt and re-offers it when the recipient reappears, and both ends send receipts to the sender's declared holder so it stops. `MeshStore` custody and the LXMF propagation mailbox remain the neighbouring mechanisms for their own lanes |
+| Sections 12.3 and 12.4, publishing to chosen archives | **implemented** on the Flutter side: every publication this station authors (statuses, posts, identities and their decorations, observations, service announcements) is deposited with each chosen archive as its own directed copy (`XprsPublisher.depositArchivers`), on an open socket first, else the directed lane, else kept in a bounded queue placed when a socket or hub next comes up; the bytes behind a small `file:` are placed beside it (12.9.2). 12.3's per-archive POSITION in a publication log is not kept: a deposit that was lost is recovered by the archive's own catch-up and the reader's pull, which dedup on the section 5 identifier. The ESP32 station deposits its observations (12.1) |
+| Section 12.1, gateway reachability publications (`observation`/`identity` to an archive) | **implemented** as a push on both reference stations: the ESP32 station deposits one signed observation per turn with its archives (`air_signed_observations`), and the Flutter node deposits one per radio (`XprsHearsReporter`, `MeshService._reportHeard`) at once when a station its last report did not name is heard, else every five minutes, with its `t:identity` every half hour so the archive can verify the claim. The archive feeds a verified claim into its gossip off the internet lane and routes by it (12.8.1) |
+| Section 12.6, `only:` matching inside list fields | **partly implemented**: the shipped history responder matches `only:` against author, addressee and, for observations, the `hears:` list (`xprs_archive.dart` query); `hold:`/`via:`/`grant:` containment is not searched yet. The asking side is automated since 2026-10-25 (`XprsFetch`): a wapp reading one station's messages makes the core ask the archive that answered for it last, then the chosen ones, following a `404 m:try` one hop and a `206` a few pages; the rows that answer are kept on the followed shelf ("what you asked for, you keep"), which is what lets a pocket phone hold a stranger's public words it went looking for |
 | Section 12.8, sealed-mail release to a hearing gateway | **specified, not implemented**; the nearest live relatives are the chat iGate mailbox (mail pulled from APRS-IS by an in-range station) and MeshStore custody, neither of which is driven by a published `hears:` claim |
-| Section 12.9, `serve:archive` and the XDIR1 directory exchange | **implemented** (2026-11-08): the Dart core composes the XDIR1 listing from what it archives (plus the visitors it serves), holds it in its file store, names it in a signed `t:service f: serve:archive count: file:<ref>.xdir [dial:] [room:]` every ten minutes when the digest changed, and consumes a named archiver's directory once per digest into bounded pointers; a `cmd:history` miss answers `code:404 m:try` naming the callsign's HOLDERS (verified declarations) first, then the directory's keepers, then who heard it. The ESP32 station keeps the same listing (`GET /api/xprs/dir`, host-tested render) but cannot answer `cmd:file` on the radio, so its announcement carries no `file:` (12.9.4) and the ask form carries the load; its miss names holders before hearers too |
-| Section 12.9.6 finding by name (people, stations, groups; bulk gossip of 12.9.4) | **implemented** on the Flutter side (2026-11-17): a station asks its named and always-on archivers `cmd:history kind:identity since:<mark>` (a persisted mark per archiver, a year back the first time, every thirty minutes, at once when somebody searches); every verified identity it stores, heard or replayed, enters a names table the chat wapp's Search reads, so a group announced across the internet is found by its name on a device that never heard it. A responder now serves every group's `t:identity` in an untargeted answer and holds back only a hosted room not shared with the asker (10.10.1); it used to strip them all. The ESP32 station does not keep a names table |
+| Section 12.9, `serve:archive` and the XDIR1 directory exchange | **implemented** (2026-11-08): the Dart core composes the XDIR1 listing from what it archives (plus the visitors it serves), holds it in its file store, names it in a signed `t:service f: serve:archive count: file:<ref>.xdir [dial:] [room:]` every ten minutes when the digest changed, and consumes a named archive's directory once per digest into bounded pointers; a `cmd:history` miss answers `code:404 m:try` naming the callsign's HOLDERS (verified declarations) first, then the directory's keepers, then who heard it. The ESP32 station keeps the same listing (`GET /api/xprs/dir`, host-tested render) but cannot answer `cmd:file` on the radio, so its announcement carries no `file:` (12.9.4) and the ask form carries the load; its miss names holders before hearers too |
+| Section 12.9.6 finding by name (people, stations, groups; bulk gossip of 12.9.4) | **implemented** on the Flutter side (2026-11-17): a station asks its named and always-on archives `cmd:history kind:identity since:<mark>` (a persisted mark per archive, a year back the first time, every thirty minutes, at once when somebody searches); every verified identity it stores, heard or replayed, enters a names table the chat wapp's Search reads, so a group announced across the internet is found by its name on a device that never heard it. A responder now serves every group's `t:identity` in an untargeted answer and holds back only a hosted room not shared with the asker (10.10.1); it used to strip them all. The ESP32 station does not keep a names table |
 | Section 6.2.1, redacted packets (`xr:`) | **implemented**: the composer parses `((...))`, derives the slow key and builds the bars and the `xr:` blob in the core (`XprsCrypto.redact/restore`, `hal_xprs_redact`/`hal_xprs_unlock`), and a reader opens one at a tap, the passphrases that worked being remembered in the profile's encrypted store. Chat composes a redacted message in a 1:1, a closed group and the Local room; the wire is addressed there and scoped (`scope:local`) here. A station's own position is redacted too (`xprs_shared_position.dart`): the beacon carries `pos:` with the digits past the owner's range as bars and `xr:` under the owner's code, the identity the bars alone (6.3.2), and a reader holding the code opens it (`XprsPosUnlock`). What is not implemented is redaction of the other FIELDS the table permits (telemetry, `title:`) and of `pos:` in a message a person writes |
 | Section 14.7, working-channel invitations | **specified, not implemented** as packets; the dance itself ships in binary for one pair of bearers, the WiFi-Direct negotiation (BLE subtype `0x57` ADVERT/REQ/OFFER, `docs/ble5.md`) coordinates exactly this move from the shared advert channel to a private fast lane, and 14.7 is that handshake generalised to every bearer, in text, signed |
 | Section 3.1, one person on several devices | **specified, not implemented.** Nothing numbers a device today: a station wears its bare callsign, and the chat wapp matches `d:` against that alone. The pieces the rule needs are already on the air, a beacon carries `f:` and `lx:`, so a device can see a sibling and tell it apart, but no code adopts a suffix, prefers the conventional number for its `type:`, or refuses a command addressed to a person |
@@ -12008,21 +12010,21 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | `scope:` | `local` is enforced on the sending bearer by the app and the station firmware; `regional`, the arrival check and the unknown-word rule are specified and not yet implemented |
 | `lang:` | not implemented |
 | `nick:` and signed identity | **implemented**: `t:identity` is self-signed and periodic (the "Periodic `t:identity`" row below) and `nick:` feeds the names table (section 12.9.6) |
-| `t:mailbox` | **implemented**: a receiving station records verified declarations (windows and `remove:mailbox` included, `lib/services/xprs/xprs_archive.dart`), and a station now COMPOSES one naming its own archivers whenever that list changes, which is what lets a recipient send its receipt to the sender's holder (12.8.3); custody consults the declaration when choosing where to hand mail next. The ESP32 station (2026-11-08) records a declaration only once its signature held, with its identifier, `hold:` list, `since:`/`until:` and this station's place in the list (kept when not named, for routing), answers "who holds for X" by the narrowest active window (`xprsindex_holders_for`), honours `remove:mailbox r:<id>`, and asks its deep peers `kind:mailbox` every six hours (12.9.5). A web visitor's page signs `t:mailbox hold:<station>` when the station offers itself on `/api/session` (spec/API-HTTP.md) |
+| `t:mailbox` | **implemented**: a receiving station records verified declarations (windows and `remove:mailbox` included, `lib/services/xprs/xprs_archive.dart`), and a station now COMPOSES one naming its own archives whenever that list changes, which is what lets a recipient send its receipt to the sender's holder (12.8.3); custody consults the declaration when choosing where to hand mail next. The ESP32 station (2026-11-08) records a declaration only once its signature held, with its identifier, `hold:` list, `since:`/`until:` and this station's place in the list (kept when not named, for routing), answers "who holds for X" by the narrowest active window (`xprsindex_holders_for`), honours `remove:mailbox r:<id>`, and asks its deep peers `kind:mailbox` every six hours (12.9.5). A web visitor's page signs `t:mailbox hold:<station>` when the station offers itself on `/api/session` (spec/API-HTTP.md) |
 | Several mailboxes with windows, and cancellation | **implemented on the receiving side** (see `t:mailbox` above); a composer states one open-ended declaration, not several windowed ones |
-| A browser visitor as a station the archiver serves (12.1, 12.7, 12.8.1, 12.8.3 step zero and step 1) | **implemented on both reference stations** (2026-11-08): a packet posted through the web page, or a key proven on `/api/session`, is a hearing on `lan` (the devices table, `hears:`, gossip with the station as gateway; L2 only for a client on the station's own network) marked internally as having come through the API, so held mail for the visitor is delivered through the page and never re-aired on the LAN; the station offers to be the mailbox of a visitor with no holder and serves them from that moment (their mail class 3 / the protected shelf), the page signs the declaration and acknowledges the mail it shows with `t:receipt s:ack`, a served visitor's outgoing mail is deposited verbatim with the station's archivers after 30 s unacknowledged, and the station's re-transmission of a visitor's packet on its radios carries `via:<station>`. Mail over HTTP is served to its two parties' sessions and the owner only |
-| `t:service` | **implemented**: the discovery beacon carries a signed `t:service` with the station's `serve:` claim, and a receiving station records it (`XprsMonitor`), which is what the archiver, relay and role filters read |
+| A browser visitor as a station the archive serves (12.1, 12.7, 12.8.1, 12.8.3 step zero and step 1) | **implemented on both reference stations** (2026-11-08): a packet posted through the web page, or a key proven on `/api/session`, is a hearing on `lan` (the devices table, `hears:`, gossip with the station as gateway; L2 only for a client on the station's own network) marked internally as having come through the API, so held mail for the visitor is delivered through the page and never re-aired on the LAN; the station offers to be the mailbox of a visitor with no holder and serves them from that moment (their mail class 3 / the protected shelf), the page signs the declaration and acknowledges the mail it shows with `t:receipt s:ack`, a served visitor's outgoing mail is deposited verbatim with the station's archives after 30 s unacknowledged, and the station's re-transmission of a visitor's packet on its radios carries `via:<station>`. Mail over HTTP is served to its two parties' sessions and the owner only |
+| `t:service` | **implemented**: the discovery beacon carries a signed `t:service` with the station's `serve:` claim, and a receiving station records it (`XprsMonitor`), which is what the archive, relay and role filters read |
 | `t:command` and `t:result` | **implemented** for `cmd:history`: the phone and desktop host answer a command addressed to them with signed results (`lib/services/xprs/xprs_history_server.dart`); no other command is acted on yet |
-| `cmd:history`, backfill by replay | **implemented**: every device keeps a spool by default (500 MB or a year, the owner's numbers per section 30.3) and re-airs the original packets newest first on request, `code:202`, the page, then `code:200` or `code:206`, metered per section 30.2 and paced for the advert channel. Since 2026-11-17 an always-on archiver (the Flutter side) answers up to 16 askers at once on the directed lane alone while one replay holds the radio, two questions per asker, and an asker with no directed path is told `429 m:busy` (12.9.4 "concurrent"); an ordinary archiver keeps one replay. The ESP32 station, always-on, queues up to four asks and answers them one after another; ordinary, it keeps one |
+| `cmd:history`, backfill by replay | **implemented**: every device keeps a spool by default (500 MB or a year, the owner's numbers per section 30.3) and re-airs the original packets newest first on request, `code:202`, the page, then `code:200` or `code:206`, metered per section 30.2 and paced for the advert channel. Since 2026-11-17 an always-on archive (the Flutter side) answers up to 16 askers at once on the directed lane alone while one replay holds the radio, two questions per asker, and an asker with no directed path is told `429 m:busy` (12.9.4 "concurrent"); an ordinary archive keeps one replay. The ESP32 station, always-on, queues up to four asks and answers them one after another; ordinary, it keeps one |
 | `cmd:file`, fetching bytes by hash | **implemented**: a station answers a signed `cmd:file` for any hash it holds, gated by the audience the reference was shared with (`lib/services/xprs/xprs_file_server.dart`, `xprs_file_acl.dart`), re-sending only what a `have:` map lacks over the packet lane and bracketing the bulk lane with `t:result`; the resolution ladder underneath it (Reticulum direct, DHT, LAN, I2P, BitTorrent) is what the fetcher falls back to when no station answers |
-| Section 11.8 unattended: a station finding and installing its own next firmware | **implemented** on the ESP32 station (2026-10-25, `common/xprs_fwfetch`, `docs/plan-firmware-folders.md`): with `fwauto` on it asks an archiver `cmd:history kind:file only:<publisher>` every six hours, takes the newest `<board>-<version>.bin` tagged with its channel whose description verifies against the pinned `fwkey`, fetches it with `cmd:file` over a Reticulum link and resource streamed into the OTA slot (`common/xprs_rns`), and installs under 11.8's rollback. The link and resource receiver are checked against reticulum-dart's own file server on the host; not yet bench-tested end to end. Every XPRS app keeps the released images and relays the publisher's signed descriptions verbatim to its archivers (the app's FirmwareMirrorService, on by default), so the archiver a station asks holds the answer and the bytes; a station with storage keeping and serving copies (12.9.2) is not written |
+| Section 11.8 unattended: a station finding and installing its own next firmware | **implemented** on the ESP32 station (2026-10-25, `common/xprs_fwfetch`, `docs/plan-firmware-folders.md`): with `fwauto` on it asks an archive `cmd:history kind:file only:<publisher>` every six hours, takes the newest `<board>-<version>.bin` tagged with its channel whose description verifies against the pinned `fwkey`, fetches it with `cmd:file` over a Reticulum link and resource streamed into the OTA slot (`common/xprs_rns`), and installs under 11.8's rollback. The link and resource receiver are checked against reticulum-dart's own file server on the host; not yet bench-tested end to end. Every XPRS app keeps the released images and relays the publisher's signed descriptions verbatim to its archives (the app's FirmwareMirrorService, on by default), so the archive a station asks holds the answer and the bytes; a station with storage keeping and serving copies (12.9.2) is not written |
 | `cmd:put`, depositing bytes | **specified, not implemented** as a command; the machinery exists as the Reticulum deposit session (`FileDepositSession`) and the MSP bulk lane's accept-at-size handshake, what is missing is the XPRS ask in front of them |
 | `q:have` / `s:have`, who holds a file | implemented: a holder answers `have:full` from its store, a miss names other holders from the sources index; the mid-transfer `have:` map of 7.7.6 rides `cmd:file` |
-| Listings (`XFL1`), folders as snapshots | **implemented** as the packet-layer form of the shipped folders lane (2026-10-25): the app builds the deterministic XFL1 listing, stores and holds it, and publishes the signed `t:file kind:folder` with one signed `t:file` per member, `tag:` naming the channel, deposited with the archivers (`lib/services/xprs/xprs_folder.dart`, `POST /api/xprs/folder/publish`); the ESP32 station reads listings and descriptions (`common/xprs_folder`) and fetches a member it wants with `cmd:file` over a Reticulum link and resource it now speaks (`common/xprs_rns/rns_link.c`, `rns_resource.c`, streamed into the OTA slot). The live op-log folders remain the mutable lane; a snapshot is published from one on demand |
+| Listings (`XFL1`), folders as snapshots | **implemented** as the packet-layer form of the shipped folders lane (2026-10-25): the app builds the deterministic XFL1 listing, stores and holds it, and publishes the signed `t:file kind:folder` with one signed `t:file` per member, `tag:` naming the channel, deposited with the archives (`lib/services/xprs/xprs_folder.dart`, `POST /api/xprs/folder/publish`); the ESP32 station reads listings and descriptions (`common/xprs_folder`) and fetches a member it wants with `cmd:file` over a Reticulum link and resource it now speaks (`common/xprs_rns/rns_link.c`, `rns_resource.c`, streamed into the OTA slot). The live op-log folders remain the mutable lane; a snapshot is published from one on demand |
 | Inline files in `b:` | 7.7.6 implemented: chunks by offset as datagrams, the receiver's `have:` map, the holder's re-send of the gaps; the 7.7.4 nine-part `n:X/Y` split of `b:` is **specified, not implemented** |
 | A file in a conversation (7.7.7) | **implemented**: the reference is lifted out of the caption into `file:` with `size:` and `name:`, a picture too large for the packet lane travels as a preview plus a `t:file r:` describing the original, and automatic fetching is by bearer -- packet-lane sized on sight, larger only where a link that is not a shared radio can carry it |
 | Deterministic torrents, `ih:` derivable | **implemented** (`lib/services/torrent_service.dart` builds byte-identical torrents from content, so every holder derives one infohash) |
-| `serve:archive` | **implemented, and announced only by a public archiver**: every device spools its own traffic and that of the callsigns it follows, which needs no claim and makes none. The claim goes on the air when the operator opts into keeping strangers' packets — the default on a powered machine, off in a pocket (12: silence is not consent) — and dropping it drops the answers to strangers with it, leaving the station's own publications and the rooms it keeps still served |
+| `serve:archive` | **implemented, and announced only by a public archive**: every device spools its own traffic and that of the callsigns it follows, which needs no claim and makes none. The claim goes on the air when the operator opts into keeping strangers' packets — the default on a powered machine, off in a pocket (12: silence is not consent) — and dropping it drops the answers to strangers with it, leaving the station's own publications and the rooms it keeps still served |
 | Section 13.4, one port for Reticulum and XPRS | **implemented** on the TCP hub listener: port 4242 answers HDLC-framed Reticulum and line-oriented XPRS on one socket, told apart by the first byte |
 | Retention policy, and keeping by worth rather than by age | deliberately unspecified (section 30.3); the shipping custody store bounds itself at 100 MB or 7 days and evicts `ORDER BY urg, ts`, which is exactly the kind of local decision this format leaves alone |
 | Paged replies, `code:206` | **implemented** by the history responder: twelve packets a page over the air, the probe row deciding 206 against 200, and the requester continuing by moving `until:` |
@@ -12031,18 +12033,18 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | `root:` on a reply | not implemented; the chat wapp threads by parent pointer only (`docs/aprs-xt.md`), so a lost middle orphans the rest |
 | `t:file` and `size:` (now also `name:`, `ph:`, `kind:folder`, `count:`) | **implemented as a packet** on the publishing side (2026-10-25): the app composes signed member and folder descriptions with `size:`, `name:`, `tag:` and `kind:folder`/`count:` (`xprsDescribeMember`, `xprsDescribeFolder`), and the ESP32 station reads them (`xfolder_desc_member`, `xfolder_desc_folder`); `ph:` is not yet written. The NOSTR kind-1063 metadata remains the app's own index |
 | `link:`, `busy:` and `txtime:` | not implemented; the Reticulum side tracks announce cadence and the LoRa drivers know the duty cycle, but nothing measures or publishes channel occupancy |
-| `hears:` | **implemented**: every phone beacon (BLE and LAN) and every ESP32 beacon carries who the station heard directly, signed, cut to the bearer's budget with `peers:` the true total (15.6.4), and the same claim is deposited with the station's archivers (12.1). An earlier note here said the opposite; it described `hal_rns_nodes`, which lists Reticulum announces and is not this field |
+| `hears:` | **implemented**: every phone beacon (BLE and LAN) and every ESP32 beacon carries who the station heard directly, signed, cut to the bearer's budget with `peers:` the true total (15.6.4), and the same claim is deposited with the station's archives (12.1). An earlier note here said the opposite; it described `hal_rns_nodes`, which lists Reticulum announces and is not this field |
 | `t:report` | not implemented; the chat wapp has moderation ops but no way for an ordinary station to flag anything |
 | `add:repost` | not implemented; the chat wapp has reactions (`add:like`) and no repost |
 | `t:place` | not implemented; nothing in the codebase reports a thing that is not the sender |
-| Avatar and description on `t:identity` | implemented: `nick:`, `file:` and `m:` from the profile, `url:` where the station serves its web chat (the server edition, from its public name), `-` to clear, split at the 250-byte packet; aired on a change and once a day, deposited with the archivers; receivers keep the newest value per field and fetch the picture with `cmd:file` for the stations they know or are showing. A NOSTR kind-0 note carries the same for NOSTR clients |
+| Avatar and description on `t:identity` | implemented: `nick:`, `file:` and `m:` from the profile, `url:` where the station serves its web chat (the server edition, from its public name), `-` to clear, split at the 250-byte packet; aired on a change and once a day, deposited with the archives; receivers keep the newest value per field and fetch the picture with `cmd:file` for the stations they know or are showing. A NOSTR kind-0 note carries the same for NOSTR clients |
 | Section 30, airtime | not implemented as stated here, though the Reticulum side has real cadences (30 s charging, 5 min on battery) and the NOSTR side has stranger-serving budgets |
 | `t:status` | not implemented; the Social wapp has a feed, but it is NOSTR kind-1 notes over the internet and Reticulum rather than XPRS packets (`docs/social.md`) |
 | `mood:` and client theming | not implemented; nothing reads a mood and no client changes appearance for one |
 | `X5` group callsigns and `t:moderate` | **implemented** in the core (`XprsGroups`, `XprsGroupAct`): grants and acceptances, `role:mod`, revocation and suspension, `since:` voids, `hide:message`, the moderator's `edit:` / `remove:message` of section 10.4.1, and `state:closed` / `state:open` of section 10.4.2, judged at the act's moment; the chat wapp's closed groups use it |
-| Correcting and withdrawing, sections 7.8 and 10.4.1 | **implemented**: `edit:` and `r:<id> remove:message` for 1:1, closed groups, rooms, Status and Alerts; archivers purge a verified withdrawal and keep a tombstone; the courier releases a carried copy only on a verified one |
+| Correcting and withdrawing, sections 7.8 and 10.4.1 | **implemented**: `edit:` and `r:<id> remove:message` for 1:1, closed groups, rooms, Status and Alerts; archives purge a verified withdrawal and keep a tombstone; the courier releases a carried copy only on a verified one |
 | A station's own rooms, section 10.10 | **implemented** in the core's `WebChatApi` and the web chat: an administrator who proved their key, moderators appointed with `role:mod` and accepting, `remove:message` and `revoke:` [`until:`] signed in the browser, lifting by the station's grant; the boards do not have it yet |
-| Archivers handing on, section 12.9.8, and the file records of 12.9.2 | **implemented** in the core and the server edition (`XprsArchiverPush`, `XprsFileIndex`): Global talk, removals, mailbox declarations, key bindings and file records are handed to the other always-on archivers as they arrive; `portal/test/interop_federation.py` runs three real stations and checks the rooms, who is cared for where, mail from a person at one archiver to a person at another, a file found by its hash, and a moderator's removal reaching all three; with `--live` the station already running is one of the three (first full pass on the real network 2026-11-28, 46 of 46; a second run passed 43, so it is not yet stable there). Not on the boards: an ESP32 archiver is handed these packets and keeps them, and hands on nothing itself |
+| Archives handing on, section 12.9.8, and the file records of 12.9.2 | **implemented** in the core and the server edition (`XprsArchiverPush`, `XprsFileIndex`): Global talk, removals, mailbox declarations, key bindings and file records are handed to the other always-on archives as they arrive; `portal/test/interop_federation.py` runs three real stations and checks the rooms, who is cared for where, mail from a person at one archive to a person at another, a file found by its hash, and a moderator's removal reaching all three; with `--live` the station already running is one of the three (first full pass on the real network 2026-11-28, 46 of 46; a second run passed 43, so it is not yet stable there). Not on the boards: an ESP32 archive is handed these packets and keeps them, and hands on nothing itself |
 | Moderators of the public rooms, section 10.10.3 | **implemented** in the core (`XprsPublicModerators`), the server edition and the web chat: the list from `xprs.dev/moderators.json` (read when an uplink comes up, at most every twelve hours; the last copy read is kept, none is in the build), a listed key's undirected `r:<id> remove:message` judged in the receive funnel, the archive's delete and tombstone, the act kept and asked for with the room, and Delete in the page's message menu for a visitor whose key is listed. The app's Chat hides what was removed and offers Delete to a listed moderator, through the verbs it uses for a closed group's moderators, and Settings has the switch. The boards' engine (`xwc.c`) honours the list for what it shows visitors and takes a listed visitor's removal; a board reads the list over TLS checked against the site's root, so one without the memory for the handshake honours nobody. Signature checks that fail are limited per minute in both engines |
 | Subgroups, `role:sub` nested five levels deep | not implemented; the chat wapp has a sub-room tree, but on NOSTR rooms and with authority inherited down the tree rather than stopping at each key |
 | Never filtering `sos`, `warning` and `info` by membership | not implemented; there is no membership filter to exempt them from |
@@ -12052,7 +12054,7 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | `q:sign` and signed receipts | not implemented |
 | Recurring windows, `site:`, `source:`, `range:` on `t:channel` | not implemented |
 | `source:`, `backup:`, `uplink:`, `plan:` (13.0.4) | **implemented** in the shared core (app and server): stated in Settings > Hardware, defaulted where not, carried on the station's `t:observation` |
-| Advertising an archiver (13.0.5): `size:`, `bw:`, the hourly `t:service`, the cache, `kind:service` answers carrying the observation | **implemented** in the shared core (app and server). The ESP32 firmware announces neither `size:` nor `bw:` |
+| Advertising an archive (13.0.5): `size:`, `bw:`, the hourly `t:service`, the cache, `kind:service` answers carrying the observation | **implemented** in the shared core (app and server). The ESP32 firmware announces neither `size:` nor `bw:` |
 | Section 15.5.2 energy readings | partly; the app keeps the latest energy readings a station reports and shows them in its station panel. Nothing sends them yet |
 | `t:challenge` and `t:response` | not implemented; no challenge exists, and a spoofed authority-issued callsign is currently undetectable |
 | Periodic `t:identity` | implemented; self-signed, aired on every active bearer at start and every 30 minutes (29.1), and `q:identity` is answered directly |

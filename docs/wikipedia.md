@@ -151,7 +151,7 @@ submitting.
   unconnected broadcast model, digipeaters, hop limits and IGates before it
   lists packet types, because the packet types only make sense once a reader
   knows how packets move. The draft does the same with relays, carriers,
-  gateways and archivers.
+  gateways and archives.
 - **Anticipate the reader's objection.** The best paragraph in the APRS
   article begins "While it would seem that using unconnected and unnumbered
   packets ... would result in poor reliability ... this is not the case,
@@ -278,8 +278,8 @@ its operator, and none is required:<ref name="spec-purpose" />
 * a '''carrier''' holds a message for a station that is absent and hands it
   over when that station is heard again, in exchange for a signed receipt;
 * a '''gateway''' passes traffic between XPRS and something that is not XPRS,
-  such as an archiver on the Internet or APRS-IS, as an APRS IGate does;
-* an '''archiver''' keeps packets it has heard, the publications of stations
+  such as an archive on the Internet or APRS-IS, as an APRS IGate does;
+* an '''archive''' keeps packets it has heard, the publications of stations
   that chose it, and mail waiting for absent recipients, and answers requests
   for them;
 * a '''file server''' holds files identified by their content hash and serves
@@ -289,12 +289,12 @@ The specification contrasts this with APRS, where a packet that is missed is
 lost. XPRS adds [[store and forward]] custody: a carrier keeps its copy until a
 receipt shows that the message arrived, and a station that was away can ask
 for the traffic it missed.<ref name="spec-purpose" /> In place of APRS-IS, each
-station deposits its traffic with archivers its operator chooses, or with
-none. Archivers exchange directories of which station keeps what, rather than
-copies of one another's traffic, so that no single archiver holds the whole
+station deposits its traffic with archives its operator chooses, or with
+none. Archives exchange directories of which station keeps what, rather than
+copies of one another's traffic, so that no single archive holds the whole
 network.<ref name="spec-archiver">{{cite web |last=Brito |first=Max
 |title=XPRS, eXtended Packet Radio System |url=https://xprs.dev/spec/
-|at=§12 Archiver |website=xprs.dev |access-date=2026-09-10}}</ref>
+|at=§12 Archive |website=xprs.dev |access-date=2026-09-10}}</ref>
 
 Each transport is governed by its own airtime rules, and a station sending on
 several is bound by the strictest of them; for LoRa in the [[ISM radio
@@ -449,7 +449,7 @@ implementations both replay it in their test suites.<ref name="readme" /> As of
 September 2026 the specification's own implementation-status section lists a
 number of features as specified but not yet implemented, among them signed
 receipts by default, callsign suffixes for multiple devices, and publishing to
-chosen archivers.<ref name="spec-status">{{cite web |last=Brito |first=Max
+chosen archives.<ref name="spec-status">{{cite web |last=Brito |first=Max
 |title=XPRS, eXtended Packet Radio System |url=https://xprs.dev/spec/
 |at=§37 Implementation status |website=xprs.dev |access-date=2026-09-10}}</ref>
 
