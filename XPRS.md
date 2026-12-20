@@ -1465,6 +1465,19 @@ in this document is sealed with it. A body of P bytes seals to
 `16 + 16 * (floor(P / 16) + 1)` bytes: 43, 64, 86, 107 and 128 characters for
 bodies of up to 15, 31, 47, 63 and 79 bytes.
 
+**A key nobody has heard is asked of the archives.** A sender that holds no
+`t:identity` for the recipient does not send in the clear and does not
+give up: the message waits sealed-to-be, and the sender asks `q:identity`
+of the recipient and `cmd:history kind:identity only:<recipient>` of
+archives, in this order: the archives the recipient declared
+(`t:mailbox hold:`, 13.12), which were handed its identity with every
+deposit; the sender's own archives; then the always-on archives it knows,
+which gather every identity the federation holds (12.9.6). A miss is
+followed through its `m:try` (12.9). For `X1` to `X5` any archive's
+answer will do: the callsign derives from the key (section 3), so a
+lying archive cannot plant one. An issued callsign is taken on the
+agreement of 6.4.2, never on one replay.
+
 ### 6.2.1 Hiding parts of a message
 
 `x:` seals a whole body. This section hides PARTS of one, the way a
