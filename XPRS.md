@@ -1198,6 +1198,12 @@ carries traffic from sensors with no key, from stations too small to sign, and
 from software written before this section. What a receiver must not do is
 present an unsigned packet as though its `f:` were established.
 
+This holds under a held callsign too (section 6.4.2). The signer key a
+receiver checks against is the key holding the callsign in `f:`: a packet
+signed by another key is forged and is not kept, while an unsigned packet
+under the same callsign is kept and shown as unsigned. A person writing by
+hand on a radio often cannot sign, and is not an impostor for it.
+
 One exception remains, and it is not economy.
 
 A **challenge and its response** carry their own proof: the response is signed,
@@ -1832,6 +1838,14 @@ Four rules:
   page, not in an answer to a request. With no `scope:` it is global, like any
   packet.
 
+**A linked account is public.** A person who links an e-mail address, a
+Telegram account or a node on another network to their key does so for
+others to find them by it, and archives need to read it to route to them.
+An implementation states these kinds without `scope:` (global), deposits them
+with the primary directory and the person's archives (section 6.4.2), and
+serves them to whoever asks. Only a radio address (`ble`, `wlan`), useful to
+nobody out of range, is stated with `scope:local` by default.
+
 **The kinds are values, not keys.** New ones will keep arriving for as long as
 there are networks to be on, and each is one line in this table, never a new
 key. A receiver that meets a kind it does not know keeps it and shows it as
@@ -1846,7 +1860,7 @@ written; it refuses nothing.
 | `wlan` | WLAN addresses, the same form | as `ble` |
 | `meshtastic` | Meshtastic nodes as section 3.2 writes them, `MT` and eight digits | lets a reply to the node reach the person |
 | `meshcore` | MeshCore nodes, `MC` and eight digits | as `meshtastic` |
-| `email` | e-mail addresses | goes as far as its owner chooses with `scope:` |
+| `email` | e-mail addresses | public, like every linked account |
 
 **What this proves, and what it does not.** The signature proves that the
 holder of the key SAYS these are theirs. It proves nothing about the other
@@ -1902,7 +1916,7 @@ relay them.** Relaying one puts an unidentified transmission on the air under
 the gateway operator's licence, and the operator, not the sender, answers for
 it.
 
-### 6.4.2 Associating an issued callsign with a key
+### 6.4.2 Associating a callsign with a key
 
 An operator who wants their traffic to be verifiable under their real callsign
 announces the binding themselves, with the identity packet of section 7.3 and
@@ -1935,18 +1949,33 @@ no arithmetic relationship to any key, and this format has no registry and
 issues no credentials. A second station can announce the same callsign with a
 different key, and both announcements will verify.
 
-**An issued callsign belongs to one key, for a year after that key was last
-active under it.** This is how receivers agree on who holds a callsign that
-no arithmetic ties to a key:
+**A callsign belongs to one key, for a year after that key was last heard
+under it.** This is how receivers agree on who holds a callsign. It applies
+to issued callsigns, which no arithmetic ties to a key, and to `X1`, `X2`,
+`X3`, `X4` and `X6` callsigns as well: arithmetic says which keys MAY hold a
+derived callsign (section 3), but a short one is shared by many keys (one
+key in about a million shares a four-character `X1`, one in a thousand a
+two-character one), so arithmetic alone cannot say which of them does. `X5`
+addresses are not leased: a group is nobody's (section 10.1).
 
 - The first key a receiver hears claim a callsign, in a signed identity
-  packet, holds it. Every verified packet the holder sends under that
-  callsign starts the year again.
+  packet, holds it. A derived callsign is claimed only by a key it derives
+  from. Hearing the holder under the callsign starts the year again. An
+  archive MAY bring these times up to date in a periodic pass over what it
+  holds instead of per packet; once a week is enough for a year.
 - While the lease runs, any other key using the callsign is an impostor. Its
-  identity packet binds nothing, and its packets under that callsign do not
-  verify.
+  identity packet binds nothing, its signed packets under that callsign do
+  not verify, and an archive does not keep or serve them. Unsigned packets
+  under the callsign are kept as before (section 6.1).
 - After a year in which the holder was not heard, the callsign is free, and
   the next key to claim it holds it. The former holder has no claim left.
+
+**One key holds one callsign of each derived kind.** A person is one key
+with one `X1`; several `X1` callsigns are several accounts, each with its
+own key. A key that claims a new `X1` (a longer label of the same key, say)
+gives up the one it held, and the same goes for `X2`, `X3`, `X4` and `X6`.
+Issued callsigns are not limited: they ride on the holder's `X1` key, as
+many as the operator holds licences, each leased on its own.
 
 **Every time in this rule is when the receiver HEARD something, on its own
 clock, and never the `ts:` a packet carries.** `ts:` is whatever its author
@@ -1959,9 +1988,15 @@ own word.
 **A receiver that was not there asks the ones that were.** A station that
 has only just arrived has heard nothing, and by the rule above a history
 replay teaches it nothing. An impostor that happened to reach it first would
-hold the callsign on it. So an archive states, in its directory (section
-12.9), who it heard holding each issued callsign, on lines an older reader
-skips:
+hold the callsign on it. So an archive states who it heard holding each
+leased callsign, in a keys file its directory names (section 12.9) on a
+line an older reader skips:
+
+```
+XKEY1 file:<ref>.xkey
+```
+
+The keys file is text: a first line `XKEY1`, then one line per callsign:
 
 ```
 XKEY1 CT1ABC npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f 2026-03-01_09:30:00 2026-11-21_00:00:00
@@ -1969,9 +2004,13 @@ XKEY1 CT1ABC npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f 2026-
 
 The word `XKEY1`, the callsign, the key, when the archive first heard that
 key hold it, and when it last heard it do so (written to the day, so a
-holder speaking again does not change the directory's hash). An archive
-writes only what it heard ITSELF, never what another told it: repeated, one
-voice would count many times. Five hundred lines at most.
+holder speaking again does not change the file's hash). An archive writes
+only what it heard ITSELF, never what another told it: repeated, one voice
+would count many times. Lines sorted by callsign, 50 000 at most. The file
+is fetched by its digest like any file (section 7.7), and a reader on a
+connection paid by the megabyte MAY wait for another before fetching it.
+An older archive wrote the same lines inline in the directory; a reader
+still reads those.
 
 A reader puts them together like this:
 
@@ -1993,8 +2032,35 @@ This does not make a liar impossible, only expensive: to plant a holder it
 takes most of the archives a station relies on, where one transmitter was
 enough before.
 
-None of this applies to `X1` to `X5`: those have exactly one key, or for `X5`
-one founding (section 10.1), by arithmetic.
+**One archive is the primary directory, and it outranks the others.** The
+network needs one canonical answer to "who holds this callsign", and it is
+the archive at `hub1.xprs.dev`:
+
+```
+X3N5K5   npub1n5k53fd3csvu9gsj75yk9p6ccxhk2kdhasqj5am4na30gfhwp8ysn5669j
+```
+
+- Every reader reads its directory and keys file, whatever archives it
+  chose, and asks it first for a key it needs (section 6.2). Its directory
+  announcement counts only when signed by the key above.
+- Where its keys file names a holder, that holder stands, against the
+  reader's own hearing and against any agreement of other archives. The
+  primary itself goes by what it heard.
+- A person's identity, statements (section 6.3.3), decoration and
+  declaration of where their mail is kept (section 13.12) are deposited
+  with the primary as well as with the archives the person chose, so the
+  primary holds the whole account record, and the chosen archives keep it
+  too, for redundancy.
+- An implementation that makes a key at random SHOULD ask the primary
+  whether its callsign is taken, with the station API's history query
+  (`kind=identity`, `call=<callsign>`), and draw another key if a verified
+  identity row names a different `k:`. Offline, it keeps the key; a reader
+  that later finds the callsign held by another key tells its owner, who
+  makes a new key or uses a longer label of the same one.
+
+The primary is a convenience of agreement, not an authority over anybody's
+words: it decides nothing about unsigned packets, and a network that cannot
+reach it goes on by the rules above.
 
 | Question | Answered by |
 |---|---|
@@ -6782,8 +6848,9 @@ X1QZ3N 2026-08-17_14:05:02
 ```
 
 One line per callsign, `call` then `ts`, sorted by callsign. A line that is not
-a callsign and a time names something else the archive publishes (today only
-the groups index of section 12.9.7); such lines come directly after the magic,
+a callsign and a time names something else the archive publishes (the groups
+index of section 12.9.7, `XGRP1 file:`, and the keys file of section 6.4.2,
+`XKEY1 file:`); such lines come directly after the magic,
 before the first callsign, and a reader skips any line it cannot read. The directory is an
 ordinary content-addressed file: named in its archive's signed announcement,
 fetched with `cmd:file`, verified against its reference like anything else.
@@ -7160,9 +7227,18 @@ t:command f:X1QZ3N d:X3ARC1 ts:2026-11-17_09:00:00 cmd:history kind:identity sin
   moves `until:` to a window that holds nothing and ends the fetch early.
 
 **What a responder owes it.** An untargeted `kind:identity` answer includes
-every identity the archive holds, groups' included. The one thing held back
-is a room the station itself hosts and has not shared with the asker (section
-10.10); a group the station merely carries is not its secret to keep.
+every identity the archive holds, groups' included. Two things are held back:
+a room the station itself hosts and has not shared with the asker (section
+10.10), since a group the station merely carries is not its secret to keep;
+and a key binding (`k:`) for a callsign another key holds (section 6.4.2),
+which a station may still keep from before it learned the holder but never
+hands on.
+
+**The primary is asked too.** Besides the archives it chose and the
+always-on ones, a station asks the primary directory (section 6.4.2) on a
+connection not paid by the megabyte; on one that is, it asks the primary
+only for the callsigns it is about to write to or must name, for instance
+the members of a group on screen.
 
 **From a name to the rest.** A name found is a callsign, and the callsign is
 the key to everything else, through the same federation:
@@ -12087,6 +12163,7 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | Sections 3.2, 9.11.5, 14.8, the LoRa modes and the channel shared with Meshtastic | **implemented** in the ESP32 firmware (`common/xprs_meshtastic`, `docs/lora.md`): LongFast on Meshtastic's frequency, XPRS in its own frames, Meshtastic relayed by Meshtastic's rules, and messages, direct messages (Meshtastic's public-key form), replies, likes and names translated both ways. Bench-validated 2026-09-19 against a stock Meshtastic 2.7.26 node and the Meshtastic Android app; a gateway delivers only to nodes it heard itself. The LoRa mode (`xprs`, `meshtastic` or `meshcore`) is switched live, with no restart, by config, on the T-Deck's screen, from the serial console or by an owner's `cmd:set lora:`; a station can also survey every mode in turn and report who is on each. The first two modes and the live switch are verified on the bench; the P1-Pro (nRF52, `xprs` mode only) is heard again by stations in `xprs` mode. `meshcore` mode carries XPRS on MeshCore's channel, relays MeshCore's own traffic by its flood rules and translates messages both ways, adverts and direct messages included (`common/xprs_meshcore`, host-tested against the published layouts, against OpenSSL and against a simulated MeshCore node); Bench-validated 2026-09-20 against a node running MeshCore v1.17.1: an XPRS callsign appears in its contact list, channel messages and direct messages cross both ways, and a direct message is acknowledged into a signed gateway receipt. Its repeaters do not carry XPRS's own frames, so XPRS on that channel is direct-range only. On that side a channel message is unsigned and names its sender only by a name, so one crosses only when an advert this station heard carries that name. The remote switch is host-tested, not yet on the bench |
 | Section 6.4.1, no self-generated callsign onto licensed spectrum | **implemented** in the firmware: the SA818 transmitter on the kv4p refuses a frame from an `X1` to `X5` sender, or from a callsign of another network (section 3.2), at the one function every web-chat, console and BLE-bridged frame goes through, and the web chat says why; the APRS-IS iGate logs in receive-only (passcode -1) until an issued callsign is set (`POST /api/igate/callsign`), and never gates up a frame from an `X1` to `X5` sender. `xprs_is_self_generated` and `xprs_is_unissued` in `common/xprs_codec` decide both. The app and the chat wapp no longer connect to APRS-IS at all |
 | Section 6.4.2, an issued callsign bound to a key by `t:identity` | **implemented** in the app: an operator enters the callsign on their licence in the profile editor, every packet this station originates then carries it in `f:`, and `publishIdentity` airs the self-signed binding at once rather than waiting for the 30-minute cadence (29.1). The receive side already bound such an announcement, because it checks the self-signature against the `k:` it carries and never the derivation. A peer's issued callsign is now believed on that binding too, where before it was silently replaced by the `X1` its key derives. The app keeps `onlyIfUnknown`, so the first speaker for a callsign wins, and it is **a record each node keeps and never a verdict any node transmits**: nothing claims a callsign is licensed, on the wire or on the screen |
+| Section 6.4.2, every keyed callsign leased, one per kind per key, hub1 primary, keys file | **implemented** in the Dart core (2026-12-21), so on phones, desktops and the Linux server alike: `XprsPeople.claimCallsign` leases issued and derived callsigns (a derived one only to a key it derives from), one X1 to X6 per key; the archive verifies under the holder and drops a signed packet from another key, keeps unsigned ones; a weekly pass over the archive moves the last hearing (`heardAt`); each archive publishes an `XKEY1 file:` keys file and reads hub1's (signed by X3N5K5) first, waiting for Wi-Fi on mobile data; the history server withholds a binding whose `k:` is not the holder; identity statements and the mailbox declaration are also deposited with hub1; onboarding asks hub1 and draws another key when a random callsign is taken. ESP32 stations: not yet |
 | File references by content hash | **implemented**, in the base64url form this document now specifies (`MediaRef`); the older 64-hex form is still read |
 | Identity announcement | implemented |
 | `key:value` fields separated by spaces | **implemented** everywhere the device transmits: the beacon, carried mail, and the chat wapp since 0.4.38. The three-`0x1F`-field frame remains only as a fallback that is still read, and that chat still sends for its control frames |
