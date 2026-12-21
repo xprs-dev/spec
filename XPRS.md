@@ -488,6 +488,21 @@ any gateway in range carries back. Four rules:
 The letters are the network's, so a further one takes two more letters and
 nothing else changes. `X` stays XPRS's alone.
 
+**E-mail is the exception that needs no letters.** A person who writes from
+e-mail is named by their address, as written, in lower case, at most 80
+characters, because that is what a reader recognises and answers:
+
+```
+t:message f:alice@example.org d:X1QZ3N ts:2026-12-21_16:04:00 zmid:em1a2b3c4d5e6f7a8b x:pQ4m9xT2vB8kR via:X3N5K5
+```
+
+The `@` is the whole test: no callsign holds one, so an address can never be
+mistaken for a callsign, and the four rules above hold as they are. It is
+never signed, it is shown as relayed by the gateway in `via:`, every gateway
+writes the same address, and a reply to it (`d:alice@example.org`) leaves
+through any e-mail gateway. Section 9.11.5 says how such a gateway seals what
+it carries.
+
 ### 3.3 Bots, and the X2 callsign
 
 A bot is a program that acts by itself, with nobody at a keyboard. It holds a
@@ -716,7 +731,7 @@ The type is fixed by this document and is never transmitted.
 | `words` | one or more lowercase words separated by commas | `ack,read` |
 | `label` | lowercase letters, digits and `-`, at least one character | `field-day` |
 | `labels` | one or more `label`, separated by commas | `field-day,photos` |
-| `call` | uppercase letters, digits, `-` and `/`; a group name has the same form | `CT1ABC-9` |
+| `call` | uppercase letters, digits, `-` and `/`; a group name has the same form. In `f:` and `d:` also an e-mail address, in lower case (section 3.2) | `CT1ABC-9` |
 | `path` | one or more `call`, separated by commas | `X32DVA,CT1ABC-9` |
 | `hex6` | exactly 6 lowercase hexadecimal characters | `399227` |
 | `time` | `YYYY-MM-DD_HH:MM:SS`, UTC | `2026-08-08_14:26:40` |
@@ -3738,6 +3753,18 @@ that honest and keep two gateways from saying the same thing twice.
   private key (this implementation: `zmid:`), so two gateways that hear the
   same transmission compose the same packet and the same section 5
   identifier, and a receiver keeps one.
+- **Mail for one person is sealed by the gateway.** E-mail arrives in the
+  clear and is for one callsign, so an e-mail gateway seals it to that
+  callsign as section 6.2 says, with its own key standing in for the writer,
+  who has none; the recipient opens it with the key of the station in
+  `via:`. Words that fit nine parts travel as `x:`. Anything else travels as
+  a file (7.7.7): the mail, sealed the same way, with each attachment cut out
+  and kept as a sealed file of its own (named in the mail by an RFC 2046
+  external-body part with its `file:` and the SHA-256 of its content), so
+  the recipient reads the mail before deciding what to fetch; the message
+  carries the subject and the attachment list. An attachment is sealed under
+  SHA-256 of the shared key and the SHA-256 of its content, so the same file
+  to the same person is kept once.
 - **Nothing goes back.** A packet from a callsign of another network, or one
   carrying that private key, is never translated into that network again.
 - **Only where the node is.** A message addressed to a node of another
