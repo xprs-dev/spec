@@ -3757,14 +3757,22 @@ that honest and keep two gateways from saying the same thing twice.
   clear and is for one callsign, so an e-mail gateway seals it to that
   callsign as section 6.2 says, with its own key standing in for the writer,
   who has none; the recipient opens it with the key of the station in
-  `via:`. Words that fit nine parts travel as `x:`. Anything else travels as
-  a file (7.7.7): the mail, sealed the same way, with each attachment cut out
+  `via:`. Mail is one packet and is never split into parts (7.6): words
+  that fit one packet travel as `x:`. Anything else travels as a file
+  (7.7.7): the mail, sealed the same way, with each attachment cut out
   and kept as a sealed file of its own (named in the mail by an RFC 2046
   external-body part with its `file:` and the SHA-256 of its content), so
   the recipient reads the mail before deciding what to fetch; the message
   carries the subject and the attachment list. An attachment is sealed under
   SHA-256 of the shared key and the SHA-256 of its content, so the same file
   to the same person is kept once.
+- **Mail to an address is sealed to its gateway.** A person writes to
+  `d:alice@example.org` with `relay:` naming the e-mail gateway, and seals
+  the words to that gateway (6.2), which is the only station that has to
+  read them; the gateway is also where the copy is left (12.8.3). One
+  packet: what does not fit is not sent this way. The gateway opens it with
+  the writer key, which proves the writer, and writes the mail as
+  `<callsign>@<its domain>`.
 - **Nothing goes back.** A packet from a callsign of another network, or one
   carrying that private key, is never translated into that network again.
 - **Only where the node is.** A message addressed to a node of another
