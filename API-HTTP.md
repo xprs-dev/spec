@@ -352,7 +352,7 @@ because the body holds a sealed private key.
 ```
 
 `sealed` is the visitor nsec under AES-256-GCM, its key Argon2id (t=3, 64 MiB,
-p=1) of an 8-digit password and `salt`; all values base64. `telnet` says whether
+p=1) of a password (8 to 64 printable ASCII characters) and `salt`; all values base64. `telnet` says whether
 it may be typed over Telnet. `action` may also be `forget` (delete the
 entry) and `lift` (end a lock after wrong passwords). The answer:
 
