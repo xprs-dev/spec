@@ -352,9 +352,9 @@ because the body holds a sealed private key.
 ```
 
 `sealed` is the visitor nsec under AES-256-GCM, its key Argon2id (t=3, 64 MiB,
-p=1) of an 8-digit PIN and `salt`; all values base64. `telnet` says whether
-the PIN may be typed over Telnet. `action` may also be `forget` (delete the
-entry) and `lift` (end a lock after wrong PINs). The answer:
+p=1) of an 8-digit password and `salt`; all values base64. `telnet` says whether
+it may be typed over Telnet. `action` may also be `forget` (delete the
+entry) and `lift` (end a lock after wrong passwords). The answer:
 
 ```json
 {"ok": true, "ssh": 2222, "telnet": 0, "fingerprint": "SHA256:...", "host": "x3n5k5.xprs.dev"}
