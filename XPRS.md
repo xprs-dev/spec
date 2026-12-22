@@ -742,6 +742,7 @@ The type is fixed by this document and is never transmitted.
 | `scope` | `local`, `regional`, `global`, or ISO 3166-1 alpha-2 codes separated by commas | `PT,ES` |
 | `lang` | an ISO 639-1 code, optionally `/` and a region | `PT/BR` |
 | `nick` | 1 to 16 ASCII letters, digits, `-` and `_` | `joao-brito` |
+| `name` | a group's name: 1 to 50 characters and at most 64 bytes in UTF-8, any script, accents and punctuation included; a space is written `_`; no control characters | `Teoria_da_conspiração` |
 | `clock` | `HH:MM:SS`, a time of day in UTC | `20:00:00` |
 | `money` | an amount with an ISO 4217 code, optional leading `~` and `/` period, or one of `offers`, `swap`, `free` (section 16.2) | `~25EUR/day` |
 | `qty` | a number followed immediately by its unit (section 15.9) | `48km/h` |
@@ -4030,9 +4031,26 @@ against `k:`, and needs nothing else. The founder is the first admin. A group
 needs no registry and no creation ceremony: it exists once somebody signs a
 founding and says so.
 
-`nick:` gives the group a readable name. A group's name is usually words, so
-in a group's `nick:` an `_` stands for a space: `nick:Book_club` is shown as
-"Book club", while `-` stays a dash. A person's `nick:` is shown as sent.
+`nick:` gives the group a readable name, and on a group it is a `name`
+(section 4.3), not a `nick`: words as people write them, in any script, with
+accents and punctuation, up to 50 characters and 64 bytes. No value but `m:`
+holds a space, so in a group's `nick:` an `_` stands for one:
+`nick:Teoria_da_conspiração_(Nem_todas_são_verdade)` is shown as "Teoria da
+conspiração (Nem todas são verdade)", while `-` stays a dash. A person's
+`nick:` is a `nick` and is shown as sent.
+
+A long name does not fit beside `k:`, `hold:`, `lx:` and the signature in 250
+bytes. The founding then carries as much of the name as fits, and the admin
+signs the whole name in a later identity packet of its own (below), dated
+after the founding second:
+
+```
+211  t:identity f:X5A3F2 ts:2026-08-08_14:26:41 k:npub1qz3n7fu9j9uenmyva7ha6x9eqwymytv2847ccv4vxdmn45y50q7h7k5f nick:Health_-_Natural_food_and_medicine sig:<60 characters>
+```
+
+Fields are kept per field (section 6.3.2), so that `nick:` replaces the
+shortened one, and a reader shows a group's name whole: it never cuts a name
+that is within these bounds.
 
 `hold:` names the group's **chosen archives**, in order, the field
 `t:mailbox` uses for the same choice (section 9.12). They are the group's
@@ -6036,7 +6054,7 @@ person standing next to the box does it from a phone.
 | `ssid` | `text` | the WiFi network to join; sealed |
 | `pass` | `text` | its password; sealed, always |
 | `wifi` | `enum` | `join` the network now, or `off` |
-| `nick` | `nick` | what the station is called (section 6.3.1) |
+| `nick` | `nick`; on a group a `name` | what the station or the group is called (sections 6.3.1, 10.1) |
 | `zone` | `enum` | `auto` to look up its time zone, or an `offset` to pin it |
 | `ap` | `enum` | its own access point, `on` or `off` |
 | `lora` | `enum` | its LoRa mode (section 14.8): `xprs`, `meshtastic` or `meshcore`; taken at once |
