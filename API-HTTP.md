@@ -339,6 +339,31 @@ another key` with `until`, `413` body over 2 KB, `429` the per-address limit or
 the day's new-label cap. Everything is checked before anything is stored or
 written; the rules are the spec's.
 
+### POST /api/terminal
+
+Terminal access (SSH, Telnet) to this station, for the callsign the session
+proves. Answered only over a Reticulum link (below); plain HTTP gets `403`,
+because the body holds a sealed private key.
+
+```json
+{"session": "...", "action": "enrol",
+ "sealed": {"salt": "<16 bytes>", "box": {"iv": "<12>", "ct": "...", "mac": "<16>"}},
+ "ssh_keys": ["ssh-ed25519 AAAA..."], "telnet": false}
+```
+
+`sealed` is the visitor nsec under AES-256-GCM, its key Argon2id (t=3, 64 MiB,
+p=1) of an 8-digit PIN and `salt`; all values base64. `telnet` says whether
+the PIN may be typed over Telnet. `action` may also be `forget` (delete the
+entry) and `lift` (end a lock after wrong PINs). The answer:
+
+```json
+{"ok": true, "ssh": 2222, "telnet": 0, "fingerprint": "SHA256:...", "host": "x3n5k5.xprs.dev"}
+```
+
+A port of 0 is a closed door. `400` malformed, `403` not allowed by the
+owner or no session, `404` no terminal access here, `409` identity unknown,
+`429` too fast, `507` no room for more accounts.
+
 ### GET /api/xprs/devices
 
 Who is in reach: the stations heard recently, which is what a station's own
