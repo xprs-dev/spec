@@ -352,9 +352,19 @@ because the body holds a sealed private key.
 ```
 
 `sealed` is the visitor nsec under AES-256-GCM, its key Argon2id (t=3, 64 MiB,
-p=1) of a password (8 to 64 printable ASCII characters) and `salt`; all values base64. `telnet` says whether
-it may be typed over Telnet. `action` may also be `forget` (delete the
-entry) and `lift` (end a lock after wrong passwords). The answer:
+p=1) of a password (8 to 64 printable ASCII characters) and `salt`; all values
+base64. `telnet` says whether it may be typed over Telnet. `ssh_keys` and
+`telnet` may be left out: what an earlier call set stays. `grant` (optional)
+is `{"npub": "...", "ts": <ms>, "sig": "<hex>"}`, a BIP-340 signature by the
+visitor over the SHA-256 of the lines `xprs-terminal-grant-v1`, the
+visitor callsign, the callsign of this station and `ts`, joined by a line feed:
+"I log in through this station". `action` may also be `forget` (delete the
+entry), `lift` (end a lock after wrong passwords) and `has` with the
+visitor `callsign` (`200` when there is an entry, else `404`). `at` leaves a
+note at a server open to everybody: `at` is an object, archive callsign to the
+`grant` the visitor gave it (four at most, each checked, no key in it); an empty
+one removes the note. The answer to
+`enrol`, `forget` and `lift`:
 
 ```json
 {"ok": true, "ssh": 2222, "telnet": 0, "fingerprint": "SHA256:...", "host": "x3n5k5.xprs.dev"}
@@ -363,6 +373,23 @@ entry) and `lift` (end a lock after wrong passwords). The answer:
 A port of 0 is a closed door. `400` malformed, `403` not allowed by the
 owner or no session, `404` no terminal access here, `409` identity unknown,
 `429` too fast, `507` no room for more accounts.
+
+**A session carried for somebody.** A person may log in at a station that does
+not hold their key. That station, visiting as itself, asks an archive the
+person declared:
+
+| `action` | Sent | Answer |
+|---|---|---|
+| `has` | `callsign` | `{"grant": {...}, "at": {...}}`: its own grant, the note the person left there, or both; or `404`. Without a valid grant naming the archive no password is sent to it |
+| `login` | `callsign`, `password` | `{"id": "..."}`; `403`, with `wait_ms` while tries are held back; `429` too many sessions |
+| `shell` | `id`, `cols`, `command` (optional) | starts the shell, or runs one command |
+| `type` | `id`, `at`, `data`, `cols` (optional) | `data` (base64, 4096 bytes at most) is what was typed from byte `at` on |
+| `read` | `id`, `at` | `{"at": n, "data": "...", "ended": true, "status": 0}`: what was shown from byte `at` on, 16384 bytes at most. Everything before `at` is taken as received. With nothing to show the answer waits up to 15 s |
+| `end` | `id` | the session is over and the key closed |
+
+`type` and `read` may be repeated: the byte counts keep a repeat from adding
+anything. A session answers only the station that opened it, and ends when it is
+not asked for in 60 s.
 
 ### GET /api/xprs/devices
 
