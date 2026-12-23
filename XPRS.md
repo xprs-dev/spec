@@ -3767,6 +3767,16 @@ that honest and keep two gateways from saying the same thing twice.
   carries the subject and the attachment list. An attachment is sealed under
   SHA-256 of the shared key and the SHA-256 of its content, so the same file
   to the same person is kept once.
+- **Mail that came in is asked for.** An e-mail gateway keeps the message
+  and the files and sends them to nobody: it does not air them, hold them as
+  custody (12.8) or hand them to other archives, and a receiver answers with
+  no receipt. A callsign may be on several devices, and only a device knows
+  whether it wants to read. It asks the gateway `cmd:history` (section 11.2)
+  with `only:` its own e-mail address (`only:x1boa3@example.org`),
+  `kind:message` and `since:` the newest it holds, signed; the gateway
+  serves nobody else, and serves no unsigned ask. The device then asks for
+  the mail and for each attachment with `cmd:file`, or does not. The message
+  is dated when the mail came in, so that `since:` misses none.
 - **Mail to an address is sealed to its gateway.** A person writes to
   `d:alice@example.org` with `relay:` naming the e-mail gateway, and seals
   the words to that gateway (6.2), which is the only station that has to
