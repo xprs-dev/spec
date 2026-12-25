@@ -6293,7 +6293,8 @@ stations heard nearby, or anyone, under a quota. Silence is not consent: a
 station holds nothing for strangers until its operator says so (section 30.2),
 and may decline anything offered. Holding is what that sentence governs:
 keeping the three room conversations a station shows its own operator
-(section 9.11.1), under a quota, makes it nobody's archive. What it kept of
+(section 9.11.1), and the statuses (section 16) it shows beside them, under a
+quota, makes it nobody's archive. What it kept of
 them it serves to whoever asks, like its own publications: a room is
 undirected talk said to everybody in range, its reactions and its moderation,
 and a neighbour who was out of range has nobody else nearby to read it from.
@@ -7504,7 +7505,7 @@ turns off following the rooms, and the copies it is handed are not kept.
 **The pull stays, as the repair.** A hand-on is one unacknowledged packet
 (section 12.12.2's directed lane); an archive that was unreachable when it
 left gets the same records on its next catch-up, which between archives asks
-for `kind:message,moderate,mailbox,file`.
+for `kind:message,moderate,status,mailbox,file`.
 
 **Being told about a packet is not hearing its author.** A station that takes
 a handed-on or replayed packet learns what its author said, not that its
@@ -7704,6 +7705,13 @@ The cycle:
      days, at most 1000 messages), from one archive at a time;
    - **the names fetch** of 12.9.6: every identity of the last year,
      because identities are small and announced rarely.
+
+   The poll of a device that shows statuses names them beside the
+   conversation (`kind:message,moderate,status`): a status is read later by
+   people who were away (section 16), and a poll that leaves it out shows only
+   what was said while the device was listening. A device whose marks were set
+   before it asked for them fetches the last month of `kind:status` once from
+   a few of its archives, as a deliberate fetch.
 
    A person opening one station's history, one group's or one callsign's
    (12.6) is a deliberate fetch too, with no bound but the archive's budget.
@@ -9769,7 +9777,8 @@ What a station broadcasts about itself and the world: status, polls, blog posts,
 
 `t:status` is a short post about the sender, now. It is the packet a townhall is
 made of: everybody publishes, everybody sees, and a client renders them in a
-timeline newest first.
+timeline newest first: what the station heard, and what its archives hold
+(section 12.10.1).
 
 ```
 t:status f:X1QZ3N ts:2026-08-08_14:26:40 m:tied up in Sagres, the wind finally dropped
@@ -12284,7 +12293,7 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | `t:place` | not implemented; nothing in the codebase reports a thing that is not the sender |
 | Avatar and description on `t:identity` | implemented: `nick:`, `file:` and `m:` from the profile, `url:` where the station serves its web chat (the server edition, from its public name), `-` to clear, split at the 250-byte packet; aired on a change and once a day, deposited with the archives; receivers keep the newest value per field and fetch the picture with `cmd:file` for the stations they know or are showing. A NOSTR kind-0 note carries the same for NOSTR clients |
 | Section 30, airtime | not implemented as stated here, though the Reticulum side has real cadences (30 s charging, 5 min on battery) and the NOSTR side has stranger-serving budgets |
-| `t:status` | not implemented; the Social wapp has a feed, but it is NOSTR kind-1 notes over the internet and Reticulum rather than XPRS packets (`docs/social.md`) |
+| `t:status` | **implemented**: the Status wapp posts and shows them, every station that follows the rooms keeps and serves them, and the poll asks archives for them (12.10.1). Not handed on between archives (12.9.8): the poll carries them |
 | `mood:` and client theming | not implemented; nothing reads a mood and no client changes appearance for one |
 | `X5` group callsigns and `t:moderate` | **implemented** in the core (`XprsGroups`, `XprsGroupAct`): grants and acceptances, `role:mod`, revocation and suspension, `since:` voids, `hide:message`, the moderator's `edit:` / `remove:message` of section 10.4.1, and `state:closed` / `state:open` of section 10.4.2, judged at the act's moment; the chat wapp's closed groups use it |
 | Correcting and withdrawing, sections 7.8 and 10.4.1 | **implemented**: `edit:` and `r:<id> remove:message` for 1:1, closed groups, rooms, Status and Alerts; archives purge a verified withdrawal and keep a tombstone; the courier releases a carried copy only on a verified one |
