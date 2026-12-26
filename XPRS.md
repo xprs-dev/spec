@@ -3783,8 +3783,9 @@ that honest and keep two gateways from saying the same thing twice.
 - **Mail to an address is sealed to its gateway.** A person writes to
   `d:alice@example.org` with `relay:` naming the e-mail gateway, and seals
   the words to that gateway (6.2), which is the only station that has to
-  read them; the gateway is also where the copy is left (12.8.3). One
-  packet: what does not fit is not sent this way. The gateway opens it with
+  read them; the gateway is also where the copy is left (12.8.3), and it
+  keeps that copy for the writer as it keeps mail that came in: served to
+  them alone. One packet: what does not fit is not sent this way. The gateway opens it with
   the writer key, which proves the writer, and writes the mail as
   `<callsign>@<its domain>`.
 - **Nothing goes back.** A packet from a callsign of another network, or one
@@ -6782,6 +6783,14 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
    bounds all of it is the bearer, not the count: no station is handed the
    same packet twice, a station reached on a LAN is not handed it again over
    Bluetooth, and only what 2. below says is worth holding is handed out.
+
+   **When A uses somebody else's station.** An `X1` is an identity and no
+   station: A may be logged in on a server, or write on a station's page,
+   with no device of their own in the loop. That station then owes the
+   copies: it hands what A signed, unchanged, to the archives A declared
+   (9.12), all of them, since it is on a link that can, and to one of B's.
+   And what A reads there comes from those archives, not only from the
+   station A happens to sit at.
 
 2. **Any packet, not only a message.** The archive holds what it is given, and
    what a station gives it is everything addressed to one station that is worth
