@@ -1064,7 +1064,10 @@ They are ordinary characters, not escapes (section 2, rule 1): three bytes
 each in UTF-8, counted like any other, and a reader that draws them as a space
 has lost the layout, not the words. A sender drops the spaces around them, and
 the section 7.6 splitter, which cuts only at U+0020, never separates one from
-its line. LF, CR and the other control characters never appear in `m:`.
+its line. LF, CR and the other control characters never appear in `m:`, of
+any type: stations hand packets on one to a line, so a newline ends the packet
+there, and what followed it is lost, the signature included. A sender converts
+what was typed before it signs.
 
 **What is read.** Nothing else:
 
@@ -7505,7 +7508,7 @@ turns off following the rooms, and the copies it is handed are not kept.
 **The pull stays, as the repair.** A hand-on is one unacknowledged packet
 (section 12.12.2's directed lane); an archive that was unreachable when it
 left gets the same records on its next catch-up, which between archives asks
-for `kind:message,moderate,status,mailbox,file`.
+for `kind:message,moderate,status,reaction,mailbox,file`.
 
 **Being told about a packet is not hearing its author.** A station that takes
 a handed-on or replayed packet learns what its author said, not that its
@@ -7706,12 +7709,13 @@ The cycle:
    - **the names fetch** of 12.9.6: every identity of the last year,
      because identities are small and announced rarely.
 
-   The poll of a device that shows statuses names them beside the
-   conversation (`kind:message,moderate,status`): a status is read later by
-   people who were away (section 16), and a poll that leaves it out shows only
-   what was said while the device was listening. A device whose marks were set
-   before it asked for them fetches the last month of `kind:status` once from
-   a few of its archives, as a deliberate fetch.
+   The poll of a device that shows statuses names them and the likes beside
+   the conversation (`kind:message,moderate,status,reaction`): a status is read
+   later by people who were away (section 16), a like belongs to what it names
+   (7.5), and a poll that leaves them out shows only what was said while the
+   device was listening. A device whose marks were set before it asked for them
+   fetches the last month of `kind:status,reaction` once from a few of its
+   archives, as a deliberate fetch.
 
    A person opening one station's history, one group's or one callsign's
    (12.6) is a deliberate fetch too, with no bound but the archive's budget.
