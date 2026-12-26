@@ -3945,6 +3945,11 @@ t:mailbox f:X1BOA3 ts:2026-08-08_14:26:40 hold:EA7CAN,EA7GIB since:2026-11-01_00
 the Canaries from November to March. All three are true and none contradicts
 another.
 
+**A list longer than one packet is several declarations of the same `ts:`** with the
+same `since:` and `until:`: a person names as many archives as they like. A reader
+puts the `hold:` of all it has of that moment together, and the newest moment
+replaces the ones before it.
+
 A declaration with no `since:` or `until:` is open-ended and always applies. One
 with a window applies only inside it.
 
@@ -4754,7 +4759,19 @@ room it does not seal (section 10.7). Closing a room stops the station serving
 it and forgets its options; the signed record stays with the station, so
 reopening it is the same group.
 
-**A hosted room may be shared.** Its administrator names the stations that may
+**A public room is kept by every archive of its owner.** The archives a person
+declared (section 9.12) keep their words, and their public rooms with them: the
+station that hosts the room hands each of them the list of the public rooms of
+that person (`API-HTTP.md`, `keep`), and each keeps a copy in the way of the next
+paragraph. There is no number of archives this counts on. Any one of them serves the
+room and takes what is said in it, so the person and their device need not be
+there; what one took it hands to another, and all of them, the hosting station
+included, ask each other. The permission is the person's own signed `t:mailbox`,
+which names both the hosting station and the archive; an archive it stops naming lets
+the rooms go. A private room is not handed over, nor a public one whose
+administrator says so.
+
+**A hosted room may also be shared with others.** Its administrator names the stations that may
 hold a copy, or opens a public room to any, and from then on the station
 answers `cmd:history only:<X5>` (section 11.2) for the room to those stations
 and asks them the same on its own watermark (section 12.10.1): the standing

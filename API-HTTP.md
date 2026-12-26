@@ -686,6 +686,15 @@ grant membership, never appoint). A moderator or the administrator also gets `me
   station, signed by its key. A mesh takes no posts; its JSON carries
   `station_role` (`owner`, `mod`, `member`, `invited`, `none`) and, when
   invited, `station_offer`.
+- `keep` with `person` (an `X1`), `owner` (the `X3` that hosts the rooms) and
+  `rooms`, a list of `{call, name, about, kind, posting, identity}`: the public rooms
+  of that person, handed to an archive they declared (XPRS.md 10.10.1). Not the
+  administrator's: the session is `owner`'s or `person`'s, and the person's signed
+  `t:mailbox` must name both `owner` and this station, else `403`. `identity` is the
+  room's founding `t:identity`, whose `hold:` names `owner`. The whole list each time;
+  a room no longer in it is let go. Answers `{"ok":true,"kept":["X5..."]}`. Each
+  room then carries `people` (whose it is) and `kept_by` (the other stations that
+  keep it). The board engine answers `400`.
 - `mirror` with `call` (the room's `X5`), `owner` (the station that holds
   its key) and optionally `name`, `about`, `kind`, `visibility`, `posting`
   (the copy's own serving options): this station fetches the group's
