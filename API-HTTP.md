@@ -339,7 +339,7 @@ an application that draws it itself. Offered where `page.text` says so.
   this person on the station, made by their device from their key
   (HMAC-SHA256, key text `xprs-person-kv-v1`, over the 64 hex digits of the
   private key). The key itself is never sent; with no `lock` the wapp keeps
-  nothing for them. Nothing is said or signed as the visitor by the station.
+  nothing for them. Nothing is said or signed as the visitor by the station (see `post` below).
 - `in` -- keys typed, as a terminal sends them (`\r` for Enter).
 - `wait` -- milliseconds the station may hold the call until it has
   something to show (at most 15 s); without it the answer comes at once,
@@ -348,6 +348,13 @@ an application that draws it itself. Offered where `page.text` says so.
 ```json
 { "ok": true, "id": "<screen>", "out": "<text with terminal escapes>", "ended": false }
 ```
+
+`post`, when present, is a list of things the wapp asked to say as the
+visitor (a letter of a game), each with the fields of the application's
+`hal_xprs_post` (`to`, `text`, `want`). The station has no key of theirs:
+the client says each one itself, as an ordinary XPRS message composed and
+signed with the visitor's key (XPRS.md 7), and the station treats it as on
+its way. A client takes only words addressed to one callsign.
 
 `out` is what the shell wrote since the last call: plain text, CR LF, and
 the escapes of 6.1 of wapps.md (cursor moves, clear, colours). `ended` says
