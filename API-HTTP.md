@@ -154,7 +154,14 @@ Query parameters, all optional:
   X6 callsign (XPRS.md 10.11) reads the torrent this station holds: the
   lines `cmd:history only:<X6>` is answered with (its identity, its archive,
   a `t:file` per file with its path in `m:`), or 404 when it does not hold
-  it. The row of a file its owner described also has `about`: that file's
+  it. With `kept=1` an archive that holds none of its files but keeps its
+  list, as the index of who holds what (XPRS.md 12.9.2), answers with that
+  list, `"kept": true` and `"holders"`, the devices the torrent names: it is
+  how a reader sees what there is while the device that has it is away. The
+  files are asked of the holders. Without `kept=1` it answers 404, as it does
+  for a torrent whose newest identity has no `nick:` (a private one) and for
+  a list signed by another key than the one the `X6` is known by. A holder
+  that answers 404 itself is believed before any kept list. The row of a file its owner described also has `about`: that file's
   description as XPRS.md 7.7.1 writes it, a `t:file` with the same `file:`,
   its title and description in `m:` and its topics in `tag:`. The row of a
   picture its catalog has a thumbnail for has `"thumb": 1` (read it with
