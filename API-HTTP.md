@@ -319,6 +319,42 @@ forged one misroutes or deletes somebody else's mail. The page acknowledges
 the mail it shows with `t:receipt ... r:<id> s:ack` (9.7.1), which is what
 lets every holder release its copy.
 
+
+### POST /api/text
+
+The text screen of one wapp of the station, for a visitor who proved their
+key (`session`): what a terminal shows of that wapp over SSH, for a page or
+an application that draws it itself. Offered where `page.text` says so.
+
+```json
+{ "session": "<token>", "wapp": "games", "id": "<screen>",
+  "lock": "<64 hex>", "cols": 60, "rows": 24, "in": "2", "wait": 15000 }
+```
+
+- `wapp` -- the folder of the wapp on the station (`[a-z0-9-]`).
+- `id` -- the screen a first call opened; without it, or with one that
+  ended, a new one is opened in the folder of the wapp. One screen per
+  visitor and wapp: a new one closes the older.
+- `lock` -- on the call that opens: what opens the things the wapp keeps for
+  this person on the station, made by their device from their key
+  (HMAC-SHA256, key text `xprs-person-kv-v1`, over the 64 hex digits of the
+  private key). The key itself is never sent; with no `lock` the wapp keeps
+  nothing for them. Nothing is said or signed as the visitor by the station.
+- `in` -- keys typed, as a terminal sends them (`\r` for Enter).
+- `wait` -- milliseconds the station may hold the call until it has
+  something to show (at most 15 s); without it the answer comes at once,
+  after what `in` caused.
+
+```json
+{ "ok": true, "id": "<screen>", "out": "<text with terminal escapes>", "ended": false }
+```
+
+`out` is what the shell wrote since the last call: plain text, CR LF, and
+the escapes of 6.1 of wapps.md (cursor moves, clear, colours). `ended` says
+the screen closed (`exit`, or nobody called for three minutes). Errors:
+`403` without a session or for a callsign the station does not admit, `404`
+for a wapp it does not run, `429` when it holds as many screens as it may.
+
 ### GET /api/names, POST /api/names
 
 The names keeper (XPRS.md 13.0.3), on the one station that keeps a zone for
@@ -921,6 +957,7 @@ they follow this document. Current extras:
 | POST /api/xprs/send | composes a packet | validates only | the application should also accept a raw `wire` |
 | GET /api/log | yes (plain strings) | yes (typed `t`/`m`) | converge on typed lines |
 | GET /api/session, POST /api/session | yes (core `WebChatApi`) | yes (`common/xprs_webchat`) | a signed nonce; the page proves its key to read its mail and to administer or moderate |
+| POST /api/text | yes (core `StationText`) | no | a wapp of the station as a text screen, for a visitor with a session; the Games wapp of the application plays through it |
 | GET/POST /api/admin | yes (share server and server edition, core `WebChatApi`) | yes (`common/xprs_webchat`, `xapi_wc.c`) | the page offers it where `page.admin` says so |
 | GET/POST /api/xprs/file/{ref} | yes (core `WebChatApi`, both hosts) | yes (`xprs_api/xapi_wc.c`; 96 kB a file on the board's own flash, 2 MB with a card) | the page offers images where `file` says so, and shrinks a picture to `file.max` |
 | GET/POST /api/rooms | yes (server edition; the share server once it hands the core its keys) | yes (`common/xprs_webchat`) | the page offers it where `page.rooms` says so, and the Gallery where `page.gallery` does; both engines implement `kind` (chat, forum, gallery) and `topics`; the board holds no split post (`n:`) and has no `mesh` kind; `share` and `mirror` are the server edition's |
