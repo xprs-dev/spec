@@ -601,7 +601,8 @@ t:message f:X1QZ3N d:LISBOA ts:2026-08-08_14:26:40 m:net starts in ten minutes s
 | `urg` | `enum` | how much this is worth carrying (section 9.5) |
 | `scope` | `scope` | how far this may be relayed, default global (section 9.11) |
 | `lang` | `lang` | language of `m:`, default English (section 4.7) |
-| `hold` | `path` | preferred mailboxes, in order (section 9.12) |
+| `archive` | `path` | the archives an identity uses, in order of preference (section 9.12) |
+| `hold` | `path` | the same list under the key's earlier name, written beside `archive:` and read for good (section 9.12) |
 | `serve` | `words` | what a station does for others (section 13) |
 | `dial` | `text` | where the station answers a TCP connection under the one-port rule, `host` or `host:port` (section 13.0.2) |
 | `room` | `enum` | on `serve:archive`, whether the archive takes new stations: `yes` (the default) or `no` (section 13.0.2) |
@@ -3890,11 +3891,44 @@ compose one packet.
 cannot be reached directly.
 
 ```
-t:mailbox f:X1QZ3N ts:2026-08-08_14:26:40 hold:X3RLY7,X32DVA sig:<60 characters>
+t:mailbox f:X1QZ3N ts:2026-08-08_14:26:40 hold:X3RLY7,X32DVA archive:X3RLY7,X32DVA sig:<60 characters>
 ```
 
-125 bytes. `hold:` lists callsigns **in order of preference**, and a station
-that cannot reach `X1QZ3N` tries `X3RLY7` first.
+147 bytes. `archive:` lists the callsigns of the stations the sender uses as
+its archives, **in order of preference**, and a station that cannot reach
+`X1QZ3N` tries `X3RLY7` first. `hold:` says the same list under the key's
+earlier name, for the stations that know only that one.
+
+**`archive:` and `hold:` are one field under two names.** The key was `hold:`
+until 2026-12-28 and is `archive:` since: a station says `serve:archive`, and
+whoever uses it names it with `archive:`. Stations that never update stay in
+use for years, and signed packets stay in the archives as they were written,
+so both names are part of the format:
+
+- **A reader takes `archive:` when the packet has it, and `hold:` otherwise.**
+  It reads `hold:` for good. Everything this document says of one is true of
+  the other, and where the text below writes `hold:` it means the list a
+  reader takes by this rule.
+- **A writer says both, with the same list, in the same signed packet**,
+  `hold:` first. A station of before reads `hold:` and skips the key it does
+  not know (section 2, rule 8). Two packets, one per key, are not the same
+  thing: of two declarations the newest replaces the other (section 9.12.1),
+  and a station of before would take the one without `hold:` for a person
+  with no archives.
+- **Where both do not fit 250 bytes, `hold:` alone.** It is the key every
+  station reads. A list too long for one packet is said in several of the
+  same `ts:` (section 9.12.1), each with both keys.
+- A packet whose two lists differ is its signer's mistake: a reader takes
+  `archive:`, and a station of before takes `hold:`.
+
+A declaration with the new key alone is valid and read like the others. A
+writer does not send it while stations that read only `hold:` are in use:
+
+```
+t:mailbox f:X1QZ3N ts:2026-08-08_14:26:40 archive:X3RLY7,X32DVA sig:<60 characters>
+```
+
+128 bytes.
 
 This is the missing half of section 6.4. Carrying toward a place works when the
 sender knows where the recipient is; a mailbox works when the sender knows who
@@ -4071,8 +4105,11 @@ Fields are kept per field (section 6.3.2), so that `nick:` replaces the
 shortened one, and a reader shows a group's name whole: it never cuts a name
 that is within these bounds.
 
-`hold:` names the group's **chosen archives**, in order, the field
-`t:mailbox` uses for the same choice (section 9.12). They are the group's
+`archive:` names the group's **chosen archives**, in order, the field
+`t:mailbox` uses for the same choice (section 9.12), and like there it is
+written beside `hold:`, its earlier name, with the same list. A group's
+identity is often near 250 bytes: where both keys do not fit, `hold:` alone
+is written, and a reader takes whichever the packet has. They are the group's
 witnesses: what they recorded, in the order they recorded it, is the group's
 record of who is admin and of every act the admin signed (section 10.6.1).
 A founding without `hold:` founds a group whose admin nobody can confirm
@@ -11481,7 +11518,8 @@ packet **250 bytes**, on every transport.
 | `urg` | `enum` | how much this is worth carrying (section 9.5) |
 | `scope` | `scope` | how far this may be relayed, default global (section 9.11) |
 | `lang` | `lang` | language of `m:`, default English (section 4.7) |
-| `hold` | `path` | preferred mailboxes, in order (section 9.12) |
+| `archive` | `path` | the archives an identity uses, in order of preference (section 9.12) |
+| `hold` | `path` | the same list under the key's earlier name, written beside `archive:` and read for good (section 9.12) |
 | `serve` | `words` | what a station does for others (section 13) |
 | `dial` | `text` | where the station answers a TCP connection under the one-port rule, `host` or `host:port` (section 13.0.2) |
 | `room` | `enum` | on `serve:archive`, whether the archive takes new stations: `yes` (the default) or `no` (section 13.0.2) |
@@ -11866,8 +11904,9 @@ evidence of good faith. `devices` means the station is a controller: each
 automated device it operates is an `X4` station with its own keypair, held
 and signed for by the controller (section 11.7.1).
 
-`t:mailbox` names the stations that hold mail for the sender, `hold:` in order
-of preference. Several coexist, each optionally bounded by `since:` and
+`t:mailbox` names the archives of the sender, `archive:` in order of
+preference, with the same list under `hold:`, the key's earlier name, which
+every reader still takes. Several coexist, each optionally bounded by `since:` and
 `until:`; the narrowest window containing the moment wins. Cancel one with `r:`
 and `remove:mailbox`. All of it must be signed, and an unverifiable one
 ignored.
