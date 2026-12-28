@@ -5273,6 +5273,23 @@ stopped) as part of the request it continues, not as a new one against section
 stranger's allowance is spent on the first and the rest is refused for as long
 as anybody asks.
 
+**A window without `until:` also brings what came late.** Somebody writes with
+no way out, and the packet reaches the archive hours after its `ts:`. A station
+that asks "since my last ask" already asks from a later moment than that, so by
+the date of writing alone the packet is named to nobody (measured on one busy
+archive: one public packet in ten came more than ten minutes late). So an
+archive that knows when a packet reached it SHOULD add, to the first page of a
+conversation ask (no `only:`, no `until:`), the packets of the asked kinds that
+came to it after `since:` although they were written before it, under the same
+rules as the rest: whose mail it is (12.1), its scope (9.11). It bounds how many
+ride one answer and lets the rest ride the next ones. They are outside the
+page's count and its `until:`.
+
+**With `until:` the window is by the date of writing and nothing is added.**
+That is how a station whose link cannot take every message asks: `until:` its
+own moment. And an answer that leaves on a radio whose airtime everybody in
+range shares (Bluetooth, LoRa) adds nothing either, whatever was asked.
+
 Nothing here is stateful. The station keeps no cursor, remembers no session and
 owes the requester nothing between exchanges, so a request that is never
 continued costs it nothing, and a station that reboots mid-backfill has broken
