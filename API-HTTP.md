@@ -316,6 +316,14 @@ archives it knows, and through them finds the ones it does not.
 archives it named, and the devices that follow it and host it (XPRS.md 12.9.2),
 the one heard last first.
 
+### POST /api/xprs/hosts
+
+An archive says what it follows and gives to others: `{"session","calls":[...]}`,
+the whole list, which replaces the one it gave before. The session proves its key.
+`{"ok":true,"took":n}`: for how many of them this station is an archive. A device
+that is no archive for everybody says it with a `t:service` instead (XPRS.md
+12.9.2).
+
 ### GET /api/xprs/copies, POST /api/xprs/copies
 
 Two archives of the same people compare their copies (XPRS.md 12.9.9). The
