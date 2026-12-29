@@ -2079,8 +2079,38 @@ X3N5K5   npub1n5k53fd3csvu9gsj75yk9p6ccxhk2kdhasqj5am4na30gfhwp8ysn5669j
   makes a new key or uses a longer label of the same one.
 
 The primary is a convenience of agreement, not an authority over anybody's
-words: it decides nothing about unsigned packets, and a network that cannot
-reach it goes on by the rules above.
+words: it decides nothing about unsigned packets, and the network goes on
+without it:
+
+- **Its word is carried by everybody.** Its announcement is signed and its
+  directory and keys file are named there by hash, so any archive that read
+  them hands them on unchanged, and a reader takes them from whichever archive
+  it reaches. What the primary said stays known while the primary is away.
+- **It names its stand-ins.** The primary declares three archives with its own
+  `t:mailbox` (section 9.12), as every person does. Their order is their age:
+  the one its keys file says was first heard earliest comes first, and with
+  equal dates the callsign that sorts first. Everybody who holds the
+  declaration and the keys file arrives at the same order; what a station says
+  of its own age (`lifetime:`) plays no part.
+- **When one stands in.** The primary is gone when its announcement is stale
+  (13.0.5, three hours) at the reader AND at two of the three archives, which
+  the reader asks with `cmd:history kind:service only:X3N5K5 since:<three hours
+  ago>`: each answers with the announcement or with a signed `code:404`. When
+  only one of the three can be reached, its answer is enough; when none can, the
+  archives those three named are asked in their place, and when nobody answers a
+  reader decides nothing and uses what it holds. The stand-in is then the first
+  in the order that answered, or whose own announcement is not stale.
+- **What a stand-in may do.** It is asked and deposited with as the primary is,
+  and its keys file names holders for callsigns the one of the primary does not
+  name. It never outranks a line of the primary. It declares three archives of
+  its own, so when it goes as well the next in the order follows, and after the
+  last one the three it named.
+- **When the primary is heard again** it is the primary at once. For a callsign
+  it has no holder for, it takes the holder the keys files of its stand-ins name,
+  with the date of that first hearing.
+- **Without any of them** (a village, a ship, no internet) the archives of the
+  place answer by the rules above. A callsign first claimed there is
+  provisional: when the networks meet, the key heard first keeps it.
 
 | Question | Answered by |
 |---|---|
@@ -5009,11 +5039,11 @@ signed, so it gets a callsign, `X6`, from that key:
   file added or changed since `since:`. The archive itself is fetched by its
   `file:` ref like any file (11.2), and only versions signed by `k:` or a
   maintainer it named are taken.
-- **Holders say so once; archives index it.** A station holding the
-  collection (its owner, or a person who keeps a whole copy) announces it
+- **Holders say so once; its archives index it.** A station holding the
+  collection (its owner, or anybody who follows it, 12.9.2) announces it
   with its own signed `t:file f:<holder> file:<the archive> tag:collection`,
-  and an archive reads the archive's list of files from it and notes the
-  holder against each file (12.9.2). An archive keeps the collection's
+  and the archives the collection names read the list of files from it and note
+  the holder against each file (12.9.2). An archive keeps the collection's
   identity and that index, never its files (10.9's hosting is the group's
   traffic, not the files).
 - **What a file carries as text** (a film's subtitles, a song's tags, a
@@ -5023,15 +5053,26 @@ signed, so it gets a callsign, `X6`, from that key:
   descriptions, never the files, and offer to search them for others; how it
   is asked is that station's interface (13.0.5), not a packet.
 - **Archives host it** as they host a group (10.9).
-- **Where it is held is the archives' answer.** Its key says which device
-  holds it with `t:mailbox f:X6… hold:<device>` (9.12), deposited with the
-  archives after its `t:identity` (which a private collection sends without
-  `nick:`), and again now and then. An archive asked
-  `cmd:history only:X6…` for a collection it does not hold answers 404 with
-  `m:try <device>` (12.9), so a link to a collection names the `X6` alone
-  (`https://xprs.dev/in/x6…`): short, the same whoever holds it, and naming
-  nobody. Whether the asker may read a private one is the holder's question,
-  asked at its door. A collection that moves says so with a new `t:mailbox`.
+- **Its archives are declared like those of a person.** Its key names the device that
+  holds it and then its three archives, by default those of the `X1` that made
+  it, with `t:mailbox f:X6… hold:<device>,<archives> archive:<device>,<archives>`
+  (9.12), deposited with them and with the primary (6.4.2) after its
+  `t:identity`, and again now and then. The declaration crosses between
+  archives like every other (12.9.5), so any large archive knows which archives
+  answer for an `X6`. Those keep its archive (the file index: names, sizes,
+  hashes, text) and answer questions about it while its owner is away; they are
+  not asked to keep its files (12.9.2). An archive asked `cmd:history only:X6…`
+  for a collection it does not hold answers 404 with `m:try` naming them. A
+  collection that moves says so with a new `t:mailbox`.
+- **A private collection** names its device alone, and sends its `t:identity`
+  without `nick:`: no archive keeps its list. Whether the asker may read it is
+  a question for the holder, asked at its door. A member that follows it MAY serve
+  it to other members, checking each against the list of members the key of the
+  `X6` signed and gave to the members, never to anybody else.
+- **An address of a collection stands alone:** `X6` and then its whole key, the
+  58 characters of its `npub` after `npub1`, and nothing else is needed to find
+  it. It names no site and carries no secret: who asks is known by their own
+  key.
 - **Versions of a file.** A file packed in the archive keeps every content
   it had (the archive's own history), so a kept copy holds them all, and a
   reference pinned to an earlier content (`@X6…-<hash>`) still opens it. A
@@ -5217,6 +5258,19 @@ receipt for bytes**, section 9.7's receipt discipline applied to a file. A
 station already holding the file answers `200` immediately, the bytes exist,
 custody is real, and nothing needs to travel; a sender must treat that as
 success, not as an error. `403` and `429` refuse as they always do.
+
+**A collection is fetched, not brought.** With `tag:collection`, `file:` is the
+key of an `X6` written as a reference (its 32 bytes, `.zx`), the command asks the
+station to keep that collection (section 10.11) with its files, and `size:` is
+the whole of it. A station takes it only from a
+callsign its owner allowed, up to the size its owner allowed that callsign, and
+nothing is allowed by default: `403` for anybody else, `429` with the room left
+in `size:` when it is too large. After `202` the station follows the collection
+and fetches it by itself, from everybody who has it (12.9.2), over the
+connections and at the pace its owner set; the sender need not stay. `200`
+comes when it holds a whole copy. `cmd:put` with `size:0B` ends it, and so may
+the owner of the station at any time. Archives are not asked for this as
+archives: it is an agreement between two people about one device.
 
 Why deposit at all: the recipient is away, and the file's author will be too.
 A photograph left with the mailbox station a `t:mailbox` (section 9.12)
@@ -6341,7 +6395,8 @@ device heard, when archives could have been asked, has left the architecture**
 
 **Every device is an archive; scale is a setting, not a kind.** There is no
 server class. A pocket phone archives its operator's own words and those of the
-callsigns they follow, and announces nothing. A powered station archives
+callsigns they follow, and announces no archive role; it is listed as a host of
+what it follows (12.9.2). A powered station archives
 everything it hears, carries mail, bridges bearers, and announces
 `serve:archive`. An always-on internet machine does the same at larger budgets.
 Archives differ in what they answer, never in what they are, and a reader
@@ -6384,9 +6439,10 @@ byte cap and a maximum age, and is the only one of the three that puts
 `serve:archive` on the air. A station with the third setting off announces no
 archive role at all and answers a stranger's `cmd:history` only from its own
 publications and the rooms it keeps — which is the zero-archive configuration
-two paragraphs down, arrived at from the other side. The follow list itself
-never leaves the device (section 16.2): a peer sees what the station keeps,
-never for whom.
+two paragraphs down, arrived at from the other side. What such a station keeps
+of the callsigns it follows it serves too, because following is hosting
+(12.9.2), except what is followed privately (section 16.2). A peer sees what the
+station keeps, never for whom.
 
 **The depositor chooses too.** Unlike APRS-IS there is no centre: a station
 keeps its own publications and hands a COPY to the archives its operator chose
@@ -6929,9 +6985,9 @@ A writes to B. B is asleep. A is a telephone, and goes into a pocket.
 Section 12.3 leaves auto-selection optional — "a volunteer advertising
 `serve:archive` that accepts it" — and a station that names none and adopts
 none has nowhere to leave anything, which is the whole failure again with an
-extra step. So a station SHOULD lean on at least two archives besides the
+extra step. So a station SHOULD lean on at least three archives besides the
 device the person uses (whose own `X3` keeps everything of theirs and is
-named first in `hold:`, section 12), three places in all, and adopt what the
+named first in `hold:`, section 12), four places in all, and adopt what the
 operator did not name: volunteers it can hear or address, preferring one
 reachable over the internet to one reachable only over a radio (leaning on a
 station you have to stand next to is not leaning), then what keeps it going
@@ -6945,8 +7001,14 @@ answered all week. It SHOULD KEEP what it adopted: an archive re-picked every
 hour spreads one conversation over five stations and none of them holds the
 whole of it. An adopted archive that stayed out of reach for a week, while
 another of the list was in reach, MAY be replaced. Archives the operator
-names count toward the two and are never replaced; zero archives stays a
-valid, private choice (12.3).
+names count toward the three and are never replaced; zero archives stays a
+valid, private choice (12.3). A station that reaches fewer than three leans on
+those and goes on looking.
+
+A collection (`X6`, section 10.11) leans on archives the same way: by default
+on those of the `X1` that made it, declared with its own key. An archive that
+prepares the declaration of somebody using its page names itself and two more,
+not itself alone.
 
 **What each station may assume.** A has no guarantee its message was delivered
 until a receipt says so, and no guarantee an archive kept it. B has no way to
@@ -7063,7 +7125,7 @@ conditions of 12.9, are the exception that rule describes, not a breach of it. A
 crosses toward nobody it is not for: a held message leaves an archive toward
 its recipient, a declared holder, or a `hears:` gateway (sections 12.7, 12.8),
 never toward a peer archive the recipient did not name. Between the archives
-one person named, it does cross, asked for (12.9.9).
+one person named, it does cross: handed on as it comes, and asked for (12.9.9).
 
 ### 12.9.2 The archive is the index, people are the holders
 
@@ -7102,16 +7164,21 @@ t:file f:X3ARC1 ts:2026-11-27_21:40:02 file:qA7dTf2mWx9bK4pZcV0yLuJ3gRhN8sE5iDoQ
 One per file for loose files, at a bounded rate (reference: 20 a minute;
 what was not said is still found by asking). A collection (section 10.11) is
 said ONCE, however many files it lists: the holder's `t:file` naming the
-collection's archive with `tag:collection`, and the archive reads the
-archive's list of files (hashes, sizes, types, the text flag) from the holder
-and notes the holder against each. A card of millions of files is one
-announcement and one read, and each new version adds only what changed. The
-record carries a reference and no bytes, so it is told from a piece of a file
+archive of the collection with `tag:collection`, and beside it the callsign of
+the collection as a second tag (`tag:collection,x6abcd`), because `file:` names
+the archive by its hash alone. **The archives the `X6` names
+(section 10.11) read its list of files** (hashes, sizes, types, the text flag)
+and answer questions about them; every other archive keeps the record alone:
+the `X6`, its key, its archives and its holders, never its hashes. A question
+about a file inside a collection therefore goes to the archives of the
+collection, which the directory names (12.9.5). A card of millions of files is
+one announcement and one read at each of three archives, and each new version
+adds only what changed. The record carries a reference and no bytes, so it is told from a piece of a file
 (section 7.7.6) by having neither `off:` nor `b:`.
 
 **Between archives.** These records cross between archives as section
-12.9.8 describes and are asked for with `kind:file`; an archive that takes
-one of a collection reads its list from the holder, or, when the holder is
+12.9.8 describes and are asked for with `kind:file`; an archive the collection
+names reads its list from the holder, or, when the holder is
 out of its reach, from any station that keeps that list: first the archives
 whose names the record's `via:` carries, nearest first, then the always-on
 ones it knows. The list is the collection's archive, addressed by its hash and
@@ -7147,6 +7214,31 @@ radio and the packet lane keep their own ways (sections 7.7.4, 7.7.6, 11.2.2).
 No archive holds every file and none holds the whole index; each vouches
 only for the claims it checked, which is the tracker-and-seeders split of a
 BitTorrent swarm, done with signed claims instead of a central tracker.
+
+**Following is hosting.** Whoever follows a callsign, of any kind, keeps what it
+publishes and serves it to others: the public words of an `X1` and the files in
+them, the traffic of an `X5` (of a closed one to its members only), the list of
+an `X6` and as many of its files as the device has room for, what an `X2`, `X3`
+or `X4` publishes. The archives of what is followed list the device as one of
+the places to get it, so that interest in something is what keeps it available.
+
+- For a collection the listing is the record above (`t:file` with
+  `tag:collection`). For any other callsign it is a line in the device's
+  directory (12.9), as section 10.9.1 has it for a group: *ask me about this
+  callsign*. The directory of a device that is no archive for others is named by
+  a `t:service` with `serve:files` and without `serve:archive`, sent to the
+  archives of the callsigns it lists.
+- It is said again once a day while it holds. A line not confirmed for a week is
+  dropped, and one that a newer directory leaves out is dropped at once.
+- An archive names these devices as it names archives, in `m:try` of a miss,
+  the one heard last first. An asker checks every record on its author's key,
+  so a host can withhold and never alter.
+- Of a collection larger than its room, a device keeps the pieces the fewest
+  others hold.
+- Hosts come beside the three archives of 12.8.3, never instead of them.
+- Mail is not published and is never part of this.
+- A person MAY follow something privately (section 16.2): the device then keeps
+  it for its owner, serves it to nobody and lists it nowhere.
 
 ### 12.9.3 Neighbours: redundancy for an area
 
@@ -7657,8 +7749,8 @@ a person at another archive stayed where it was written.
 
 ### 12.9.9 A person's archives keep each other in step
 
-A person's words and mail are held in three places or more: the device they
-use and the archives it chose (12.8.3, step zero). A sender reaches ONE of
+A person's words and mail are held in four places: the device they use and the
+three archives it chose (12.8.3, step zero). A sender reaches ONE of
 them (12.8.3 step 1), because in an emergency one contact may be all there
 is, and the same copy carried three times is everybody's bandwidth. The
 others learn it from that one. Files already work this way: one holder, and
@@ -7700,6 +7792,26 @@ meeting of 12.10), and on the conversation's period otherwise (12.10.2:
 every ten minutes to an hour, slower only for a peer silent for months). A holder that is a
 phone asks and is asked like any other while it is reachable; when it is not,
 the others carry on and it catches up from any of them when it returns.
+
+**At once.** An archive that takes a record of such a person first-hand, from
+the person, a sender or a radio, hands it to the other holders the declaration
+names, with itself in `via:`. A record that already names one of the holders in
+`via:` was handed on by that one and is not handed on again. A holder out of
+reach gets it when it is reached.
+
+**And checked.** Handing on can fail without anybody noticing, so the holders
+compare. For one person and one week (Monday 00:00 UTC to the next, by `ts:`)
+each counts the records it holds of that person and takes one SHA-256 over
+their identifiers (section 5), sorted, one per line. Where count and hash are
+equal the copies are equal. Where not, they exchange the identifiers, and each
+asks for the originals it lacks. Compared are the records a declaration covers
+and a scope lets onto the bearer; presence and receipts are not. Once a day per
+pair of holders is enough, and after an absence at once. Holders that have a
+link compare over it (the station interface, API-HTTP.md); a station without
+one keeps to the asks above.
+
+The same holds for the archives of an `X6`, where one hash says it all: the
+reference of the newest version of its archive each of them holds.
 
 ### 12.10 Two archives meet
 
@@ -8578,9 +8690,13 @@ held of the same station, so one ask brings back both halves:
 t:command f:X1QZ3N d:X3ARC1 ts:2026-11-26_10:00:00 cmd:history kind:service since:2026-11-26_09:00:00 sig:<60 characters>
 ```
 
-166 bytes. A station asks its own archives this on its ordinary catch-up
-(12.10.1), with its watermark, so after the first answer it hears only what
-changed. Archives ask each other the same, so an announcement made anywhere
+166 bytes. The answer also carries, for each of these stations, its newest
+`t:identity` with `k:` and its statement of a Reticulum identity (6.3.3,
+`idtype:reticulum`), when the answering archive holds them: a name without a
+key and an address is a name nobody can call. They are sent once per station
+and window, as the originals their station signed. A station asks its own
+archives this on its ordinary catch-up (12.10.1), with its watermark, so after
+the first answer it hears only what changed. Archives ask each other the same, so an announcement made anywhere
 reaches every cache within a few rounds. Every record is the archive's own
 signed packet (12.2): a cache can withhold one or serve a stale one, and the
 `ts:` and the three-hour rule show that, but it can never forge or alter
@@ -9966,11 +10082,15 @@ nobody read, which is an ordinary thing for a post.
 **Not privileged.** Three relays, the default of section 6.1. A townhall post
 is not an emergency and must not compete with one.
 
-**No follow packet.** A client keeps its own list of the callsigns whose
-statuses it shows, and that list stays on the device. Publishing it would put a
-permanent public record of who reads whom on the air, the same leak section
-10.7 describes for rosters, and buys nothing that a local list does not
-already give.
+**No follow packet.** There is no packet that says who follows whom. A device
+that follows a callsign serves what it keeps of it, and the archives of that
+callsign list the device as a host (12.9.2). That listing names the station
+(`X3`) and says *ask me about this callsign*; it does not say who sits at it,
+though who owns a station is often known. So following is a public act by its
+effect, and a person MAY follow privately instead: the device keeps the
+callsign for its owner alone, serves it to nobody and lists it nowhere, and the
+fact stays on the device. A client says which of the two a follow is, before it
+is made.
 
 ---
 
@@ -12322,6 +12442,8 @@ purpose takes an unused type. Neither redefines an existing assignment.
 | Section 6.4.1, no self-generated callsign onto licensed spectrum | **implemented** in the firmware: the SA818 transmitter on the kv4p refuses a frame from an `X1` to `X5` sender, or from a callsign of another network (section 3.2), at the one function every web-chat, console and BLE-bridged frame goes through, and the web chat says why; the APRS-IS iGate logs in receive-only (passcode -1) until an issued callsign is set (`POST /api/igate/callsign`), and never gates up a frame from an `X1` to `X5` sender. `xprs_is_self_generated` and `xprs_is_unissued` in `common/xprs_codec` decide both. The app and the chat wapp no longer connect to APRS-IS at all |
 | Section 6.4.2, an issued callsign bound to a key by `t:identity` | **implemented** in the app: an operator enters the callsign on their licence in the profile editor, every packet this station originates then carries it in `f:`, and `publishIdentity` airs the self-signed binding at once rather than waiting for the 30-minute cadence (29.1). The receive side already bound such an announcement, because it checks the self-signature against the `k:` it carries and never the derivation. A peer's issued callsign is now believed on that binding too, where before it was silently replaced by the `X1` its key derives. The app keeps `onlyIfUnknown`, so the first speaker for a callsign wins, and it is **a record each node keeps and never a verdict any node transmits**: nothing claims a callsign is licensed, on the wire or on the screen |
 | Section 6.4.2, every keyed callsign leased, one per kind per key, hub1 primary, keys file | **implemented** in the Dart core (2026-12-21), so on phones, desktops and the Linux server alike: `XprsPeople.claimCallsign` leases issued and derived callsigns (a derived one only to a key it derives from), one X1 to X6 per key; the archive verifies under the holder and drops a signed packet from another key, keeps unsigned ones; a weekly pass over the archive moves the last hearing (`heardAt`); each archive publishes an `XKEY1 file:` keys file and reads hub1's (signed by X3N5K5) first, waiting for Wi-Fi on mobile data; the history server withholds a binding whose `k:` is not the holder; identity statements and the mailbox declaration are also deposited with hub1; onboarding asks hub1 and draws another key when a random callsign is taken; a profile whose `X1` another key holds moves, with one tap, to the next longer label of its own key (3.0.1). ESP32 stations (firmware, 2026-12-21): the same leases in a file under `/idx` behind the key table, read back at boot, one `X1` to `X6` per key, hub1 pinned to its key; another key's identity and signed packets under a held callsign are refused, unsigned ones kept, and history answers leave out an identity whose `k:` is not the holder. A station does not read hub1's keys file |
+| Section 6.4.2, stand-ins of the primary; 12.8.3 step zero with three archives; 12.9.2, the list of a collection at its own archives only; 12.9.9, handed on at once and compared; 13.0.5, an answer that says how to reach each archive | **implemented** in the Dart core (2026-12-29), so on phones, desktops and the Linux server alike: `XprsCanonical`, `XprsArchiverChoice` (which also prefers archives that answered a visit), `XprsCollectionIndexer` with `TorrentDirectory`, `XprsTriplicate`, `XprsHistoryServer`. An ESP32 station keeps to the asks of 12.9.9 and goes by the primary's keys file alone. |
+| Section 12.9.2, following is hosting, and 16.2, following privately; 11.2, `cmd:put` for a collection | **implemented** in the Dart core (2026-12-29): `XprsHosting`, `XprsKeepFor`. An ESP32 station serves the rooms it keeps and lists nothing it follows. |
 | File references by content hash | **implemented**, in the base64url form this document now specifies (`MediaRef`); the older 64-hex form is still read |
 | Identity announcement | implemented |
 | `key:value` fields separated by spaces | **implemented** everywhere the device transmits: the beacon, carried mail, and the chat wapp since 0.4.38. The three-`0x1F`-field frame remains only as a fallback that is still read, and that chat still sends for its control frames |

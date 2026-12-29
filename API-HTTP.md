@@ -271,6 +271,75 @@ A group no index lists answers `holders: []` and no `row`, not an error: a
 private group is in no index (12.9.7) and is still reached by whoever was
 invited to it. Anything that is not a group name is `400`.
 
+### GET /api/xprs/torrents
+
+What an archive knows of torrents (XPRS.md 10.11). It answers for the torrents
+that name it as one of their archives, and for no others.
+
+- `q` -- 2 to 100 characters: torrents and files whose names have every word.
+  `n` -- how many, 50 at most.
+  `{"ok":true,"rows":[{"address","x6","name","files","bytes","path"?,"size"?}]}`.
+  `address` is the address of the torrent with its whole key (and the file in it);
+  a row with a `path` is a file. 404 where nothing is indexed.
+- `archives=1` -- which archives to ask about the torrents this one has heard
+  of: the fewest that together answer for all of them, the one that answers for
+  the most first. `not` -- callsigns separated by commas that were not reached;
+  other archives of the same torrents take their place.
+  `{"ok":true,"torrents":412,"archives":[{"call":"X3ARC1","n":300},...]}`, `n`
+  being how many torrents no archive before it in the list answers for.
+
+A search asks the nearest archives `archives=1` and `q` together, then `q` of
+the archives they name.
+
+- `holds=X6ABC` -- what this device has of a torrent, for a follower that picks the
+  files the fewest others have: `{"ok":true,"whole":true}`, or `"whole":false` with
+  `have`, the first ten hexadecimal digits of the hash of each file it has whole.
+  404 for one it does not hold, a private one, and one its owner follows
+  privately.
+- `q` may also be the SHA-256 of a file (hexadecimal, or as a `file:` reference
+  has it): the torrents that have it; or `like:` and sixteen hexadecimal digits:
+  the pictures that look like it. The digits are a difference hash: the picture
+  averaged to 9 by 8 grey dots, one bit for each dot brighter than its right
+  neighbour, row by row; alike are pictures that differ in at most ten bits.
+
+### GET /api/xprs/archives
+
+Who the other archives are and how to reach them, as each signed it:
+`{"ok":true,"wires":[...]}`. For every archive heard of in the last three hours
+its newest `t:service`, its observation, its `t:identity` with `k:` and its
+statement of a Reticulum identity (XPRS.md 13.0.5, 6.3.3). A device asks the
+archives it knows, and through them finds the ones it does not.
+
+### GET /api/xprs/hosts
+
+`call` -- a callsign. `{"ok":true,"call","archives":[...],"hosts":[...]}`: the
+archives it named, and the devices that follow it and host it (XPRS.md 12.9.2),
+the one heard last first.
+
+### GET /api/xprs/copies, POST /api/xprs/copies
+
+Two archives of the same people compare their copies (XPRS.md 12.9.9). The
+session proves the key of an archive (`X3`). Everything is answered only for
+people whose newest signed declaration names both it and this station: 403 when
+there is none, or for anybody else.
+
+- `GET ?weeks=8` -- per person and week, how many records are held and the first
+  32 hexadecimal digits of the SHA-256 over their identifiers (XPRS.md 5),
+  sorted, joined by line feeds. A week is numbered from the Monday before
+  1970-01-01, UTC. At most 60 weeks.
+  `{"ok":true,"people":{"X1ABC":{"2973":[12,"9f..."]}},"lists":{"X6ABC":["<ref>",40960]}}`;
+  `lists`: the reference and length of the list of each torrent both keep.
+- `GET ?call=X1ABC&week=2973` -- the identifiers of that week.
+- `POST {"session","call","have":[ids]}` -- which of them are not here:
+  `{"ok":true,"want":[ids]}`. 500 at most.
+- `POST {"session","call","want":[ids]}` -- those records as they were signed:
+  `{"ok":true,"wires":[...]}`. 100 at most.
+- `POST {"session","call","wires":[...]}` -- records the other one lacked:
+  `{"ok":true,"took":n}`. Each is checked on the key of its author.
+
+Compared are messages, reactions, statuses and blog posts said by or to the
+person, except those a `scope:` keeps off the internet and e-mail.
+
 ### GET /api/xprs/mail
 
 Store-and-forward: what the station holds FOR a callsign.
