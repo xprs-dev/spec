@@ -3856,28 +3856,53 @@ that honest and keep two gateways from saying the same thing twice.
 A reply keeps its thread: the gateway remembers which of the other network's
 messages it made from which packet, and writes `r:` accordingly.
 
+**Where the words came from is said in the packet.** A gateway names how they
+reached it, in fields every gateway uses alike, so that whoever files them,
+answers them or turns them into a third format knows it, many stations later:
+
+| Key | Says |
+|---|---|
+| `znet:` | the other network, a word in lowercase: `aprs`. A private key (section 4.9), as `zmid:` is. Left out where the callsign already names the network (section 3.2) |
+| `link:` | the bearer the gateway heard it on, from the list of section 15.6.1 |
+| `freq:` | on a radio, the frequency it listens to, as section 14 writes one, with at least three decimals and no more than the channel needs |
+
+```
+146  t:message f:CT1ABC-9 ts:2026-12-30_12:00:00 scope:regional link:vhf freq:144.800MHz znet:aprs zmid:87b147f9fc57d543 m:@CT2XYZ on my way via:X3N5K5
+174  t:observation f:CT4WX ts:2026-12-30_12:00:00 scope:regional pos:38.7000,-9.1833 temp:57F type:wx link:vhf freq:144.800MHz znet:aprs zmid:0b7d42a6c19e8f53 m:Harbour via:X3N5K5
+```
+
+They are the gateway's statement and part of the packet: relays pass them on
+unchanged, and `via:` names, first, the station that heard it. `link:` here is
+about the words and not about the station (in a packet a gateway translated, a
+reading of its own radio never appears). `freq:` is the frequency the receiver
+is set to and not a measurement, so that two gateways on one channel write one
+packet. A signed packet never carries another network's words, so in one of those
+the three keys say nothing of the kind. A packet that already is XPRS and was
+heard on a frequency goes on exactly as it was signed: the receiving station
+knows the frequency for itself, and may show it, but adds nothing to it.
+`tag:` is not for this: a label is a topic somebody chose (section 4.5).
+
 **APRS on the air.** A station with a receiver on an APRS frequency is such a
 gateway, and hears two things in the same AX.25 frame. Words that already are
 an XPRS packet go on as they were sent. An APRS packet is translated by the
-rules above, with three points of its own:
+rules above, with four points of its own:
 
 - An APRS callsign was issued by an authority, so it stands in `f:` as it is,
   extension included, and looks exactly like that of a licensed person on
-  XPRS. `tag:aprs` (section 4.5) tells the two apart; a client shows the mark
-  beside the words, never writes it into them.
+  XPRS. `znet:aprs` tells the two apart.
 - APRS gives a message no identifier of its own that two receivers share:
   `zmid:` is the first sixteen hexadecimal digits of the SHA-256 of the
   sender, a colon and the information field as it was received.
 - A message to somebody is undirected here and names them, `m:@CT2XYZ on my
-  way`: everybody on the frequency hears it. It is addressed (`d:`) only where
-  the person named is on the station that heard it. Messages and bulletins are
-  words; a position, weather and a status line are what a node says about
-  itself, an observation. Acknowledgements, telemetry and what a gateway of
-  theirs brought from the internet do not cross.
-
-```
-120  t:message f:CT1ABC-9 ts:2026-12-30_12:00:00 scope:regional tag:aprs zmid:87b147f9fc57d543 m:@CT2XYZ on my way via:X3N5K5
-```
+  way`: everybody on the frequency hears it. Messages and bulletins are words;
+  a position, weather and a status line are what a node says about itself, an
+  observation. Acknowledgements, telemetry and what a gateway of theirs brought
+  from the internet do not cross.
+- An answer goes back in the language of the sender. A licensed operator at the
+  gateway who answers such a message (`r:`), or names somebody heard there, is
+  sent as an APRS message to that station, unsigned, under the operator's issued
+  callsign (section 6.4.1); what else they say in the Regional room goes out as
+  XPRS in the same frame. Only the station that heard somebody can answer them.
 
 **A group of the other network.** When the other network has groups of its
 own (a Telegram group), one closed group (section 10) stands for each: its
