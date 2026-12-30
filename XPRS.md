@@ -1894,6 +1894,33 @@ kind.
 A receiver that knows none of this reads the packet as an identity with two
 fields it skips (section 4), so nothing it already keeps is disturbed.
 
+**The question the other way: whose is this?** A station that holds an
+identity of another network and wants the person behind it asks an archive, with
+the two fields of the statement in the question:
+
+```
+176  t:command f:X3DCK0 d:X3ARC1 ts:2026-12-30_18:00:00 cmd:history kind:identity idtype:email data:joao@example.org sig:<60 characters>
+```
+
+It asks the primary directory first (section 6.4.2), then whoever stands in for
+it, then its own archives. An archive answers with the signed statement that
+names the identity, with the key binding of the person who made it, so that the
+asker can check the one with the other, and with the callsigns issued to that
+person and their bindings (`idtype:licence`, section 6.4.2): who somebody is and
+whether they may speak on licensed spectrum is one question. It answers `404`
+when it holds none. The statements a newer one of the same kind has replaced or withdrawn are
+not given.
+
+**One account, one person.** An identity of another network belongs to one
+`X1`. Where several keys state the same one, nobody is known to be behind it
+until all but one have withdrawn it (`data:-`): a station speaks for none of
+them.
+
+An answer is kept, and good for a day. After that the station asks again before
+it relies on it, because a statement may have been withdrawn; when no archive can
+be reached it goes on with what it kept. A station that never got an answer
+treats the identity as nobody's.
+
 ### 6.4 Permitted use by band
 
 | Spectrum | Callsign in `f:` | Signing | Encryption |
