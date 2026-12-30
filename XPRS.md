@@ -3856,6 +3856,29 @@ that honest and keep two gateways from saying the same thing twice.
 A reply keeps its thread: the gateway remembers which of the other network's
 messages it made from which packet, and writes `r:` accordingly.
 
+**APRS on the air.** A station with a receiver on an APRS frequency is such a
+gateway, and hears two things in the same AX.25 frame. Words that already are
+an XPRS packet go on as they were sent. An APRS packet is translated by the
+rules above, with three points of its own:
+
+- An APRS callsign was issued by an authority, so it stands in `f:` as it is,
+  extension included, and looks exactly like that of a licensed person on
+  XPRS. `tag:aprs` (section 4.5) tells the two apart; a client shows the mark
+  beside the words, never writes it into them.
+- APRS gives a message no identifier of its own that two receivers share:
+  `zmid:` is the first sixteen hexadecimal digits of the SHA-256 of the
+  sender, a colon and the information field as it was received.
+- A message to somebody is undirected here and names them, `m:@CT2XYZ on my
+  way`: everybody on the frequency hears it. It is addressed (`d:`) only where
+  the person named is on the station that heard it. Messages and bulletins are
+  words; a position, weather and a status line are what a node says about
+  itself, an observation. Acknowledgements, telemetry and what a gateway of
+  theirs brought from the internet do not cross.
+
+```
+120  t:message f:CT1ABC-9 ts:2026-12-30_12:00:00 scope:regional tag:aprs zmid:87b147f9fc57d543 m:@CT2XYZ on my way via:X3N5K5
+```
+
 **A group of the other network.** When the other network has groups of its
 own (a Telegram group), one closed group (section 10) stands for each: its
 founder states the other group's address as one of the group's identities
@@ -5758,9 +5781,11 @@ configured by the device's owner: the neighbour trusted to run the pump is
 not thereby trusted to unlock the door, even when one ESP32 operates both.
 Everything else follows from what `X4` already is. The prefix tells a
 receiver the station is a machine acting under someone's configuration,
-worth knowing before trusting its claims (section 15.5). It is
-self-generated, so it never originates on licensed spectrum (section
-6.4.1). And a controller that dies takes its devices off the air exactly as
+worth knowing before trusting its claims (section 15.5). An `X4` may
+transmit on licensed spectrum where a licensed operator answers for it, and
+then the callsign on the air is not the `X4`: it is the one issued to that
+operator, with an extension that tells which of their stations is speaking,
+`CT1ABC-9`, as APRS has always done it (section 6.4.1). And a controller that dies takes its devices off the air exactly as
 any station goes silent, which is the honest signal: a lamp whose
 controller is gone IS unreachable, and nothing in the format pretends
 otherwise.
