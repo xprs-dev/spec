@@ -1911,10 +1911,22 @@ whether they may speak on licensed spectrum is one question. It answers `404`
 when it holds none. The statements a newer one of the same kind has replaced or withdrawn are
 not given.
 
-**One account, one person.** An identity of another network belongs to one
-`X1`. Where several keys state the same one, nobody is known to be behind it
-until all but one have withdrawn it (`data:-`): a station speaks for none of
-them.
+**One account, one person, and both sides say so.** An identity of another
+network belongs to one `X1`. A statement costs nothing, so statements are never
+counted against each other: a hundred false ones take nothing from the true one.
+What decides is the other side. The link is **proven** when the account itself,
+speaking on its own network, named the callsign, and the holder of that callsign
+states the account. The two must name each other; it does not matter which came
+first.
+
+- A station that saw the proof keeps it, and answers the question above with the
+  proven statement alone.
+- Where none is proven it answers with what it has, and none of them is acted
+  on: nothing private is sent to the callsign, no words of the account are said
+  in its name, and no conversation is moved to it. The account is asked to name
+  its callsign, which settles it whatever others state.
+- The proof ends when the holder withdraws the statement, or when the account
+  names another callsign.
 
 An answer is kept, and good for a day. After that the station asks again before
 it relies on it, because a statement may have been withdrawn; when no archive can
