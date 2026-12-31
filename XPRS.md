@@ -3948,8 +3948,11 @@ networks may carry words from the first into the second, under four rules:
 
 - Only words that name somebody of the second network heard by that station, or
   answer them. A room is never copied into another.
-- Where only licensed people may speak, the writer is proven (section 6.3.3) and
-  holds an issued callsign, which stands beside the words.
+- The writer is a person, and speaks on the second network as who they are there:
+  the account they wrote from leads to their `X1` (section 6.3.3), and the `X1` to
+  the identity it has on the other side. Where only licensed people may speak that
+  is their issued callsign, and somebody without one is told so. A gateway does not
+  refuse a network; it asks whose account it is.
 - Where a message cannot name an author who is elsewhere, the station says it as
   its own message to that person, signed, with the writer and their network named
   first in the words: `m:CT1ABC-7 (APRS): are you at the harbour?`. An answer to
