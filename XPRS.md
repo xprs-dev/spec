@@ -3943,6 +3943,21 @@ rules above, with four points of its own:
   callsign (section 6.4.1); what else they say in the Regional room goes out as
   XPRS in the same frame. Only the station that heard somebody can answer them.
 
+**From one other network into another.** A station that is a gateway to two
+networks may carry words from the first into the second, under four rules:
+
+- Only words that name somebody of the second network heard by that station, or
+  answer them. A room is never copied into another.
+- Where only licensed people may speak, the writer is proven (section 6.3.3) and
+  holds an issued callsign, which stands beside the words.
+- Where a message cannot name an author who is elsewhere, the station says it as
+  its own message to that person, signed, with the writer and their network named
+  first in the words: `m:CT1ABC-7 (APRS): are you at the harbour?`. An answer to
+  the station goes back to that writer.
+- An answer that goes into a closed group is a gateway's packet like any other,
+  with `znet:` naming the network it is from. A client shows it when the station
+  named first in `via:` may post in the group.
+
 **A group of the other network.** When the other network has groups of its
 own (a Telegram group), one closed group (section 10) stands for each: its
 founder states the other group's address as one of the group's identities
