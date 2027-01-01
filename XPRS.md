@@ -5125,19 +5125,39 @@ signed, so it gets a callsign, `X6`, from that key:
 - **It says what it is** with `t:identity f:X6… k:… nick:…`, self-signed. `nick:` is the collection's name, the name people read; a reader
   checks every version of the archive against `k:` and never trusts the
   callsign's characters alone.
-- **Moderators** are granted and revoked with `t:moderate` (10.3) and accept
-  with `accept:mod` (10.3.1). They decide; they do not write the archive. The
-  archive grows only at its end and has one writer, the holder of the key,
-  which applies a moderator's decision after checking it against the key the
-  moderator was granted with.
-- **Anybody submits a file** by sending a `t:file` to the `X6` (section 7.7):
-  the file's `file:` ref, `size:`, and in `m:` where it should go. It is the
-  same act as asking to join (10.3), kept and metered the same way, and shown
-  only to the admin and the moderators. A moderator accepts it with
-  `t:moderate r:<the submission> add:file`, and the holder of the key adds
-  the file in a new signed version; a moderator refuses it with
-  `hide:message` (10.3). `state:closed` (10.4.2) means only moderators add
-  files.
+- **Moderators and contributors.** A moderator is granted with `role:mod`, a
+  contributor with a plain `grant:` (10.3), which a moderator may give too; both
+  are revoked with `revoke:`, `since:` naming the time from which nothing of theirs
+  counts. A grant of one person carries their key as `k:`: the characters of a
+  callsign can be found again with another key, so what they sign is checked
+  against that key and no other. A moderator changes everything in the collection
+  and decides what is submitted; a contributor adds files and changes what they
+  added.
+- **A change** is a small zx archive with one entry `change.jsonl`: the files added
+  (path, hash, size, what is said of them), removed, moved or described, each with
+  the hash that was there before, and a few words on why; pictures in small beside
+  it. It never holds the files. Whoever made it announces it with
+  `t:file f:<who> d:X6… file:<the change>.zx size:… tag:collection`, which its
+  signature covers through the hash, and leaves it with the archives of the
+  collection, which keep the announcement and the change, never the files.
+- **The archive has one writer**, the holder of the key, and grows only at its end.
+  It takes the changes that count into the archive in the order of their `ts:` and
+  says so of each with `t:moderate f:X6… r:<the change> add:file`. Until then a
+  reader applies them itself to its own copy: a change counts when its maker had the
+  role at its `ts:`, or when the collection or somebody who was its moderator then
+  accepted it. Two changes of one file: the first counts, and the other is not
+  applied. So a collection goes on while its owner is away.
+- **Anybody submits** files with the same announcement: without a role it waits.
+  It is the same act as asking to join (10.3), kept and metered the same way, and
+  shown only to the admin and the moderators. They accept it with
+  `t:moderate r:<the submission> add:file`, a part of it with a change of their own
+  that names it in `r:`, and refuse it with `hide:message` and a reason in `m:`. A
+  `revoke:` of somebody without a role means that nothing more is taken from them.
+  `state:closed` (10.4.2) means only people with a role add files; a collection
+  starts closed.
+- **What people did in it** is asked with `cmd:history only:X6… kind:moderate`: the
+  grants, then the changes that count and are not in the archive yet, and for the
+  admin and the moderators what waits; not the list of files.
 - **Following one is asking for its traffic**: `cmd:history only:X6…`
   (11.2). A holder answers with the collection's own `t:identity` first, then
   the archive as a `t:file` with `tag:collection`, then a `t:file` for each
@@ -5174,6 +5194,12 @@ signed, so it gets a callsign, `X6`, from that key:
   a question for the holder, asked at its door. A member that follows it MAY serve
   it to other members, checking each against the list of members the key of the
   `X6` signed and gave to the members, never to anybody else.
+  Its moderators MAY do so for the collection as a whole: the archive names its members,
+  signed like everything in it, and whoever is named there is answered at the door of a
+  moderator as at the door of the holder. Grants, changes and submissions of a private
+  collection are said at these doors alone, never on the air and never to an archive:
+  asked with `cmd:history only:X6… kind:moderate`, handed over with `cmd:put only:X6…`
+  and the packets. A member let into one folder is not told of them.
 - **An address of a collection stands alone:** `X6` and then its whole key, the
   58 characters of its `npub` after `npub1`, and nothing else is needed to find
   it. It names no site and carries no secret: who asks is known by their own
@@ -5185,7 +5211,7 @@ signed, so it gets a callsign, `X6`, from that key:
   content.
 
 No field and no packet type is added for collections: `X6` is the only new
-thing, and it is a class of callsign.
+thing, and it is a class of callsign. `k:` in a grant is the key it always is.
 
 ## 11. Commands
 
